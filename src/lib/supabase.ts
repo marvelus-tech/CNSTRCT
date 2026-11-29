@@ -31,6 +31,23 @@ export async function sendMagicLink(email: string, emailRedirectTo: string) {
   return { ok: true as const };
 }
 
+export async function userFromAccessToken(accessToken: string) {
+  const supabase = config();
+  if (!supabase) return { ok: false as const, reason: "unconfigured" as const };
+  const response = await fetch(`${supabase.url}/auth/v1/user`, {
+    headers: {
+      apikey: supabase.key,
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+  if (!response.ok) return { ok: false as const, reason: "provider" as const };
+  const json = (await response.json()) as { email?: string; id?: string };
+  const email = json.email;
+  const authSubject = json.id;
+  if (!email) return { ok: false as const, reason: "provider" as const };
+  return { ok: true as const, email, authSubject: authSubject ?? null };
+}
+
 export async function verifyMagicLink(tokenHash: string, type: string) {
   const supabase = config();
   if (!supabase) return { ok: false as const, reason: "unconfigured" as const };

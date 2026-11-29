@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { isOtpExpiredAuthError } from "@/lib/auth-magic";
+import { hashHasSupabaseAccessToken, parseSupabaseAuthHash } from "@/lib/auth-session-bridge";
 import { Button } from "@/components/ui/button";
 import { syncTriageFromClient } from "@/lib/triage-sync";
 import { Wordmark } from "@/components/wordmark";
@@ -27,12 +28,37 @@ function LoginForm() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const expired = isOtpExpiredAuthError(window.location.search, window.location.hash);
-    if (!expired) return;
-    setLinkExpired(true);
-    setError("");
-    if (window.location.hash) {
-      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    if (expired) {
+      setLinkExpired(true);
+      setError("");
+      if (window.location.hash) {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      }
+      return;
     }
+    if (!hashHasSupabaseAccessToken(window.location.hash)) return;
+
+    void (async () => {
+      setBusy(true);
+      setError("");
+      const { accessToken, refreshToken } = parseSupabaseAuthHash(window.location.hash);
+      if (!accessToken) return;
+      const response = await fetch("/api/auth/bridge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ accessToken, refreshToken }),
+      });
+      const json = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        setBusy(false);
+        setError(json.error || "That link could not be verified.");
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+        return;
+      }
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      await afterSignIn();
+    })();
   }, []);
 
   async function afterSignIn() {
