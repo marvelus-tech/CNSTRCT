@@ -1,3 +1,5 @@
+import { isOtpExpiredAuthError } from "./auth-magic";
+
 /** Parse Supabase implicit-flow tokens from a URL hash (browser only; not sent to the server). */
 export function parseSupabaseAuthHash(hash: string): {
   accessToken: string | null;
@@ -23,6 +25,27 @@ export function hashHasSupabaseAccessToken(hash: string): boolean {
 export function safeAuthNext(raw: string | null, fallback = "/command-center"): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return fallback;
   return raw;
+}
+
+const IMPLICIT_AUTH_SKIP_PATHS = new Set(["/login", "/api/auth/callback"]);
+
+/**
+ * When Supabase lands on the site root (or any page) with implicit-flow tokens in the hash,
+ * send the browser to the auth callback bridge. Returns null when no redirect should run.
+ */
+export function implicitAuthHashRedirectTarget(
+  pathname: string,
+  hash: string,
+  search: string,
+  nextOverride?: string | null,
+): string | null {
+  if (IMPLICIT_AUTH_SKIP_PATHS.has(pathname)) return null;
+  if (isOtpExpiredAuthError(search, hash)) return null;
+  if (!hashHasSupabaseAccessToken(hash)) return null;
+
+  const nextFromQuery = nextOverride ?? new URLSearchParams(search.replace(/^\?/, "")).get("next");
+  const next = safeAuthNext(nextFromQuery);
+  return `/api/auth/callback?next=${encodeURIComponent(next)}${hash}`;
 }
 
 /**
