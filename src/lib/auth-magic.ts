@@ -3,6 +3,28 @@ import { sendMagicLink } from "./supabase";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Public site origin for magic-link redirects (prod should set NEXT_PUBLIC_SITE_URL). */
+export function resolveMagicLinkSiteOrigin(request: Request): string {
+  return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || new URL(request.url).origin;
+}
+
+/** Supabase OTP `email_redirect_to` — server callback so the link finishes in one hop. */
+export function magicLinkEmailRedirectTo(siteOrigin: string): string {
+  return `${siteOrigin.replace(/\/$/, "")}/api/auth/callback`;
+}
+
+/** True when Supabase sent the user back with an expired magic link (query or hash). */
+export function isOtpExpiredAuthError(search: string, hash: string): boolean {
+  const read = (raw: string) => {
+    if (!raw) return false;
+    const params = new URLSearchParams(raw.replace(/^#/, ""));
+    const code = params.get("error_code")?.toLowerCase();
+    const err = params.get("error")?.toLowerCase();
+    return code === "otp_expired" || err === "otp_expired";
+  };
+  return read(search) || read(hash);
+}
+
 const DEFAULT_SEND_FAILURE =
   "We could not send an email to that address. Try a different email or contact support if this continues.";
 
@@ -47,7 +69,7 @@ export function friendlyMagicLinkProviderError(detail?: string): string {
   return DEFAULT_SEND_FAILURE;
 }
 
-export async function issueMagicLink(email: string, origin: string, rateKey: string) {
+export async function issueMagicLink(email: string, emailRedirectTo: string, rateKey: string) {
   const normalized = email.trim().toLowerCase();
   if (!EMAIL_RE.test(normalized)) {
     return { ok: false as const, status: 400, error: "Enter a valid email address." };
@@ -55,7 +77,7 @@ export async function issueMagicLink(email: string, origin: string, rateKey: str
   if (!allowMagicLinkIssue(rateKey)) {
     return { ok: false as const, status: 429, error: "Too many attempts. Wait a minute and try again." };
   }
-  const result = await sendMagicLink(normalized, origin);
+  const result = await sendMagicLink(normalized, emailRedirectTo);
   if (!result.ok && result.reason === "unconfigured") {
     return {
       ok: false as const,
