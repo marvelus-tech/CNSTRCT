@@ -9,7 +9,7 @@ function config() {
   return { url, key };
 }
 
-export async function sendMagicLink(email: string, origin: string) {
+export async function sendMagicLink(email: string, emailRedirectTo: string) {
   const supabase = config();
   if (!supabase) return { ok: false as const, reason: "unconfigured" as const };
   const response = await fetch(`${supabase.url}/auth/v1/otp`, {
@@ -22,7 +22,7 @@ export async function sendMagicLink(email: string, origin: string) {
     body: JSON.stringify({
       email,
       create_user: true,
-      options: { email_redirect_to: `${origin}/auth/callback` },
+      options: { email_redirect_to: emailRedirectTo },
     }),
   });
   if (!response.ok) {

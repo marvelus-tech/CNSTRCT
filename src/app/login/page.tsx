@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { isOtpExpiredAuthError } from "@/lib/auth-magic";
 import { Button } from "@/components/ui/button";
 import { syncTriageFromClient } from "@/lib/triage-sync";
 import { Wordmark } from "@/components/wordmark";
@@ -21,6 +22,18 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(loginError ?? "");
   const [sent, setSent] = useState(false);
+  const [linkExpired, setLinkExpired] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const expired = isOtpExpiredAuthError(window.location.search, window.location.hash);
+    if (!expired) return;
+    setLinkExpired(true);
+    setError("");
+    if (window.location.hash) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
 
   async function afterSignIn() {
     if (next.startsWith("/constructing")) {
@@ -38,6 +51,7 @@ function LoginForm() {
   async function sendMagicLink() {
     setBusy(true);
     setError("");
+    setLinkExpired(false);
     const response = await fetch("/api/auth/magic-link", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -79,6 +93,28 @@ function LoginForm() {
         <p className="mt-3 text-sm leading-6 text-muted">
           Sign in to open your command center. Start a new business from there when you are ready for triage and a live path.
         </p>
+
+        {linkExpired && !sent ? (
+          <div
+            className="mt-8 rounded-none border border-border bg-card p-5"
+            role="status"
+            aria-live="polite"
+          >
+            <p className="font-medium text-foreground">That sign-in link expired</p>
+            <p className="mt-2 text-sm text-muted">
+              Magic links are only valid for a short time. Enter your email below and we will send a fresh one.
+            </p>
+            <Button
+              className="mt-4 w-full"
+              type="button"
+              variant="outline"
+              disabled={busy || !email.trim()}
+              onClick={() => void sendMagicLink()}
+            >
+              {busy ? "Sending link…" : "Resend magic link"}
+            </Button>
+          </div>
+        ) : null}
 
         {sent ? (
           <div className="mt-10 rounded-none border border-border bg-card p-6">
