@@ -10,7 +10,7 @@ Thin reference for native or third-party clients. Secrets (Orgo, Composio, Treg,
 | --- | --- | --- |
 | POST | `/api/auth/magic-link` | Body `{ "email" }`. Sends Supabase OTP when configured. |
 | POST | `/api/auth/verify` | Body `{ "tokenHash", "type" }`. Sets session cookie. |
-| GET | `/api/auth/callback` | Redirect handler with `token_hash`, `next`. |
+| GET | `/api/auth/callback` | Finishes magic link: `token_hash` server-side, or hash tokens via client bridge. POST `/api/auth/bridge` sets `cnstrct_sid` from `access_token`. |
 | POST | `/api/auth/demo` | Demo session only when Supabase is not configured. |
 | POST | `/api/auth/sign-out` | Clears session cookies. |
 | GET | `/api/auth/status` | `{ authMode, signedIn, user }`. |
