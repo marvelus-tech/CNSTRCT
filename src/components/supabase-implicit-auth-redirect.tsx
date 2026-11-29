@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { implicitAuthHashRedirectTarget } from "@/lib/auth-session-bridge";
+import { implicitAuthHashRedirectTarget } from "@/lib/auth-hash-redirect";
 
 /** Catches Supabase implicit-flow tokens on any page and hands off to the auth callback bridge. */
 export function SupabaseImplicitAuthRedirect() {

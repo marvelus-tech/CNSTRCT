@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { isOtpExpiredAuthError } from "@/lib/auth-magic";
+import { isOtpExpiredAuthError } from "@/lib/auth-otp-errors";
 import { hashHasSupabaseAccessToken, parseSupabaseAuthHash } from "@/lib/auth-session-bridge";
 import { Button } from "@/components/ui/button";
 import { syncTriageFromClient } from "@/lib/triage-sync";

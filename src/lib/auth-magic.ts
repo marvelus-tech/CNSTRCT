@@ -1,6 +1,8 @@
 import { allowMagicLinkIssue } from "./auth-rate-limit";
 import { sendMagicLink } from "./supabase";
 
+export { isOtpExpiredAuthError } from "./auth-otp-errors";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Public site origin for magic-link redirects (prod should set NEXT_PUBLIC_SITE_URL). */
@@ -11,18 +13,6 @@ export function resolveMagicLinkSiteOrigin(request: Request): string {
 /** Supabase OTP `email_redirect_to` — server callback so the link finishes in one hop. */
 export function magicLinkEmailRedirectTo(siteOrigin: string): string {
   return `${siteOrigin.replace(/\/$/, "")}/api/auth/callback`;
-}
-
-/** True when Supabase sent the user back with an expired magic link (query or hash). */
-export function isOtpExpiredAuthError(search: string, hash: string): boolean {
-  const read = (raw: string) => {
-    if (!raw) return false;
-    const params = new URLSearchParams(raw.replace(/^#/, ""));
-    const code = params.get("error_code")?.toLowerCase();
-    const err = params.get("error")?.toLowerCase();
-    return code === "otp_expired" || err === "otp_expired";
-  };
-  return read(search) || read(hash);
 }
 
 const DEFAULT_SEND_FAILURE =
