@@ -1,4 +1,4 @@
-import { isOtpExpiredAuthError } from "./auth-magic";
+import { isOtpExpiredAuthError } from "./auth-otp-errors";
 
 /** Parse Supabase implicit-flow tokens from a URL hash (browser only; not sent to the server). */
 export function parseSupabaseAuthHash(hash: string): {
