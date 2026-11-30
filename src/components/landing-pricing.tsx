@@ -24,7 +24,6 @@ export function LandingPricing() {
                 <li>{plan.maxBusinesses === 1 ? "1 business" : `Up to ${plan.maxBusinesses} businesses`}</li>
                 <li>{landingDigitalWorkersCopy(plan)}</li>
                 <li>{(plan.tokenCredits / 1000).toLocaleString()}k included work credits / month</li>
-                <li>{plan.computerHours} specialist computer hours / month</li>
               </ul>
               <div className="mt-6">
                 <Button className="w-full sm:w-auto" asChild>
