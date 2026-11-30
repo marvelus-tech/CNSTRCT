@@ -5,6 +5,7 @@ import {
   workspaceOpsPanelId,
   workspaceOpsTabId,
 } from "../components/workspace/workspace-tabs";
+import { countActionableConnections } from "../components/workspace/workspace-connections-catalog";
 import { agentRoleLabel, computeWorkspaceUsage, opsTabBadge } from "../components/workspace/workspace-utils";
 import type { DeskPayload } from "./desk";
 
@@ -39,11 +40,49 @@ test("computeWorkspaceUsage prefers account token credits when configured", () =
 
 test("opsTabBadge returns null when empty", () => {
   const desk = {
-    connections: { apps: [] },
+    connections: { composioConfigured: false, apps: [], agentCapabilities: [] },
     computers: [],
     agents: [],
     audit: [],
     leads: [],
   } as unknown as DeskPayload;
   assert.equal(opsTabBadge("leads", desk), null);
+});
+
+test("countActionableConnections ignores coming_soon and not_configured capabilities", () => {
+  const desk = {
+    connections: {
+      composioConfigured: true,
+      apps: [{ toolkit: "gmail", state: "not_configured" }],
+      agentCapabilities: [
+        { id: "agent_mail", state: "not_configured", summary: "" },
+        { id: "agent_phone", state: "coming_soon", summary: "" },
+      ],
+    },
+  } as unknown as DeskPayload;
+  assert.equal(countActionableConnections(desk), 0);
+});
+
+test("countActionableConnections counts Gmail not_connected when Composio is ready", () => {
+  const desk = {
+    connections: {
+      composioConfigured: true,
+      apps: [{ toolkit: "gmail", state: "not_connected" }],
+      agentCapabilities: [{ id: "agent_pay", state: "not_configured", summary: "" }],
+    },
+  } as unknown as DeskPayload;
+  assert.equal(countActionableConnections(desk), 1);
+  assert.equal(opsTabBadge("connections", desk), 1);
+});
+
+test("countActionableConnections skips Gmail when Composio is not configured on host", () => {
+  const desk = {
+    connections: {
+      composioConfigured: false,
+      apps: [{ toolkit: "gmail", state: "not_connected" }],
+      agentCapabilities: [],
+    },
+  } as unknown as DeskPayload;
+  assert.equal(countActionableConnections(desk), 0);
+  assert.equal(opsTabBadge("connections", desk), null);
 });
