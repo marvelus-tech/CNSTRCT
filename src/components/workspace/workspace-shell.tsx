@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, Globe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +28,6 @@ import type { WorkspaceBillingStatus } from "@/components/workspace/workspace-ut
 import type { DeskPayload } from "@/lib/desk";
 
 export function WorkspaceShell({ businessId }: { businessId: string }) {
-  const router = useRouter();
   const [desk, setDesk] = useState<DeskPayload | null>(null);
   const [billing, setBilling] = useState<WorkspaceBillingStatus | null>(null);
   const [error, setError] = useState("");
@@ -37,8 +35,6 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   const [opsTab, setOpsTab] = useState<WorkspaceOpsTab>("connections");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
-
   const reload = useCallback(async () => {
     const [deskRes, billingRes] = await Promise.all([
       fetch(`/api/desk?businessId=${encodeURIComponent(businessId)}`),
@@ -102,25 +98,6 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
     });
     setBusy(false);
     await reload();
-  }
-
-  async function reset() {
-    if (!confirmReset) {
-      setConfirmReset(true);
-      return;
-    }
-    const response = await fetch("/api/desk/reset", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ businessId: desk?.business?.id }),
-    });
-    if (!response.ok) {
-      const json = (await response.json().catch(() => null)) as { error?: string } | null;
-      setError(json?.error || "Could not reset this business. Orgo computers were kept so you can retry.");
-      setConfirmReset(false);
-      return;
-    }
-    router.push("/triage");
   }
 
   if (!desk) {
@@ -256,7 +233,9 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                   {tab === "routines" ? (
                     <RoutinesPanel desk={desk} busy={busy} onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)} />
                   ) : null}
-                  {tab === "audit" ? <AuditPanel desk={desk} /> : null}
+                  {tab === "audit" ? (
+                    <AuditPanel desk={desk} businessId={businessId} onError={setError} />
+                  ) : null}
                   {tab === "leads" ? <LeadsPanel desk={desk} /> : null}
                 </WorkspaceOpsTabPanel>
               ))}
@@ -265,12 +244,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </aside>
       </main>
 
-      {error ? <p className="px-8 pb-4 text-sm text-danger">{error}</p> : null}
-      <div className="px-4 pb-6 md:px-8">
-        <Button type="button" variant="ghost" className="rounded-none" onClick={() => void reset()}>
-          {confirmReset ? "Click again to clear this business" : "Start over this business"}
-        </Button>
-      </div>
+      {error ? <p className="px-4 pb-4 text-sm text-danger md:px-8">{error}</p> : null}
       <SiteFooter className="shrink-0" />
     </div>
   );
