@@ -566,6 +566,13 @@ export async function listAgents(businessId: string): Promise<Agent[]> {
     .map((row) => mapAgent(asRecord(row)!));
 }
 
+export async function listAgentsForUser(userId: string): Promise<Agent[]> {
+  return await (await (await db())
+    .prepare("SELECT * FROM agents WHERE user_id = ? ORDER BY created_at ASC")
+    .all(userId))
+    .map((row) => mapAgent(asRecord(row)!));
+}
+
 export async function setAgentSpecialty(id: string, specialty: string) {
   await (await db()).prepare("UPDATE agents SET specialty = ? WHERE id = ?").run(specialty, id);
 }

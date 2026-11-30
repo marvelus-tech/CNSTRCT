@@ -5,6 +5,7 @@ import { billingPublicState } from "@/lib/billing/policy";
 import { currentUser } from "@/lib/session";
 import { getEntitlement } from "@/lib/billing/entitlements";
 import { PLANS } from "@/lib/billing/plans";
+import { tokenMeterForUser } from "@/lib/billing/token-usage";
 
 export const runtime = "nodejs";
 
@@ -28,6 +29,7 @@ export async function GET() {
   const limits = await businessLimitForUser(user.id);
   const plan = entitlement ? PLANS[entitlement.planId] : null;
   const entitled = Boolean(entitlement) || billing.devBypassActive;
+  const meter = await tokenMeterForUser(user.id);
   return NextResponse.json({
     ...billing,
     configured,
@@ -37,7 +39,11 @@ export async function GET() {
     planId: entitlement?.planId ?? (billing.devBypassActive ? "pro" : null),
     businessCount: limits.used,
     businessLimit: billing.devBypassActive ? PLANS.pro.maxBusinesses : limits.max,
-    tokenCredits: plan?.tokenCredits ?? (billing.devBypassActive ? PLANS.pro.tokenCredits : null),
+    tokenCredits: meter.budget ?? plan?.tokenCredits ?? (billing.devBypassActive ? PLANS.pro.tokenCredits : null),
+    tokensUsed: meter.used,
+    tokensRemaining: meter.remaining,
+    tokenCapReached: meter.atCap,
+    usagePeriodEnd: meter.periodEnd,
     paymentsMessage,
   });
 }
