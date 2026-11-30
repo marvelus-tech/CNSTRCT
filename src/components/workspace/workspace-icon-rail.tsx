@@ -95,14 +95,15 @@ export function WorkspaceIconRail({
   }
 
   return (
-    <div
-      ref={tablistRef}
-      role="tablist"
-      aria-label="Workspace"
-      aria-orientation="horizontal"
-      className="workspace-icon-rail"
-      onKeyDown={onKeyDown}
-    >
+    <div className="workspace-icon-rail__track">
+      <div
+        ref={tablistRef}
+        role="tablist"
+        aria-label="Workspace"
+        aria-orientation="horizontal"
+        className="workspace-icon-rail"
+        onKeyDown={onKeyDown}
+      >
       {WORKSPACE_RAIL_TAB_ORDER.map((tab) => {
         if (tab === "chat") {
           const selected = view === "chat";
@@ -149,6 +150,7 @@ export function WorkspaceIconRail({
           </button>
         );
       })}
+      </div>
     </div>
   );
 }

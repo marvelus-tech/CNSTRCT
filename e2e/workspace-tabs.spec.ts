@@ -39,7 +39,9 @@ test.describe("workspace SI tabs", () => {
 
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
 
-    const iconRail = page.getByRole("tablist", { name: "Workspace" });
+    const stage = page.locator(".workspace-stage");
+    await expect(stage).toBeVisible();
+    const iconRail = stage.getByRole("tablist", { name: "Workspace" });
     await expect(iconRail).toHaveAttribute("aria-orientation", "horizontal");
     await expect(iconRail.getByRole("tab")).toHaveCount(6);
 

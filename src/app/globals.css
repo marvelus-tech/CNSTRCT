@@ -1719,33 +1719,76 @@ h4 {
 /* Workspace Business view — SpaceX SI chrome */
 .workspace-shell {
   --workspace-tab-hairline: var(--border);
-  --workspace-icon-squircle: 0.875rem;
+  --workspace-icon-squircle: 0.6875rem;
+  --workspace-ink: #0a0a0b;
+  --workspace-paper: #ffffff;
+  --workspace-tab-hover: #555550;
+  --workspace-bezel-w: 12px;
+  --workspace-outer-r: 2.75rem;
+  --workspace-inner-r: calc(var(--workspace-outer-r) - var(--workspace-bezel-w));
+}
+
+@media (min-width: 768px) {
+  .workspace-shell {
+    --workspace-outer-r: 3rem;
+    --workspace-bezel-w: 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  .workspace-shell {
+    --workspace-outer-r: 1.625rem;
+    --workspace-bezel-w: 10px;
+  }
+}
+
+.workspace-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 1rem;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 768px) {
+  .workspace-stage {
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+.workspace-stage__bezel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--workspace-ink);
+  border-top-left-radius: var(--workspace-outer-r);
+  overflow: hidden;
+}
+
+.workspace-icon-rail__track {
+  flex-shrink: 0;
+  background: var(--workspace-ink);
 }
 
 .workspace-icon-rail {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: flex-start;
   gap: 0.375rem;
-  flex-shrink: 0;
   width: 100%;
-  padding: 0.375rem 1rem 0;
-  padding-left: max(1rem, env(safe-area-inset-left, 0px));
-  padding-right: max(1rem, env(safe-area-inset-right, 0px));
-  border-bottom: 1px solid var(--workspace-tab-hairline);
-  background: var(--background);
+  padding: 0.5rem 1rem 0.625rem;
+  padding-left: calc(var(--workspace-bezel-w) + 0.5rem);
+  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+  background: transparent;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-}
-
-@media (min-width: 768px) {
-  .workspace-icon-rail {
-    padding-left: max(2rem, env(safe-area-inset-left, 0px));
-    padding-right: max(2rem, env(safe-area-inset-right, 0px));
-  }
 }
 
 .workspace-icon-tab {
@@ -1756,32 +1799,26 @@ h4 {
   min-height: 2.75rem;
   min-width: 2.75rem;
   padding: 0.5rem;
-  border: 1px solid transparent;
+  border: none;
   border-radius: var(--workspace-icon-squircle);
   background: transparent;
-  color: var(--muted);
-  transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+  color: #fff;
+  transition: background 0.15s ease;
 }
 
 .workspace-icon-tab:hover {
-  color: var(--foreground);
-  border-color: var(--workspace-tab-hairline);
+  background: var(--workspace-tab-hover);
+  color: #fff;
 }
 
 .workspace-icon-tab:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
 .workspace-icon-tab--active {
-  background: var(--background);
-  border-color: var(--workspace-tab-hairline);
-  border-bottom-color: var(--background);
-  margin-bottom: -1px;
-  color: var(--foreground);
+  background: var(--workspace-tab-hover);
+  color: #fff;
 }
 
 .workspace-icon-tab-badge {
@@ -1792,16 +1829,27 @@ h4 {
   height: 1rem;
   padding: 0 0.2rem;
   border-radius: 9999px;
-  border: 1px solid var(--workspace-tab-hairline);
-  background: var(--accent-hot);
+  border: 1px solid #d2d3d8;
+  background: var(--accent);
   font-size: 0.5625rem;
   font-weight: 600;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--foreground);
+  color: #fff;
   font-variant-numeric: tabular-nums;
+}
+
+.workspace-stage__surface {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-left: var(--workspace-bezel-w);
+  background: var(--workspace-paper);
+  border-top-left-radius: var(--workspace-inner-r);
+  overflow: hidden;
 }
 
 .workspace-icon-frame__body {
@@ -1810,8 +1858,12 @@ h4 {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--background);
+  background: transparent;
   overflow: hidden;
+}
+
+.workspace-stage__surface .workspace-chat-composer {
+  background: linear-gradient(to top, var(--workspace-paper) 70%, transparent);
 }
 
 .workspace-icon-frame__ops {
