@@ -44,7 +44,7 @@ export function ChatPanel({
   const routedTo = specialistNames(desk);
 
   return (
-    <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-[min(70dvh,100%)] flex-col bg-background md:border md:border-border">
+    <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-[min(70dvh,100%)] flex-1 flex-col bg-transparent">
       <WorkspaceCrewCapsule desk={desk} billing={billing} orchestrator={agent} />
       <header className="workspace-chat-header border-b border-border px-4 pb-3 pt-12 md:pt-14">
         <div className="flex items-start gap-3">

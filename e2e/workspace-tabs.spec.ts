@@ -32,15 +32,19 @@ async function provisionWorkspace(page: import("@playwright/test").Page): Promis
 }
 
 test.describe("workspace SI tabs", () => {
-  test("mobile tabs switch and ops sub-tab updates aria-selected", async ({ page }) => {
+  test("icon rail defaults to chat and ops icons switch panels", async ({ page }) => {
     const businessId = await provisionWorkspace(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
 
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
 
-    const mobileTabs = page.getByRole("tablist", { name: "Workspace sections" });
-    await expect(mobileTabs.getByRole("tab")).toHaveCount(3);
+    const iconRail = page.getByRole("tablist", { name: "Workspace" });
+    await expect(iconRail.getByRole("tab")).toHaveCount(6);
+
+    const chatTab = page.locator("#workspace-icon-chat-tab");
+    await expect(chatTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#workspace-chat-panel")).toBeVisible();
 
     const capsuleToggle = page.locator(".workspace-chat-capsule__pill");
     await expect(capsuleToggle).toBeVisible();
@@ -56,11 +60,7 @@ test.describe("workspace SI tabs", () => {
     await page.locator(".workspace-chat-composer__send").click();
     await expect(page.getByText("Hello from e2e")).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole("tab", { name: "Team" }).click();
-    await expect(page.getByLabel("Team activity")).toBeVisible();
-
-    await page.getByRole("tab", { name: "Desk" }).click();
-    await expect(page.getByRole("heading", { name: "Crew", exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "Connections" }).click();
     const connectionsTab = page.locator("#workspace-ops-connections-tab");
     await expect(connectionsTab).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("Agent capabilities")).toBeVisible();
@@ -71,6 +71,10 @@ test.describe("workspace SI tabs", () => {
     const leadsTab = page.locator("#workspace-ops-leads-tab");
     await leadsTab.click();
     await expect(leadsTab).toHaveAttribute("aria-selected", "true");
+
+    await page.getByRole("tab", { name: "Chat" }).click();
+    await expect(chatTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Hello from e2e")).toBeVisible();
   });
 
   test("topic hint dismisses to localStorage", async ({ page }) => {

@@ -8,21 +8,15 @@ import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { ChatPanel } from "@/components/workspace/chat-panel";
-import { CrewPanel } from "@/components/workspace/crew-panel";
-import { TeamActivityPanel } from "@/components/workspace/team-activity-panel";
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
-import { WorkspaceCrewStrip } from "@/components/workspace/workspace-crew-strip";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
 import {
-  WorkspaceLaneTabs,
-  WorkspaceMobileTabs,
-  WorkspaceOpsTablist,
-  WorkspaceOpsTabPanel,
-  type WorkspaceLaneTab,
-  type WorkspaceMobileTab,
-  type WorkspaceOpsTab,
-  OPS_TAB_ORDER,
-} from "@/components/workspace/workspace-tabs";
+  WorkspaceIconFrame,
+  WORKSPACE_CHAT_PANEL_ID,
+  WORKSPACE_CHAT_TAB_ID,
+  type WorkspaceView,
+} from "@/components/workspace/workspace-icon-rail";
+import { WorkspaceOpsTabPanel, type WorkspaceOpsTab, OPS_TAB_ORDER } from "@/components/workspace/workspace-tabs";
 import { ConnectionsPanel } from "@/components/workspace/panels/connections-panel";
 import { ComputersPanel } from "@/components/workspace/panels/computers-panel";
 import { RoutinesPanel } from "@/components/workspace/panels/routines-panel";
@@ -31,13 +25,15 @@ import { LeadsPanel } from "@/components/workspace/panels/leads-panel";
 import type { WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 import type { DeskPayload } from "@/lib/desk";
 
+function isOpsView(view: WorkspaceView): view is WorkspaceOpsTab {
+  return view !== "chat";
+}
+
 export function WorkspaceShell({ businessId }: { businessId: string }) {
   const [desk, setDesk] = useState<DeskPayload | null>(null);
   const [billing, setBilling] = useState<WorkspaceBillingStatus | null>(null);
   const [error, setError] = useState("");
-  const [mobileTab, setMobileTab] = useState<WorkspaceMobileTab>("bizzie");
-  const [laneTab, setLaneTab] = useState<WorkspaceLaneTab>("bizzie");
-  const [opsTab, setOpsTab] = useState<WorkspaceOpsTab>("connections");
+  const [view, setView] = useState<WorkspaceView>("chat");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const reload = useCallback(async () => {
@@ -145,13 +141,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   }
 
   const sitePath = `/b/${desk.business.slug}`;
-  const showPrimaryMobile = mobileTab === "bizzie" || mobileTab === "team";
-
-  function onMobileTabChange(tab: WorkspaceMobileTab) {
-    setMobileTab(tab);
-    if (tab === "bizzie") setLaneTab("bizzie");
-    if (tab === "team") setLaneTab("team");
-  }
+  const opsActive = isOpsView(view) ? view : "connections";
 
   return (
     <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background pb-[env(safe-area-inset-bottom,0px)] lg:min-h-screen">
@@ -203,23 +193,16 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
       </header>
 
-      <div className="px-4 pt-3 md:px-8">
-        <WorkspaceMobileTabs activeTab={mobileTab} onChange={onMobileTabChange} />
-      </div>
-
-      <main className="flex-1 grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] md:px-8">
-        <div className={showPrimaryMobile ? "block min-w-0" : "hidden md:block md:min-w-0"}>
-          <WorkspaceLaneTabs
-            activeTab={laneTab}
-            onChange={(tab) => {
-              setLaneTab(tab);
-              if (tab === "team") setMobileTab("team");
-              if (tab === "bizzie") setMobileTab("bizzie");
-            }}
-          />
-          {showPrimaryMobile ? <WorkspaceCrewStrip desk={desk} billing={billing} /> : null}
-          <div className="md:hidden">
-            {mobileTab === "bizzie" ? (
+      <main className="flex flex-1 flex-col px-4 py-4 md:px-8">
+        <WorkspaceIconFrame view={view} onViewChange={setView} desk={desk}>
+          {view === "chat" ? (
+            <div
+              role="tabpanel"
+              id={WORKSPACE_CHAT_PANEL_ID}
+              aria-labelledby={WORKSPACE_CHAT_TAB_ID}
+              className="flex min-h-0 flex-1 flex-col outline-none"
+              tabIndex={0}
+            >
               <ChatPanel
                 desk={desk}
                 agent={agent}
@@ -230,34 +213,11 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                 onSend={() => void send()}
                 onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
               />
-            ) : null}
-            {mobileTab === "team" ? <TeamActivityPanel desk={desk} /> : null}
-          </div>
-          <div className="hidden md:block">
-            {laneTab === "bizzie" ? (
-              <ChatPanel
-                desk={desk}
-                agent={agent}
-                billing={billing}
-                text={text}
-                busy={busy}
-                onTextChange={setText}
-                onSend={() => void send()}
-                onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
-              />
-            ) : (
-              <TeamActivityPanel desk={desk} />
-            )}
-          </div>
-        </div>
-
-        <aside className={`space-y-4 ${mobileTab === "desk" ? "block" : "hidden md:block"}`}>
-          <CrewPanel desk={desk} billing={billing} orchestratorId={agent.id} />
-          <section className="rounded-none border border-border bg-card p-4">
-            <WorkspaceOpsTablist activeTab={opsTab} onChange={setOpsTab} desk={desk} />
-            <div className="mt-4">
+            </div>
+          ) : (
+            <div className="workspace-icon-frame__ops p-4">
               {OPS_TAB_ORDER.map((tab) => (
-                <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={opsTab}>
+                <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={opsActive}>
                   {tab === "connections" ? (
                     <ConnectionsPanel
                       desk={desk}
@@ -278,8 +238,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                 </WorkspaceOpsTabPanel>
               ))}
             </div>
-          </section>
-        </aside>
+          )}
+        </WorkspaceIconFrame>
       </main>
 
       {error ? <p className="px-4 pb-4 text-sm text-danger md:px-8">{error}</p> : null}
