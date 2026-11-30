@@ -193,7 +193,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col px-4 py-4 md:px-8">
+      <main className="flex min-h-0 flex-1 flex-col">
         <WorkspaceIconFrame view={view} onViewChange={setView} desk={desk}>
           {view === "chat" ? (
             <div
