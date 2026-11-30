@@ -1,13 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ClipboardList, MoreVertical } from "lucide-react";
+import { ArrowUpRight, Globe, MessageSquareText, MoreVertical } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { ProvisionStatusBadges } from "@/components/command-center/provision-status-badges";
 import { Button } from "@/components/ui/button";
-import {
-  provisionStatusTooltip,
-  provisioningJobTooltip,
-} from "@/lib/agent/provision-labels";
 import type { Profile } from "@/lib/types";
 import { ventureProfileRows } from "@/lib/venture-profile-rows";
 
@@ -40,36 +37,6 @@ export interface BusinessRow {
 }
 
 const START_NEW_HREF = "/triage?intent=new";
-
-function ProvisionChips({ business }: { business: BusinessRow }) {
-  const jobs = business.provisionJobs ?? [];
-  if (!business.provisionLabel && jobs.length === 0) return null;
-  const status = business.provisionStatus as Parameters<typeof provisionStatusTooltip>[0] | undefined;
-  return (
-    <div className="mt-3 flex flex-wrap gap-2">
-      {business.provisionLabel ? (
-        <span
-          title={status ? provisionStatusTooltip(status) : business.provisionLabel}
-          className="inline-flex min-h-9 items-center rounded-none border border-border bg-background px-2.5 py-1 text-xs font-medium"
-        >
-          {business.provisionLabel}
-        </span>
-      ) : null}
-      {jobs.map((job) => (
-        <span
-          key={job.provider}
-          title={provisioningJobTooltip(
-            job.provider as "orgo" | "treg" | "composio",
-            job.status as "pending" | "running" | "succeeded" | "failed" | "skipped",
-          )}
-          className="inline-flex min-h-9 max-w-full items-center rounded-none border border-border/80 px-2.5 py-1 text-[11px] text-muted"
-        >
-          {job.label}
-        </span>
-      ))}
-    </div>
-  );
-}
 
 function BusinessSkeleton() {
   return (
@@ -112,7 +79,13 @@ function useDismissOnOutsideClick(open: boolean, onClose: () => void, containerR
   }, [open, onClose, containerRef]);
 }
 
-function VentureAnswersPopover({ profile }: { profile: Profile | null | undefined }) {
+function VentureAnswersPopover({
+  profile,
+  businessName,
+}: {
+  profile: Profile | null | undefined;
+  businessName: string;
+}) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -125,16 +98,19 @@ function VentureAnswersPopover({ profile }: { profile: Profile | null | undefine
     <div ref={containerRef} className="relative">
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="sm"
-        className="h-9 w-9 shrink-0 p-0"
+        className="size-9 shrink-0 p-0"
         disabled={disabled}
         aria-expanded={open}
         aria-controls={panelId}
-        title={disabled ? "No triage answers saved for this business yet" : "View triage answers for this business"}
+        aria-label={
+          disabled ? "No triage answers saved for this business yet" : `Triage answers for ${businessName}`
+        }
+        title={disabled ? "No triage answers saved for this business yet" : "Triage answers"}
         onClick={() => setOpen((value) => !value)}
       >
-        <ClipboardList className="size-4" aria-hidden />
+        <MessageSquareText className="size-4" aria-hidden />
         <span className="sr-only">Triage answers</span>
       </Button>
       {open && rows ? (
@@ -246,9 +222,9 @@ function BusinessCardMenu({
       <div ref={containerRef} className="relative">
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="h-9 w-9 shrink-0 p-0"
+          className="size-9 shrink-0 p-0"
           aria-expanded={menuOpen}
           aria-haspopup="menu"
           aria-controls={menuId}
@@ -348,7 +324,7 @@ function BusinessesPanel({
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight">{business.name}</h2>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <VentureAnswersPopover profile={business.ventureProfile} />
+                <VentureAnswersPopover profile={business.ventureProfile} businessName={business.name} />
                 <BusinessCardMenu businessId={business.id} businessName={business.name} onDestroyed={onBusinessDestroyed} />
               </div>
             </div>
@@ -356,19 +332,29 @@ function BusinessesPanel({
             {business.ventureSummary?.interestsSnippet ? (
               <p className="mt-2 line-clamp-2 text-xs text-muted">{business.ventureSummary.interestsSnippet}</p>
             ) : null}
-            <ProvisionChips business={business} />
+            <ProvisionStatusBadges business={business} />
             {business.teamLabel ? <p className="mt-3 text-sm">{business.teamLabel}</p> : null}
             {business.connectionLabel || business.computerLabel ? (
               <p className="mt-1 text-xs text-muted">
                 {[business.connectionLabel, business.computerLabel].filter(Boolean).join(" · ")}
               </p>
             ) : null}
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <Link href={`/workspace/${business.id}`} className="w-full sm:w-auto">
-                <Button className="w-full sm:w-auto">Open workspace</Button>
+            <div className="mt-6 flex flex-row items-stretch gap-2">
+              <Link href={`/workspace/${business.id}`} className="min-w-0 flex-1 sm:min-w-[60%]">
+                <Button className="w-full">Open workspace</Button>
               </Link>
-              <Button variant="outline" size="sm" className="w-full sm:w-auto" asChild>
-                <Link href={business.sitePath}>Public site</Link>
+              <Button variant="ghost" size="sm" className="shrink-0 normal-case tracking-normal" asChild>
+                <Link
+                  href={business.sitePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <Globe className="size-3.5 shrink-0" aria-hidden />
+                  Site
+                  <ArrowUpRight className="size-3.5 shrink-0" aria-hidden />
+                  <span className="sr-only"> (opens in new tab)</span>
+                </Link>
               </Button>
             </div>
           </li>

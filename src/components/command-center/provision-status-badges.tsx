@@ -1,0 +1,95 @@
+import {
+  provisionStatusTooltip,
+  provisioningJobTooltip,
+} from "@/lib/agent/provision-labels";
+import type { ProvisionStatus, ProvisioningJobStatus, ProvisioningProvider } from "@/lib/types";
+import { cn } from "@/lib/utils";
+type BadgeBusiness = {
+  provisionLabel?: string;
+  provisionStatus?: string;
+  provisionJobs?: { provider: string; status: string; label: string }[];
+};
+
+const pillBase =
+  "inline-flex cursor-default items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium text-muted";
+
+function dotClassForProvisionStatus(status: ProvisionStatus | undefined): string {
+  switch (status) {
+    case "ready":
+      return "bg-emerald-500";
+    case "failed":
+    case "partial":
+      return "bg-red-500";
+    case "provisioning":
+    case "pending":
+    default:
+      return "bg-amber-500 motion-safe:animate-pulse motion-reduce:animate-none";
+  }
+}
+
+function dotClassForJobStatus(status: ProvisioningJobStatus): string {
+  switch (status) {
+    case "succeeded":
+      return "bg-emerald-500";
+    case "failed":
+      return "bg-red-500";
+    case "skipped":
+      return "bg-muted-foreground/40";
+    case "running":
+      return "bg-amber-500 motion-safe:animate-pulse motion-reduce:animate-none";
+    case "pending":
+    default:
+      return "bg-amber-500";
+  }
+}
+
+function providerShortName(provider: string): string {
+  if (provider === "orgo") return "Orgo";
+  if (provider === "treg") return "Treg";
+  if (provider === "composio") return "Composio";
+  return provider;
+}
+
+function StatusDot({ className }: { className: string }) {
+  return <span className={cn("size-1.5 shrink-0 rounded-full", className)} aria-hidden />;
+}
+
+export function ProvisionStatusBadges({ business }: { business: BadgeBusiness }) {
+  const jobs = business.provisionJobs ?? [];
+  if (!business.provisionLabel && jobs.length === 0) return null;
+
+  const status = business.provisionStatus as ProvisionStatus | undefined;
+  const overallFailed = status === "failed" || status === "partial";
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5" role="status" aria-label="Workspace provisioning status">
+      {business.provisionLabel ? (
+        <span
+          title={status ? provisionStatusTooltip(status) : business.provisionLabel}
+          className={cn(pillBase, overallFailed && "bg-danger/5")}
+        >
+          <StatusDot className={dotClassForProvisionStatus(status)} />
+          {business.provisionLabel}
+        </span>
+      ) : null}
+      {jobs.length > 0 ? (
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+          {jobs.map((job) => {
+            const provider = job.provider as ProvisioningProvider;
+            const jobStatus = job.status as ProvisioningJobStatus;
+            return (
+              <span
+                key={job.provider}
+                title={provisioningJobTooltip(provider, jobStatus)}
+                className={pillBase}
+              >
+                <StatusDot className={dotClassForJobStatus(jobStatus)} />
+                {providerShortName(job.provider)}
+              </span>
+            );
+          })}
+        </span>
+      ) : null}
+    </div>
+  );
+}
