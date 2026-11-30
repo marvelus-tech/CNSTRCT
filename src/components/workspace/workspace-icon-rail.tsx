@@ -51,6 +51,7 @@ function opsAriaLabel(tab: WorkspaceOpsTab, desk: DeskPayload): string {
   return `${base}, ${badge} ${noun}`;
 }
 
+/** Horizontal icon tabs on the workspace section line (below app header). */
 export function WorkspaceIconRail({
   view,
   onChange,
@@ -93,86 +94,61 @@ export function WorkspaceIconRail({
     focusTab(next);
   }
 
-  const chatSelected = view === "chat";
-
   return (
     <div
       ref={tablistRef}
       role="tablist"
       aria-label="Workspace"
+      aria-orientation="horizontal"
       className="workspace-icon-rail"
       onKeyDown={onKeyDown}
     >
-      <button
-        type="button"
-        role="tab"
-        id={WORKSPACE_CHAT_TAB_ID}
-        aria-selected={chatSelected}
-        aria-controls={WORKSPACE_CHAT_PANEL_ID}
-        tabIndex={chatSelected ? 0 : -1}
-        aria-label="Chat"
-        onClick={() => onChange("chat")}
-        className={cn("workspace-icon-tab", chatSelected && "workspace-icon-tab--active")}
-      >
-        <MessageCircle className="size-5 shrink-0" aria-hidden />
-      </button>
-
-      <span className="workspace-icon-rail__spacer" aria-hidden />
-
-      <div className="workspace-icon-rail__ops" role="presentation">
-        {OPS_TAB_ORDER.map((tab) => {
-          const selected = view === tab;
-          const badge = opsTabBadge(tab, desk);
-          const Icon = OPS_ICONS[tab];
+      {WORKSPACE_RAIL_TAB_ORDER.map((tab) => {
+        if (tab === "chat") {
+          const selected = view === "chat";
           return (
             <button
-              key={tab}
+              key="chat"
               type="button"
               role="tab"
-              id={workspaceOpsTabId(tab)}
+              id={WORKSPACE_CHAT_TAB_ID}
               aria-selected={selected}
-              aria-controls={workspaceOpsPanelId(tab)}
+              aria-controls={WORKSPACE_CHAT_PANEL_ID}
               tabIndex={selected ? 0 : -1}
-              aria-label={opsAriaLabel(tab, desk)}
-              onClick={() => onChange(tab)}
+              aria-label="Chat"
+              onClick={() => onChange("chat")}
               className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
             >
-              <Icon className="size-5 shrink-0" aria-hidden />
-              {badge !== null ? (
-                <span className="workspace-icon-tab-badge" aria-hidden>
-                  {badge > 9 ? "9+" : badge}
-                </span>
-              ) : null}
+              <MessageCircle className="size-5 shrink-0" aria-hidden />
             </button>
           );
-        })}
-      </div>
-    </div>
-  );
-}
+        }
 
-export function WorkspaceIconFrame({
-  view,
-  onViewChange,
-  desk,
-  children,
-}: {
-  view: WorkspaceView;
-  onViewChange: (view: WorkspaceView) => void;
-  desk: DeskPayload;
-  children: React.ReactNode;
-}) {
-  const chatActive = view === "chat";
-  return (
-    <div
-      className={cn(
-        "workspace-icon-frame",
-        chatActive && "workspace-icon-frame--chat-active",
-        chatActive ? "workspace-icon-frame--view-chat" : "workspace-icon-frame--view-ops",
-      )}
-    >
-      <WorkspaceIconRail view={view} onChange={onViewChange} desk={desk} />
-      <div className="workspace-icon-frame__body">{children}</div>
+        const selected = view === tab;
+        const badge = opsTabBadge(tab, desk);
+        const Icon = OPS_ICONS[tab];
+        return (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            id={workspaceOpsTabId(tab)}
+            aria-selected={selected}
+            aria-controls={workspaceOpsPanelId(tab)}
+            tabIndex={selected ? 0 : -1}
+            aria-label={opsAriaLabel(tab, desk)}
+            onClick={() => onChange(tab)}
+            className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
+          >
+            <Icon className="size-5 shrink-0" aria-hidden />
+            {badge !== null ? (
+              <span className="workspace-icon-tab-badge" aria-hidden>
+                {badge > 9 ? "9+" : badge}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
     </div>
   );
 }
