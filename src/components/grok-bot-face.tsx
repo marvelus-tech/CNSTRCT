@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BRAND_HEX_PATH, BRAND_HEX_VIEWBOX } from "@/lib/brand-hex-path";
 import { cn } from "@/lib/utils";
 
 type LookBias = "left" | "right" | "up";
@@ -12,7 +13,11 @@ type GrokBotFaceProps = {
   lookBias: LookBias;
   className?: string;
   discClassName?: string;
+  /** Disc (landing cluster) vs colored brand hex with eyes on the hex silhouette. */
+  variant?: "disc" | "hex";
 };
+
+const HEX_VIEW_HEIGHT = 108.36;
 
 const EXPRESSION_MODES: ExpressionMode[] = ["normal", "wide", "squint", "focus", "tilt"];
 
@@ -51,6 +56,7 @@ export function GrokBotFace({
   lookBias,
   className,
   discClassName,
+  variant = "disc",
 }: GrokBotFaceProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const inViewRef = useRef(true);
@@ -164,26 +170,32 @@ export function GrokBotFace({
 
   const { height, gap } = eyeMetrics(expression);
   const scaledHeight = Math.max(1.5, height * blinkScale);
-  const eyeY = 50 - scaledHeight / 2;
+  const faceCenterY = variant === "hex" ? HEX_VIEW_HEIGHT / 2 : 50;
+  const eyeY = faceCenterY - scaledHeight / 2;
+  const svgHeight = variant === "hex" ? (size * HEX_VIEW_HEIGHT) / 100 : size;
 
   return (
     <div
       ref={stageRef}
-      className={cn("grok-bot-face", className)}
+      className={cn("grok-bot-face", variant === "hex" && "grok-bot-face--hex", className)}
       style={{
         width: size,
-        height: size,
+        height: svgHeight,
         transform: `rotate(${headTilt}deg)`,
       }}
     >
       <svg
         width={size}
-        height={size}
-        viewBox="0 0 100 100"
+        height={svgHeight}
+        viewBox={variant === "hex" ? BRAND_HEX_VIEWBOX : "0 0 100 100"}
         aria-hidden
         focusable="false"
       >
-        <circle cx="50" cy="50" r="50" className={cn("grok-bot-face__disc", discClassName)} />
+        {variant === "hex" ? (
+          <path d={BRAND_HEX_PATH} className={cn("grok-bot-face__hex", discClassName)} />
+        ) : (
+          <circle cx="50" cy="50" r="50" className={cn("grok-bot-face__disc", discClassName)} />
+        )}
         <g
           className="grok-bot-face__eyes"
           transform={`translate(${gaze.x} ${gaze.y})`}

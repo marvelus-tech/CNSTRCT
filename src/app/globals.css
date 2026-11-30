@@ -1726,24 +1726,20 @@ h4 {
 }
 
 .workspace-bot-hex {
-  position: relative;
-  width: 2.875rem;
-  height: 3.25rem;
   flex-shrink: 0;
+  line-height: 0;
 }
 
-.workspace-bot-hex__shape {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.workspace-bot-hex__fill--orange {
+  fill: var(--accent);
 }
 
-.workspace-bot-hex__face {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+.workspace-bot-hex__fill--blue {
+  fill: #2563eb;
+}
+
+.workspace-bot-hex__fill--green {
+  fill: #16a34a;
 }
 
 .workspace-usage-meter__track {
