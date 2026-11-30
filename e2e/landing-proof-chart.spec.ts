@@ -27,6 +27,29 @@ test.describe("landing proof chart", () => {
     await expect(belowChartKpiRow).toHaveCount(0);
   });
 
+  test("endpoint label blocks have vertical separation on mobile", async ({ page }) => {
+    const chartSvg = page.locator("figure.proof-chart-figure svg");
+    await expect(chartSvg).toBeVisible();
+
+    const blockGapPx = await chartSvg.evaluate((svg) => {
+      const textByLabel = new Map(
+        [...svg.querySelectorAll(".proof-chart-endpoint-labels text")].map((node) => [
+          node.textContent?.trim() ?? "",
+          node as SVGTextElement,
+        ]),
+      );
+      const aiSub = textByLabel.get("AI adoption (2026)");
+      const bfsValue = textByLabel.get("5.7M");
+      if (!aiSub || !bfsValue) return -1;
+
+      const aiSubBox = aiSub.getBBox();
+      const bfsBox = bfsValue.getBBox();
+      return bfsBox.y - (aiSubBox.y + aiSubBox.height);
+    });
+
+    expect(blockGapPx).toBeGreaterThanOrEqual(24);
+  });
+
   test("endpoint labels align with 2026 dots on mobile", async ({ page }) => {
     const chartSvg = page.locator("figure.proof-chart-figure svg");
     await expect(chartSvg).toBeVisible();
@@ -40,8 +63,9 @@ test.describe("landing proof chart", () => {
       const byCy = circles
         .map((node) => Number(node.getAttribute("cy")))
         .sort((a, b) => a - b);
-      const bfsDotY = byCy[0]!;
-      const aiDotY = byCy[1]!;
+      // Higher on chart = smaller cy: AI (89%) sits above BFS (5.7M) after visual Y headroom.
+      const aiDotY = byCy[0]!;
+      const bfsDotY = byCy[1]!;
 
       const textByLabel = new Map(
         [...svg.querySelectorAll(".proof-chart-endpoint-labels text")].map((node) => [
