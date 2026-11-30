@@ -10,26 +10,24 @@ import {
 export function CommandCenterLayout({
   activeTab,
   onTabChange,
-  accountTabLabel,
   businessesPanel,
   accountPanel,
 }: {
   activeTab: CommandCenterTab;
   onTabChange: (tab: CommandCenterTab) => void;
-  accountTabLabel?: string;
   businessesPanel: React.ReactNode;
   accountPanel: React.ReactNode;
 }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur">
+      <header className="sticky top-0 z-20 bg-background/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur">
         <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-10">
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
             <Wordmark href="/command-center" />
-            <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">BizOS Command Center</h1>
+            <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">Command Center</h1>
           </div>
           <div className="mt-3">
-            <CommandCenterTabs activeTab={activeTab} onChange={onTabChange} accountTabLabel={accountTabLabel} />
+            <CommandCenterTabs activeTab={activeTab} onChange={onTabChange} />
           </div>
         </div>
       </header>

@@ -31,8 +31,10 @@ async function loadSessionUser(): Promise<SessionUser> {
         return fallback;
       }
       const json = (await response.json()) as { user?: { name?: string; email?: string } };
-      const name = json.user?.name?.trim() || "Demo owner";
-      cached = { label: name, initials: initialsFromName(name) };
+      const email = json.user?.email?.trim();
+      const name = json.user?.name?.trim();
+      const label = email || name || "Demo owner";
+      cached = { label, initials: initialsFromName(name || email || label) };
       return cached;
     } catch {
       cached = fallback;

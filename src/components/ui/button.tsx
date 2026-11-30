@@ -29,18 +29,36 @@ export function Button({
   variant,
   size,
   asChild = false,
+  hudFrame = false,
   ...props
-}: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    /** Corner bracket HUD frame (marketing / constructing). Product chrome defaults off. */
+    hudFrame?: boolean;
+  }) {
   const Comp = asChild ? Slot : "button";
-  const frameVariant = variant === "outline" ? "hud-btn-frame--secondary" : variant === "default" ? "hud-btn-frame--primary" : "hud-btn-frame--plain";
+  const frameVariant =
+    variant === "outline" ? "hud-btn-frame--secondary" : variant === "default" ? "hud-btn-frame--primary" : "hud-btn-frame--plain";
   const wantsFull = Boolean(className?.includes("w-full"));
+  const inner = (
+    <Comp className={cn(buttonVariants({ variant, size }), wantsFull && "w-full", className)} {...props} />
+  );
+
+  if (!hudFrame || variant === "ghost" || variant === "danger") {
+    if (wantsFull) {
+      return <span className="inline-flex w-full">{inner}</span>;
+    }
+    return inner;
+  }
+
   return (
     <span className={cn("hud-btn-frame", frameVariant, wantsFull && "w-full")}>
       <span className="hud-corner hud-corner--tl" aria-hidden />
       <span className="hud-corner hud-corner--tr" aria-hidden />
       <span className="hud-corner hud-corner--bl" aria-hidden />
       <span className="hud-corner hud-corner--br" aria-hidden />
-      <Comp className={cn(buttonVariants({ variant, size }), wantsFull && "w-full", className)} {...props} />
+      {inner}
     </span>
   );
 }

@@ -6,8 +6,6 @@ import { AccountTab } from "@/components/command-center/account-tab";
 import { BusinessesTab, type BusinessRow } from "@/components/command-center/businesses-tab";
 import { CommandCenterLayout } from "@/components/command-center/command-center-layout";
 import type { CommandCenterTab } from "@/components/command-center/command-center-tabs";
-import { useSessionUser } from "@/lib/use-session-user";
-
 function CommandCenterInner() {
   const params = useSearchParams();
   const highlightId = params.get("new");
@@ -16,8 +14,6 @@ function CommandCenterInner() {
   const [businesses, setBusinesses] = useState<BusinessRow[] | null>(null);
   const [bizLoading, setBizLoading] = useState(true);
   const [error, setError] = useState("");
-  const sessionUser = useSessionUser();
-
   useEffect(() => {
     void (async () => {
       const response = await fetch("/api/businesses");
@@ -48,7 +44,6 @@ function CommandCenterInner() {
     <CommandCenterLayout
       activeTab={activeTab}
       onTabChange={setActiveTab}
-      accountTabLabel={sessionUser?.label}
       businessesPanel={
         <BusinessesTab
           highlightId={highlightId}

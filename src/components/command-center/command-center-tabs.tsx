@@ -19,11 +19,9 @@ function tabDomId(tab: CommandCenterTab) {
 export function CommandCenterTabs({
   activeTab,
   onChange,
-  accountTabLabel,
 }: {
   activeTab: CommandCenterTab;
   onChange: (tab: CommandCenterTab) => void;
-  accountTabLabel?: string;
 }) {
   const tablistRef = useRef<HTMLDivElement>(null);
 
@@ -58,14 +56,6 @@ export function CommandCenterTabs({
     focusTab(next);
   }
 
-  function labelFor(tab: CommandCenterTab) {
-    if (tab === "account" && accountTabLabel) {
-      const trimmed = accountTabLabel.trim();
-      if (trimmed) return trimmed.length > 18 ? `${trimmed.slice(0, 16)}…` : trimmed;
-    }
-    return TAB_LABELS[tab];
-  }
-
   return (
     <div
       ref={tablistRef}
@@ -76,8 +66,7 @@ export function CommandCenterTabs({
     >
       {TAB_ORDER.map((tab) => {
         const selected = activeTab === tab;
-        const visibleLabel = labelFor(tab);
-        const ariaLabel = tab === "account" && accountTabLabel && visibleLabel !== TAB_LABELS.account ? "Account" : undefined;
+        const visibleLabel = TAB_LABELS[tab];
         return (
           <button
             key={tab}
@@ -86,7 +75,6 @@ export function CommandCenterTabs({
             id={`${tabDomId(tab)}-tab`}
             aria-selected={selected}
             aria-controls={`${tabDomId(tab)}-panel`}
-            aria-label={ariaLabel}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab)}
             className={cn(
