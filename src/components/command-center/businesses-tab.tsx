@@ -414,11 +414,3 @@ export function BusinessesTab({
     </>
   );
 }
-
-export function MobileStickyStartBar() {
-  return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur md:hidden">
-      <StartNewBusinessButton size="lg" />
-    </div>
-  );
-}

@@ -3,11 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { AccountTab } from "@/components/command-center/account-tab";
-import {
-  BusinessesTab,
-  MobileStickyStartBar,
-  type BusinessRow,
-} from "@/components/command-center/businesses-tab";
+import { BusinessesTab, type BusinessRow } from "@/components/command-center/businesses-tab";
 import { CommandCenterLayout } from "@/components/command-center/command-center-layout";
 import type { CommandCenterTab } from "@/components/command-center/command-center-tabs";
 import { useSessionUser } from "@/lib/use-session-user";
@@ -53,7 +49,6 @@ function CommandCenterInner() {
       activeTab={activeTab}
       onTabChange={setActiveTab}
       accountTabLabel={sessionUser?.label}
-      mobileStickyStart={<MobileStickyStartBar />}
       businessesPanel={
         <BusinessesTab
           highlightId={highlightId}
