@@ -1720,32 +1720,32 @@ h4 {
 .workspace-shell {
   --workspace-tab-hairline: var(--border);
   --workspace-icon-squircle: 0.875rem;
-  --workspace-rail-width: 3.5rem;
-}
-
-.workspace-icon-frame {
-  display: flex;
-  flex-direction: row;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  align-items: stretch;
 }
 
 .workspace-icon-rail {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 0 0 var(--workspace-rail-width);
-  width: var(--workspace-rail-width);
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: flex-start;
   gap: 0.375rem;
-  padding: 0.5rem 0.25rem;
-  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-  border-right: 1px solid var(--workspace-tab-hairline);
+  flex-shrink: 0;
+  width: 100%;
+  padding: 0.375rem 1rem 0;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--workspace-tab-hairline);
   background: var(--background);
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: thin;
+}
+
+@media (min-width: 768px) {
+  .workspace-icon-rail {
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
+  }
 }
 
 .workspace-icon-tab {
@@ -1777,8 +1777,10 @@ h4 {
 }
 
 .workspace-icon-tab--active {
-  background: color-mix(in srgb, var(--card) 88%, var(--foreground));
+  background: var(--background);
   border-color: var(--workspace-tab-hairline);
+  border-bottom-color: var(--background);
+  margin-bottom: -1px;
   color: var(--foreground);
 }
 

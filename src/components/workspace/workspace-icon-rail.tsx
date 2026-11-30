@@ -51,6 +51,7 @@ function opsAriaLabel(tab: WorkspaceOpsTab, desk: DeskPayload): string {
   return `${base}, ${badge} ${noun}`;
 }
 
+/** Horizontal icon tabs on the workspace section line (below app header). */
 export function WorkspaceIconRail({
   view,
   onChange,
@@ -72,10 +73,10 @@ export function WorkspaceIconRail({
     if (index < 0) return;
     let next: WorkspaceView | null = null;
     switch (event.key) {
-      case "ArrowDown":
+      case "ArrowRight":
         next = WORKSPACE_RAIL_TAB_ORDER[(index + 1) % WORKSPACE_RAIL_TAB_ORDER.length]!;
         break;
-      case "ArrowUp":
+      case "ArrowLeft":
         next =
           WORKSPACE_RAIL_TAB_ORDER[(index - 1 + WORKSPACE_RAIL_TAB_ORDER.length) % WORKSPACE_RAIL_TAB_ORDER.length]!;
         break;
@@ -98,7 +99,7 @@ export function WorkspaceIconRail({
       ref={tablistRef}
       role="tablist"
       aria-label="Workspace"
-      aria-orientation="vertical"
+      aria-orientation="horizontal"
       className="workspace-icon-rail"
       onKeyDown={onKeyDown}
     >
@@ -148,26 +149,6 @@ export function WorkspaceIconRail({
           </button>
         );
       })}
-    </div>
-  );
-}
-
-/** Full-bleed split layout: fixed left icon rail + fluid content pane. */
-export function WorkspaceIconFrame({
-  view,
-  onViewChange,
-  desk,
-  children,
-}: {
-  view: WorkspaceView;
-  onViewChange: (view: WorkspaceView) => void;
-  desk: DeskPayload;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="workspace-icon-frame">
-      <WorkspaceIconRail view={view} onChange={onViewChange} desk={desk} />
-      <div className="workspace-icon-frame__body">{children}</div>
     </div>
   );
 }

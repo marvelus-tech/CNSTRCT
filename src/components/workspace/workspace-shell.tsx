@@ -11,7 +11,7 @@ import { ChatPanel } from "@/components/workspace/chat-panel";
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
 import {
-  WorkspaceIconFrame,
+  WorkspaceIconRail,
   WORKSPACE_CHAT_PANEL_ID,
   WORKSPACE_CHAT_TAB_ID,
   type WorkspaceView,
@@ -145,7 +145,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   return (
     <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background pb-[env(safe-area-inset-bottom,0px)] lg:min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:px-8">
+      <header className="sticky top-0 z-10 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
             <Wordmark href="/command-center" />
@@ -193,53 +193,53 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
       </header>
 
-      <main className="flex min-h-0 flex-1 flex-col">
-        <WorkspaceIconFrame view={view} onViewChange={setView} desk={desk}>
-          {view === "chat" ? (
-            <div
-              role="tabpanel"
-              id={WORKSPACE_CHAT_PANEL_ID}
-              aria-labelledby={WORKSPACE_CHAT_TAB_ID}
-              className="flex min-h-0 flex-1 flex-col outline-none"
-              tabIndex={0}
-            >
-              <ChatPanel
-                desk={desk}
-                agent={agent}
-                billing={billing}
-                text={text}
-                busy={busy}
-                onTextChange={setText}
-                onSend={() => void send()}
-                onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
-              />
-            </div>
-          ) : (
-            <div className="workspace-icon-frame__ops p-4">
-              {OPS_TAB_ORDER.map((tab) => (
-                <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={opsActive}>
-                  {tab === "connections" ? (
-                    <ConnectionsPanel
-                      desk={desk}
-                      businessId={businessId}
-                      busy={busy}
-                      onError={setError}
-                      onBusy={setBusy}
-                    />
-                  ) : null}
-                  {tab === "computers" ? <ComputersPanel desk={desk} /> : null}
-                  {tab === "routines" ? (
-                    <RoutinesPanel desk={desk} busy={busy} onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)} />
-                  ) : null}
-                  {tab === "audit" ? (
-                    <AuditPanel desk={desk} businessId={businessId} onError={setError} />
-                  ) : null}
-                  {tab === "leads" ? <LeadsPanel desk={desk} /> : null}
-                </WorkspaceOpsTabPanel>
-              ))}
-            </div>
-          )}
-        </WorkspaceIconFrame>
+      <WorkspaceIconRail view={view} onChange={setView} desk={desk} />
+
+      <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
+        {view === "chat" ? (
+          <div
+            role="tabpanel"
+            id={WORKSPACE_CHAT_PANEL_ID}
+            aria-labelledby={WORKSPACE_CHAT_TAB_ID}
+            className="flex min-h-0 flex-1 flex-col outline-none"
+            tabIndex={0}
+          >
+            <ChatPanel
+              desk={desk}
+              agent={agent}
+              billing={billing}
+              text={text}
+              busy={busy}
+              onTextChange={setText}
+              onSend={() => void send()}
+              onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
+            />
+          </div>
+        ) : (
+          <div className="workspace-icon-frame__ops">
+            {OPS_TAB_ORDER.map((tab) => (
+              <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={opsActive}>
+                {tab === "connections" ? (
+                  <ConnectionsPanel
+                    desk={desk}
+                    businessId={businessId}
+                    busy={busy}
+                    onError={setError}
+                    onBusy={setBusy}
+                  />
+                ) : null}
+                {tab === "computers" ? <ComputersPanel desk={desk} /> : null}
+                {tab === "routines" ? (
+                  <RoutinesPanel desk={desk} busy={busy} onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)} />
+                ) : null}
+                {tab === "audit" ? (
+                  <AuditPanel desk={desk} businessId={businessId} onError={setError} />
+                ) : null}
+                {tab === "leads" ? <LeadsPanel desk={desk} /> : null}
+              </WorkspaceOpsTabPanel>
+            ))}
+          </div>
+        )}
       </main>
 
       {error ? <p className="px-4 pb-4 text-sm text-danger md:px-8">{error}</p> : null}
