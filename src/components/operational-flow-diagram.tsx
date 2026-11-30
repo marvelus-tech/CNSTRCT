@@ -1,14 +1,13 @@
 import type { OperationalFlowStep } from "@/lib/landing-operational-flow";
 import { cn } from "@/lib/utils";
 
-const SERPENTINE_GRID: Record<string, string> = {
-  "site-live": "flow-grid--1",
-  "leads-in": "flow-grid--2",
-  "fit-check": "flow-grid--3",
-  "first-outreach": "flow-grid--4",
-  "follow-up": "flow-grid--5",
-  "meeting-booked": "flow-grid--6",
-  "first-win": "flow-grid--7",
+/** Serpentine grid slots: row1 L→R, row2 R→L, row3 centered finale. */
+const SERPENTINE_SLOT: Record<string, string> = {
+  "site-live": "flow-slot--1",
+  "leads-in": "flow-slot--2",
+  "first-outreach": "flow-slot--3",
+  "meeting-booked": "flow-slot--4",
+  "first-win": "flow-slot--5",
 };
 
 type OperationalFlowDiagramProps = {
@@ -18,41 +17,42 @@ type OperationalFlowDiagramProps = {
 export function OperationalFlowDiagram({ steps }: OperationalFlowDiagramProps) {
   return (
     <div className="operational-flow-diagram mx-auto max-w-4xl">
-      <div className="operational-flow-diagram__stage relative hidden md:block">
-        <svg
-          className="flow-connector-layer pointer-events-none absolute inset-0 h-full w-full"
-          viewBox="0 0 520 340"
-          preserveAspectRatio="none"
-          aria-hidden
-        >
-          <path
-            className="flow-connector"
-            d="M 118 28 H 402"
-            fill="none"
-            strokeWidth="1"
-          />
-          <path className="flow-connector" d="M 402 52 V 92" fill="none" strokeWidth="1" />
-          <path className="flow-connector" d="M 402 92 H 118" fill="none" strokeWidth="1" />
-          <path className="flow-connector" d="M 118 116 V 156" fill="none" strokeWidth="1" />
-          <path className="flow-connector" d="M 118 180 H 402" fill="none" strokeWidth="1" />
-          <path className="flow-connector" d="M 402 204 V 244" fill="none" strokeWidth="1" />
-          <path className="flow-connector" d="M 402 268 H 260" fill="none" strokeWidth="1" />
-        </svg>
+      <div className="operational-flow-diagram__stage">
+        <div className="operational-flow-diagram__grid" role="presentation">
+          <span className="flow-arrow flow-arrow--h-12" aria-hidden>
+            →
+          </span>
+          <span className="flow-arrow flow-arrow--v-2" aria-hidden>
+            ↓
+          </span>
+          <span className="flow-arrow flow-arrow--h-34" aria-hidden>
+            ←
+          </span>
+          <span className="flow-arrow flow-arrow--v-4" aria-hidden>
+            ↓
+          </span>
+        </div>
         <ol className="operational-flow-diagram__serpentine" aria-label="Example acquisition flow steps">
           {steps.map((step, index) => (
             <li
               key={step.id}
-              className={cn("flow-grid-cell rise", SERPENTINE_GRID[step.id], index > 0 && "flow-stagger")}
+              className={cn(
+                "flow-grid-cell rise flow-stagger",
+                SERPENTINE_SLOT[step.id],
+              )}
               style={{ animationDelay: `${index * 0.05}s` }}
             >
-              <FlowPill step={step} />
+              <FlowPill
+                step={step}
+                className={step.id === "first-win" ? "flow-pill--finale" : undefined}
+              />
             </li>
           ))}
         </ol>
       </div>
 
       <ol
-        className="operational-flow-diagram__stacked rise md:hidden"
+        className="operational-flow-diagram__stacked rise"
         aria-label="Example acquisition flow steps"
       >
         {steps.map((step, index) => (

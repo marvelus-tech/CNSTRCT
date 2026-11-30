@@ -6,13 +6,23 @@ import {
   LANDING_OPERATIONAL_FLOW_STEPS,
 } from "./landing-operational-flow";
 
-test("landing operational flow has seven steps with labels and plan copy", () => {
-  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS.length, 7);
+test("landing operational flow has five steps with labels and plan copy", () => {
+  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS.length, 5);
   assert.equal(
     LANDING_OPERATIONAL_FLOW_STEPS.every((step) => step.label.length > 0 && step.hint.length > 0),
     true,
   );
-  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[6]?.label, "First win");
+  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[0]?.label, "Site goes live");
+  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[2]?.label, "First outreach");
+  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[4]?.label, "First win");
+  assert.equal(
+    LANDING_OPERATIONAL_FLOW_STEPS.some((step) => step.id === "fit-check"),
+    false,
+  );
+  assert.equal(
+    LANDING_OPERATIONAL_FLOW_STEPS.some((step) => step.id === "follow-up"),
+    false,
+  );
   assert.equal(LANDING_OPERATIONAL_FLOW_COPY.eyebrow, "Out of the box");
   assert.equal(LANDING_OPERATIONAL_FLOW_COPY.title, "A full operating loop, already running.");
 });

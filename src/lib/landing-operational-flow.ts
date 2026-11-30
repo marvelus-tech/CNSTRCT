@@ -30,33 +30,21 @@ export const LANDING_OPERATIONAL_FLOW_STEPS: readonly OperationalFlowStep[] = [
     tone: "b",
   },
   {
-    id: "fit-check",
-    label: "Fit check",
-    hint: "Agents filter who is worth a reply",
-    tone: "c",
-  },
-  {
     id: "first-outreach",
     label: "First outreach",
     hint: "Personalized intro (you approve sends)",
-    tone: "d",
-  },
-  {
-    id: "follow-up",
-    label: "Follow-up",
-    hint: "Nurture until they respond",
-    tone: "a",
+    tone: "c",
   },
   {
     id: "meeting-booked",
     label: "Meeting booked",
     hint: "Calendar or call scheduled",
-    tone: "b",
+    tone: "d",
   },
   {
     id: "first-win",
     label: "First win",
     hint: "Customer signed or partnership started",
-    tone: "c",
+    tone: "a",
   },
 ] as const;
