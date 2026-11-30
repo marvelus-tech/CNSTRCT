@@ -1485,12 +1485,21 @@ h4 {
   }
 }
 
-/* Landing operational flow diagram (Grok-bot disc tints) */
+/* Landing operational flow diagram (radiant Grok-bot disc pills) */
 :root {
-  --flow-pill-a: var(--accent-soft);
-  --flow-pill-b: #dbeafe;
-  --flow-pill-c: #dcfce7;
-  --flow-pill-d: var(--accent-hot);
+  --flow-connector-stroke: color-mix(in srgb, var(--foreground) 35%, var(--border));
+  --flow-pill-a-bg: var(--accent-hot);
+  --flow-pill-a-border: rgba(232, 93, 4, 0.35);
+  --flow-pill-a-glow: 0 0 0 1px rgba(232, 93, 4, 0.2), 0 4px 14px rgba(232, 93, 4, 0.12);
+  --flow-pill-b-bg: rgba(37, 99, 235, 0.18);
+  --flow-pill-b-border: rgba(37, 99, 235, 0.38);
+  --flow-pill-b-glow: 0 0 0 1px rgba(37, 99, 235, 0.16), 0 4px 14px rgba(37, 99, 235, 0.1);
+  --flow-pill-c-bg: #bbf7d0;
+  --flow-pill-c-border: rgba(22, 163, 74, 0.35);
+  --flow-pill-c-glow: 0 0 0 1px rgba(22, 163, 74, 0.14), 0 4px 14px rgba(22, 163, 74, 0.1);
+  --flow-pill-d-bg: #e8e8ea;
+  --flow-pill-d-border: rgba(40, 40, 45, 0.28);
+  --flow-pill-d-glow: 0 0 0 1px rgba(40, 40, 45, 0.12), 0 4px 12px rgba(40, 40, 45, 0.08);
 }
 
 .operational-flow-diagram__stage {
@@ -1499,9 +1508,9 @@ h4 {
 
 .operational-flow-diagram__canvas {
   display: grid;
-  grid-template-columns: max-content minmax(2.25rem, 4.5rem) max-content;
-  grid-template-rows: auto 1.125rem auto 1.125rem auto;
-  column-gap: 0.25rem;
+  grid-template-columns: max-content minmax(2rem, 3.5rem) max-content;
+  grid-template-rows: auto 0.5rem auto 0.5rem auto;
+  column-gap: 0;
   row-gap: 0;
   justify-content: center;
   align-items: center;
@@ -1519,21 +1528,27 @@ h4 {
 .flow-connector-cell {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: color-mix(in srgb, var(--border) 88%, var(--foreground));
+  justify-content: stretch;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  color: var(--flow-connector-stroke);
   pointer-events: none;
+  margin: 0 -2px;
+  z-index: 0;
 }
 
 .flow-connector-cell--h {
   align-self: center;
-  padding: 0 0.125rem;
+  min-height: 10px;
+  padding: 0;
 }
 
 .flow-connector-cell--v {
-  align-self: stretch;
-  justify-self: center;
-  min-height: 1.125rem;
-  padding: 0.125rem 0;
+  justify-self: stretch;
+  min-height: 0.5rem;
+  padding: 0;
+  margin: -2px 0;
 }
 
 .flow-conn--h-12 {
@@ -1562,13 +1577,16 @@ h4 {
 
 .flow-connector-svg--h {
   width: 100%;
-  height: 8px;
+  height: 100%;
+  min-height: 10px;
 }
 
 .flow-connector-svg--v {
-  width: 8px;
+  width: 100%;
   height: 100%;
-  min-height: 1.125rem;
+  min-height: 0.5rem;
+  max-width: 10px;
+  margin: 0 auto;
 }
 
 .flow-grid-cell {
@@ -1580,25 +1598,29 @@ h4 {
 .flow-slot--1 {
   grid-column: 1;
   grid-row: 1;
-  justify-content: flex-start;
+  justify-self: end;
+  z-index: 1;
 }
 
 .flow-slot--2 {
   grid-column: 3;
   grid-row: 1;
-  justify-content: flex-end;
+  justify-self: start;
+  z-index: 1;
 }
 
 .flow-slot--4 {
   grid-column: 1;
   grid-row: 3;
-  justify-content: flex-start;
+  justify-self: end;
+  z-index: 1;
 }
 
 .flow-slot--3 {
   grid-column: 3;
   grid-row: 3;
-  justify-content: flex-end;
+  justify-self: start;
+  z-index: 1;
 }
 
 .flow-slot--5 {
@@ -1619,6 +1641,7 @@ h4 {
   color: var(--foreground);
   border: 1px solid var(--border);
   white-space: nowrap;
+  position: relative;
 }
 
 .flow-pill--finale {
@@ -1629,19 +1652,28 @@ h4 {
 }
 
 .flow-pill--a {
-  background: var(--flow-pill-a);
+  background: radial-gradient(120% 100% at 30% 20%, color-mix(in srgb, var(--accent) 22%, var(--flow-pill-a-bg)), var(--flow-pill-a-bg));
+  border-color: var(--flow-pill-a-border);
+  box-shadow: var(--flow-pill-a-glow);
 }
 
 .flow-pill--b {
-  background: var(--flow-pill-b);
+  background: radial-gradient(120% 100% at 70% 25%, rgba(37, 99, 235, 0.28), var(--flow-pill-b-bg));
+  border-color: var(--flow-pill-b-border);
+  box-shadow: var(--flow-pill-b-glow);
 }
 
 .flow-pill--c {
-  background: var(--flow-pill-c);
+  background: radial-gradient(120% 100% at 35% 30%, rgba(22, 163, 74, 0.22), var(--flow-pill-c-bg));
+  border-color: var(--flow-pill-c-border);
+  box-shadow: var(--flow-pill-c-glow);
 }
 
 .flow-pill--d {
-  background: var(--flow-pill-d);
+  background: var(--flow-pill-d-bg);
+  border-color: var(--flow-pill-d-border);
+  box-shadow: var(--flow-pill-d-glow);
+  color: color-mix(in srgb, var(--foreground) 92%, #1a1a1a);
 }
 
 .operational-flow-diagram__stacked {
