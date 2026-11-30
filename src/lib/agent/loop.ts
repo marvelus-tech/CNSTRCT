@@ -28,7 +28,7 @@ import {
   updateRow,
 } from "../store";
 import type { Agent, PendingState, Trigger } from "../types";
-import { TOKEN_LIMIT } from "./limits";
+import { TOKEN_CAP_NOTICE, tokenMeterForUser } from "../billing/token-usage";
 import { callModel, mockModel } from "./model";
 import { describeArgs, policyFor } from "./policy";
 import { runTool, toolSchemasFor } from "./tools";
@@ -105,13 +105,7 @@ async function runTurn(agentId: string, trigger: Trigger) {
   for (let step = 0; step < MAX_STEPS; step += 1) {
     const fresh = await getAgent(agentId);
     if (!fresh) return;
-    if (fresh.tokensUsed >= TOKEN_LIMIT) {
-      await appendRow(agentId, "notice", {
-        tone: "error",
-        text: "Demo token budget is used up (50,000). Model calls stop at the cap until you reset.",
-      });
-      return;
-    }
+    const meter = await tokenMeterForUser(fresh.userId);
     const visible = await rowsSince(agentId, startSeq);
     const modelInput = {
       agent: fresh,
@@ -122,12 +116,19 @@ async function runTurn(agentId: string, trigger: Trigger) {
       leads: await listLeads(business.id),
     };
     let result;
-    try {
-      result = await callModel(modelInput, toolSchemasFor(fresh.tools));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Model failed";
-      await appendRow(agentId, "notice", { tone: "info", text: `${message} Falling back to the scripted demo model.` });
+    if (!meter.liveAllowed || meter.atCap) {
+      if (meter.liveAllowed && meter.atCap) {
+        await appendRow(agentId, "notice", { tone: "error", text: TOKEN_CAP_NOTICE });
+      }
       result = mockModel(modelInput);
+    } else {
+      try {
+        result = await callModel(modelInput, toolSchemasFor(fresh.tools));
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Model failed";
+        await appendRow(agentId, "notice", { tone: "info", text: `${message} Falling back to the scripted demo model.` });
+        result = mockModel(modelInput);
+      }
     }
     await addUsage(agentId, result.tokens, 0);
     if (result.text) await appendRow(agentId, "message", { role: "assistant", text: result.text });

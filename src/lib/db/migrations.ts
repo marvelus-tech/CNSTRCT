@@ -270,6 +270,16 @@ ALTER TABLE businesses ADD COLUMN orgo_theme_key TEXT;
 ALTER TABLE businesses ADD COLUMN orgo_theme_applied_at BIGINT;
 `,
   },
+  {
+    version: "007_billing_usage",
+    sql: `
+CREATE TABLE IF NOT EXISTS billing_usage (
+  user_id TEXT PRIMARY KEY,
+  period_end BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+`,
+  },
 ] as const;
 
 export const SCHEMA_MIGRATIONS_SQL = `
