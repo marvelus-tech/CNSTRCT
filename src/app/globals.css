@@ -244,6 +244,105 @@ body {
   }
 }
 
+/* Constructing page — rotating queue label beside gradient hex */
+.constructing-queue-lockup {
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .constructing-queue-lockup {
+    text-align: left;
+  }
+}
+
+.constructing-queue-slot {
+  position: relative;
+  min-height: 2.75rem;
+  width: 100%;
+  max-width: 20rem;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+.constructing-queue-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .constructing-queue-label {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+.constructing-queue-label--active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes constructing-queue-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes constructing-queue-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .constructing-queue-label--enter {
+    animation: constructing-queue-enter 400ms ease-out forwards;
+  }
+
+  .constructing-queue-label--exit {
+    animation: constructing-queue-exit 400ms ease-in forwards;
+  }
+}
+
+@keyframes constructing-queue-reduced-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.constructing-queue-label--reduced-crossfade {
+  animation: constructing-queue-reduced-fade 300ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .constructing-queue-label--enter,
+  .constructing-queue-label--exit {
+    animation: none;
+    transform: none;
+  }
+}
+
 input:not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {

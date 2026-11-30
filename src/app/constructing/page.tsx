@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { ConstructingQueueSplash } from "@/components/constructing-queue-splash";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
 import { syncTriageFromClient } from "@/lib/triage-sync";
@@ -58,7 +59,6 @@ function ConstructingInner() {
   const params = useSearchParams();
   const template = params.get("template") || "home-services";
   const steps = STEPS_BY_TEMPLATE[template] ?? STEPS_BY_TEMPLATE["home-services"]!;
-  const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [paywallCode, setPaywallCode] = useState("");
   const [businessId, setBusinessId] = useState<string | null>(null);
@@ -120,14 +120,9 @@ function ConstructingInner() {
     const started = Date.now();
     let cancelled = false;
 
-    const advance = window.setInterval(() => {
-      setStep((current) => Math.min(current + 1, steps.length - 1));
-    }, 900);
-
     async function provision() {
       const sync = await syncTriageFromClient();
       if (!sync.ok) {
-        window.clearInterval(advance);
         if (!cancelled) setError(sync.error || "Could not save your triage answers.");
         return;
       }
@@ -155,14 +150,12 @@ function ConstructingInner() {
       const elapsed = Date.now() - started;
       const wait = Math.max(0, MIN_MS - elapsed);
       await new Promise((resolve) => window.setTimeout(resolve, wait));
-      window.clearInterval(advance);
       if (cancelled) return;
       if (!response.ok || !json.businessId) {
         setError(json.error || "Could not construct this business.");
         setPaywallCode(json.code || "");
         return;
       }
-      setStep(steps.length - 1);
       setBusinessId(json.businessId);
       setProvisionStatus("pending");
     }
@@ -170,9 +163,8 @@ function ConstructingInner() {
     void provision();
     return () => {
       cancelled = true;
-      window.clearInterval(advance);
     };
-  }, [template, steps.length]);
+  }, [template]);
 
   const showRetry =
     businessId && (provisionStatus === "failed" || provisionStatus === "partial" || provisionStatus === "provisioning");
@@ -188,21 +180,7 @@ function ConstructingInner() {
         <p className="mt-3 text-sm text-muted">
           {businessId ? provisionStatusCopy(provisionStatus) : "This usually takes a few seconds. Then you land in your command center."}
         </p>
-        <ul className="mt-12 space-y-4 text-left text-sm">
-          {steps.map((label, index) => {
-            const done = index < step;
-            const active = index === step;
-            return (
-              <li
-                key={label}
-                className={`flex items-center gap-3 rounded-none border px-4 py-3 ${active ? "border-accent bg-card" : "border-border"} ${done ? "text-foreground" : "text-muted"}`}
-              >
-                <span className={`size-2 shrink-0 rounded-full ${done || active ? "bg-accent" : "bg-border"}`} />
-                {label}
-              </li>
-            );
-          })}
-        </ul>
+        <ConstructingQueueSplash labels={steps} paused={Boolean(error)} />
         {showRetry ? (
           <div className="mt-8 flex flex-col items-center gap-3">
             <Button variant="outline" disabled={retrying} onClick={() => void handleRetry()}>
