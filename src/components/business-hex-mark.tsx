@@ -1,9 +1,12 @@
+import type { CSSProperties, ReactNode } from "react";
 import { BRAND_HEX_PATH, BRAND_HEX_VIEWBOX } from "@/lib/brand-hex-path";
 import { cn } from "@/lib/utils";
 
 type BusinessHexMarkProps = {
   className?: string;
   shapeClassName?: string;
+  shapeStyle?: CSSProperties;
+  defs?: ReactNode;
   "aria-hidden"?: boolean;
   "aria-label"?: string;
 };
@@ -11,6 +14,8 @@ type BusinessHexMarkProps = {
 export function BusinessHexMark({
   className,
   shapeClassName,
+  shapeStyle,
+  defs,
   "aria-hidden": ariaHidden,
   "aria-label": ariaLabel = "BizOS business hex",
 }: BusinessHexMarkProps) {
@@ -23,7 +28,8 @@ export function BusinessHexMark({
       aria-label={ariaHidden ? undefined : ariaLabel}
       focusable="false"
     >
-      <path className={shapeClassName} d={BRAND_HEX_PATH} />
+      {defs}
+      <path className={shapeClassName} style={shapeStyle} d={BRAND_HEX_PATH} />
     </svg>
   );
 }
