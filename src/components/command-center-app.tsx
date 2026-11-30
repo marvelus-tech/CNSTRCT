@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { ClipboardList, MoreVertical } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { AppShell, type ShellSection } from "@/components/app-shell";
 import { SessionUserAccountRow } from "@/components/session-user-chip";
 import { Button } from "@/components/ui/button";
+import {
+  provisionStatusTooltip,
+  provisioningJobTooltip,
+} from "@/lib/agent/provision-labels";
 import type { Profile } from "@/lib/types";
+import { ventureProfileRows } from "@/lib/venture-profile-rows";
 
 interface VentureSummary {
   city: string;
@@ -39,16 +45,24 @@ interface BusinessRow {
 function ProvisionChips({ business }: { business: BusinessRow }) {
   const jobs = business.provisionJobs ?? [];
   if (!business.provisionLabel && jobs.length === 0) return null;
+  const status = business.provisionStatus as Parameters<typeof provisionStatusTooltip>[0] | undefined;
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       {business.provisionLabel ? (
-        <span className="inline-flex min-h-9 items-center rounded-none border border-border bg-background px-2.5 py-1 text-xs font-medium">
+        <span
+          title={status ? provisionStatusTooltip(status) : business.provisionLabel}
+          className="inline-flex min-h-9 items-center rounded-none border border-border bg-background px-2.5 py-1 text-xs font-medium"
+        >
           {business.provisionLabel}
         </span>
       ) : null}
       {jobs.map((job) => (
         <span
           key={job.provider}
+          title={provisioningJobTooltip(
+            job.provider as "orgo" | "treg" | "composio",
+            job.status as "pending" | "running" | "succeeded" | "failed" | "skipped",
+          )}
           className="inline-flex min-h-9 max-w-full items-center rounded-none border border-border/80 px-2.5 py-1 text-[11px] text-muted"
         >
           {job.label}
@@ -83,18 +97,210 @@ function StartNewBusinessButton({ size = "default" }: { size?: "default" | "lg" 
   );
 }
 
+function useDismissOnOutsideClick(open: boolean, onClose: () => void, containerRef: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return;
+    function handlePointer(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) onClose();
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    document.addEventListener("mousedown", handlePointer);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handlePointer);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open, onClose, containerRef]);
+}
+
+function VentureAnswersPopover({ profile }: { profile: Profile | null | undefined }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  useDismissOnOutsideClick(open, () => setOpen(false), containerRef);
+
+  const rows = profile ? ventureProfileRows(profile) : null;
+  const disabled = !rows;
+
+  return (
+    <div ref={containerRef} className="relative">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="h-9 w-9 shrink-0 p-0"
+        disabled={disabled}
+        aria-expanded={open}
+        aria-controls={panelId}
+        title={disabled ? "No triage answers saved for this business yet" : "View triage answers for this business"}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <ClipboardList className="size-4" aria-hidden />
+        <span className="sr-only">Triage answers</span>
+      </Button>
+      {open && rows ? (
+        <div
+          id={panelId}
+          role="region"
+          aria-label="Triage answers for this business"
+          className="absolute right-0 z-30 mt-1 w-[min(100vw-2rem,20rem)] border border-border bg-background p-3 shadow-md"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Triage answers</p>
+          <dl className="mt-2 max-h-64 space-y-2 overflow-y-auto text-sm">
+            {rows.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-[11px] font-medium uppercase text-muted">{label}</dt>
+                <dd className="mt-0.5 text-foreground">{value || "—"}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function DestroyBusinessDialog({
+  open,
+  businessName,
+  busy,
+  error,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  businessName: string;
+  busy: boolean;
+  error: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" role="presentation">
+      <dialog
+        open
+        aria-labelledby="destroy-business-title"
+        className="w-full max-w-md border border-border bg-background p-6 shadow-lg"
+      >
+        <h2 id="destroy-business-title" className="text-lg font-semibold tracking-tight">
+          Destroy {businessName}?
+        </h2>
+        <p className="mt-3 text-sm leading-6 text-muted">
+          This permanently removes the business record, founding agents, Composio app connections, Treg budget linkage, and
+          the Orgo sandbox computer. This cannot be undone.
+        </p>
+        {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="button" variant="outline" disabled={busy} className="border-danger text-danger hover:bg-danger/10" onClick={onConfirm}>
+            {busy ? "Destroying…" : "Destroy business"}
+          </Button>
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
+function BusinessCardMenu({
+  businessId,
+  businessName,
+  onDestroyed,
+}: {
+  businessId: string;
+  businessName: string;
+  onDestroyed: (id: string) => void;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+  useDismissOnOutsideClick(menuOpen, () => setMenuOpen(false), containerRef);
+
+  async function destroy() {
+    setBusy(true);
+    setError("");
+    const response = await fetch(`/api/businesses/${businessId}`, { method: "DELETE" });
+    const json = (await response.json().catch(() => ({}))) as { error?: string };
+    setBusy(false);
+    if (!response.ok) {
+      setError(json.error || "Could not destroy this business.");
+      return;
+    }
+    setConfirmOpen(false);
+    setMenuOpen(false);
+    onDestroyed(businessId);
+  }
+
+  return (
+    <>
+      <div ref={containerRef} className="relative">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-9 w-9 shrink-0 p-0"
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          aria-controls={menuId}
+          onClick={() => setMenuOpen((value) => !value)}
+        >
+          <MoreVertical className="size-4" aria-hidden />
+          <span className="sr-only">Business options</span>
+        </Button>
+        {menuOpen ? (
+          <ul id={menuId} role="menu" className="absolute right-0 z-20 mt-1 min-w-[11rem] border border-border bg-background py-1 shadow-md">
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className="w-full px-3 py-2 text-left text-sm text-danger hover:bg-danger/10"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setConfirmOpen(true);
+                  setError("");
+                }}
+              >
+                Destroy business
+              </button>
+            </li>
+          </ul>
+        ) : null}
+      </div>
+      <DestroyBusinessDialog
+        open={confirmOpen}
+        businessName={businessName}
+        busy={busy}
+        error={error}
+        onCancel={() => {
+          if (!busy) setConfirmOpen(false);
+        }}
+        onConfirm={() => void destroy()}
+      />
+    </>
+  );
+}
+
 function BusinessesPanel({
   highlightId,
   businesses,
   loading,
   error,
   highlightRef,
+  onBusinessDestroyed,
 }: {
   highlightId: string | null;
   businesses: BusinessRow[] | null;
   loading: boolean;
   error: string;
   highlightRef: React.RefObject<HTMLLIElement | null>;
+  onBusinessDestroyed: (id: string) => void;
 }) {
   if (loading) return <BusinessSkeleton />;
 
@@ -133,8 +339,16 @@ function BusinessesPanel({
               highlight ? "border-accent bg-card ring-1 ring-accent/30" : "border-border bg-card/90"
             }`}
           >
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">{business.templateTitle}</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight">{business.name}</h2>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">{business.templateTitle}</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight">{business.name}</h2>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <VentureAnswersPopover profile={business.ventureProfile} />
+                <BusinessCardMenu businessId={business.id} businessName={business.name} onDestroyed={onBusinessDestroyed} />
+              </div>
+            </div>
             <p className="mt-1 text-sm text-muted">{business.city}</p>
             {business.ventureSummary?.interestsSnippet ? (
               <p className="mt-2 line-clamp-2 text-xs text-muted">{business.ventureSummary.interestsSnippet}</p>
@@ -161,63 +375,45 @@ function BusinessesPanel({
   );
 }
 
-function ProfilePanel({
-  ventureProfile,
-  loading,
-  hasBusinesses,
-}: {
-  ventureProfile: Profile | null;
-  loading: boolean;
-  hasBusinesses: boolean;
-}) {
+function ProfilePanel({ loading }: { loading: boolean }) {
+  const [authDetail, setAuthDetail] = useState<string | null>(null);
+
+  useEffect(() => {
+    void (async () => {
+      const response = await fetch("/api/auth/status");
+      const json = (await response.json()) as { authMode?: string; user?: { email: string } | null };
+      if (json.authMode === "supabase" && json.user?.email) {
+        setAuthDetail(json.user.email);
+      } else if (json.authMode === "supabase") {
+        setAuthDetail("Signed in with magic link");
+      } else {
+        setAuthDetail("Demo session (local cookie)");
+      }
+    })();
+  }, []);
+
   if (loading) {
     return (
       <div className="max-w-xl animate-pulse space-y-3">
         <div className="h-4 w-40 bg-border" />
         <div className="h-20 w-full bg-border" />
-        <div className="h-20 w-full bg-border" />
       </div>
     );
   }
-  if (!ventureProfile) {
-    return (
-      <>
-        <SessionUserAccountRow />
-        <div className="max-w-xl rounded-none border border-border bg-card p-8">
-          <p className="text-sm text-muted">
-            {hasBusinesses
-              ? "Older businesses may not have a saved venture snapshot yet."
-              : "No venture answers on file. Start a new business to capture triage for your first workspace."}
-          </p>
-          <div className="mt-4">
-            <StartNewBusinessButton />
-          </div>
-        </div>
-      </>
-    );
-  }
-  const rows: [string, string][] = [
-    ["Interests", ventureProfile.interests],
-    ["Skills", ventureProfile.skills],
-    ["Location", ventureProfile.location],
-    ["Space", ventureProfile.space],
-    ["Capital", ventureProfile.capital],
-    ["Trades", ventureProfile.trades],
-    ["Constraints", ventureProfile.constraints || "none listed"],
-    ["Idea", ventureProfile.hasIdea ? ventureProfile.ideaText || "Yes" : "Not yet"],
-  ];
+
   return (
     <>
       <SessionUserAccountRow />
-      <SummaryPanel
-        title="Latest venture answers"
-        rows={rows}
-        footer={
-          <Link href={START_NEW_HREF} className="text-sm text-accent underline">
-            Start new business
-          </Link>
-        }
-      />
+      <div className="max-w-xl">
+        <h2 className="text-2xl font-semibold tracking-tight">Profile</h2>
+        <p className="mt-3 text-sm leading-6 text-muted">
+          Your account identity lives here. Triage answers are stored on each business card, not on this profile.
+        </p>
+        <dl className="mt-6 border border-border bg-card px-4 py-3">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Signed in as</dt>
+          <dd className="mt-1 text-sm text-foreground">{authDetail ?? "Loading…"}</dd>
+        </dl>
+      </div>
     </>
   );
 }
@@ -329,9 +525,6 @@ function CommandCenterInner() {
     }
   }, [highlightId, businesses]);
 
-  const latestVentureProfile =
-    (businesses ?? []).find((row) => row.ventureProfile)?.ventureProfile ?? null;
-
   const titles: Record<ShellSection, string> = {
     businesses: "Command center",
     profile: "Profile",
@@ -341,32 +534,26 @@ function CommandCenterInner() {
   return (
     <AppShell active={section} onNavigate={setSection} title={titles[section]}>
       <div className="pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
-      {section === "businesses" ? (
-        <>
-          <div className="mb-6 flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <p className="max-w-xl text-muted">Every business you construct lives here. Open one to chat with its agents.</p>
-            <div className="w-full shrink-0 sm:w-auto">
-              <StartNewBusinessButton />
+        {section === "businesses" ? (
+          <>
+            <div className="mb-6 flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <p className="max-w-xl text-muted">Every business you construct lives here. Open one to chat with its agents.</p>
+              <div className="w-full shrink-0 sm:w-auto">
+                <StartNewBusinessButton />
+              </div>
             </div>
-          </div>
-          <BusinessesPanel
-            highlightId={highlightId}
-            businesses={businesses}
-            loading={bizLoading}
-            error={error}
-            highlightRef={highlightRef}
-          />
-          {(businesses?.length ?? 0) > 0 ? (
-            <div className="mt-8 flex justify-end">
-              <StartNewBusinessButton />
-            </div>
-          ) : null}
-        </>
-      ) : null}
-      {section === "profile" ? (
-        <ProfilePanel ventureProfile={latestVentureProfile} loading={bizLoading} hasBusinesses={(businesses?.length ?? 0) > 0} />
-      ) : null}
-      {section === "settings" ? <SettingsPanel /> : null}
+            <BusinessesPanel
+              highlightId={highlightId}
+              businesses={businesses}
+              loading={bizLoading}
+              error={error}
+              highlightRef={highlightRef}
+              onBusinessDestroyed={(id) => setBusinesses((prev) => (prev ? prev.filter((row) => row.id !== id) : prev))}
+            />
+          </>
+        ) : null}
+        {section === "profile" ? <ProfilePanel loading={bizLoading} /> : null}
+        {section === "settings" ? <SettingsPanel /> : null}
       </div>
       {section === "businesses" ? (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur md:hidden">

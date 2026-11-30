@@ -1191,6 +1191,7 @@ export async function deleteBusinessForUser(userId: string, businessId: string) 
     "DELETE FROM app_connections WHERE business_id = ?",
     "DELETE FROM composio_connection_attempts WHERE business_id = ?",
     "DELETE FROM composio_sessions WHERE business_id = ?",
+    "DELETE FROM provisioning_jobs WHERE business_id = ?",
     "DELETE FROM agents WHERE business_id = ?",
     "DELETE FROM businesses WHERE id = ?",
   ]) {
