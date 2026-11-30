@@ -5,7 +5,7 @@ Short map of how an owner moves through BizOS after sign-in. For deployment and 
 ## Journey
 
 1. **Account** — Magic link (Supabase) or demo session cookie. Middleware gates `/command-center`, `/constructing`, and `/workspace/*`.
-2. **Command center** (`/command-center`) — Lists businesses owned by the signed-in user. **Start new business** sends you through triage and opportunities to construct a venture.
+2. **Command center** (`/command-center`) — Full-width **BizOS Command Center** with two tabs: **Businesses** (default; grid of ventures you own) and **Account** (identity, auth mode, sign out, doc links). **Start new business** sends you through triage and opportunities to construct a venture. Triage answers live on each business card, not on Account.
 3. **Workspace** (`/workspace/{businessId}`) — Per-business Grok-style shell: chat, approvals, routines, and a view of the shared Orgo desk. The agent turn loop runs on the BizOS server, not on the Orgo VM.
 4. **Public site** (`/b/{slug}`) — Customer-facing page for that business: hero, lead form, link back to the owner workspace.
 
