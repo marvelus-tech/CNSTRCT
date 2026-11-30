@@ -10,7 +10,10 @@ import { Wordmark } from "@/components/wordmark";
 import { QUESTIONS } from "@/lib/questions";
 import { clearTriageDraft, loadTriageDraft, saveTriageDraft, type TriageDraft } from "@/lib/triage-draft";
 import { useAuthStatus } from "@/lib/use-auth-status";
+import { TriageMatchingSplash } from "@/components/triage-matching-splash";
 import { cn } from "@/lib/utils";
+
+type TriagePhase = "questions" | "matching";
 
 export function TriageFlow({
   magicLinkEnabled = false,
@@ -28,6 +31,7 @@ export function TriageFlow({
   const [magic, setMagic] = useState("");
   const [magicNote, setMagicNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const [phase, setPhase] = useState<TriagePhase>("questions");
   const question = QUESTIONS[step]!;
 
   useEffect(() => {
@@ -35,6 +39,7 @@ export function TriageFlow({
       clearTriageDraft();
       setDraft({});
       setStep(0);
+      setPhase("questions");
       return;
     }
     const stored = loadTriageDraft();
@@ -77,7 +82,8 @@ export function TriageFlow({
     }
     setError("");
     if (step === QUESTIONS.length - 1) {
-      finish(draft);
+      saveTriageDraft(draft);
+      setPhase("matching");
       return;
     }
     setStep((current) => current + 1);
@@ -92,6 +98,20 @@ export function TriageFlow({
     });
     const json = (await response.json()) as { error?: string; ok?: boolean };
     setMagicNote(json.ok ? "Check that inbox for the link." : json.error || "Magic link is not configured. Use Log in from the home page.");
+  }
+
+  if (phase === "matching") {
+    return (
+      <div className="min-h-full bg-background">
+        <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+          <Wordmark />
+          <p className="hud-readout shrink-0 text-muted">Matching</p>
+        </header>
+        <main className="mx-auto w-full max-w-xl pb-[max(2rem,env(safe-area-inset-bottom))] sm:min-h-[70vh]">
+          <TriageMatchingSplash draft={draft} onDone={() => void finish(draft)} />
+        </main>
+      </div>
+    );
   }
 
   return (
