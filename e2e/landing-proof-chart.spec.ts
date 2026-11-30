@@ -27,28 +27,52 @@ test.describe("landing proof chart", () => {
     await expect(belowChartKpiRow).toHaveCount(0);
   });
 
-  test("endpoint value labels have vertical separation on mobile", async ({ page }) => {
+  test("endpoint labels align with 2026 dots on mobile", async ({ page }) => {
     const chartSvg = page.locator("figure.proof-chart-figure svg");
     await expect(chartSvg).toBeVisible();
 
-    const gapPx = await chartSvg.evaluate((svg) => {
-      const valueNodes = [...svg.querySelectorAll("text")].filter((node) => {
-        const text = node.textContent?.trim() ?? "";
-        return text === "89%" || text === "5.7M";
-      });
-      if (valueNodes.length !== 2) return -1;
-
-      const byText = new Map(
-        valueNodes.map((node) => [node.textContent?.trim() ?? "", node.getBBox()]),
+    const alignment = await chartSvg.evaluate((svg) => {
+      const circles = [...svg.querySelectorAll("circle")].filter(
+        (node) => node.getAttribute("r") === "4",
       );
-      const aiBox = byText.get("89%");
-      const bfsBox = byText.get("5.7M");
-      if (!aiBox || !bfsBox) return -1;
+      if (circles.length < 2) return null;
 
-      return bfsBox.y - (aiBox.y + aiBox.height);
+      const byCy = circles
+        .map((node) => Number(node.getAttribute("cy")))
+        .sort((a, b) => a - b);
+      const bfsDotY = byCy[0]!;
+      const aiDotY = byCy[1]!;
+
+      const textByLabel = new Map(
+        [...svg.querySelectorAll(".proof-chart-endpoint-labels text")].map((node) => [
+          node.textContent?.trim() ?? "",
+          node,
+        ]),
+      );
+      const aiSub = textByLabel.get("AI adoption (2026)");
+      const bfsValue = textByLabel.get("5.7M");
+      if (!aiSub || !bfsValue) return null;
+
+      const aiSubBox = (aiSub as SVGTextElement).getBBox();
+      const bfsBox = (bfsValue as SVGTextElement).getBBox();
+      const aiSubBottom = aiSubBox.y + aiSubBox.height;
+      const bfsTop = bfsBox.y;
+
+      return {
+        aiSubBottom,
+        aiDotY,
+        bfsTop,
+        bfsDotY,
+        aiBottomDelta: Math.abs(aiSubBottom - aiDotY),
+        bfsTopDelta: Math.abs(bfsTop - bfsDotY),
+      };
     });
 
-    expect(gapPx).toBeGreaterThanOrEqual(24);
+    expect(alignment).not.toBeNull();
+    if (!alignment) return;
+
+    expect(alignment.aiBottomDelta).toBeLessThanOrEqual(6);
+    expect(alignment.bfsTopDelta).toBeLessThanOrEqual(6);
   });
 
   test("stats share one visual column with three equal columns on mobile", async ({ page }) => {
