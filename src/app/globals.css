@@ -2091,9 +2091,23 @@ h4 {
   border-radius: 9999px;
 }
 
-/* Inline workspace callout — info icon + title + ghost dismiss */
-.workspace-inline-alert {
-  border-color: var(--workspace-tab-hairline);
+/* Soft amber desk hint in light workspace header */
+.workspace-topic-hint {
+  margin-top: 0.75rem;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, #f59e0b 25%, var(--workspace-tab-hairline));
+  background: color-mix(in srgb, #f59e0b 12%, var(--background));
+}
+
+.workspace-topic-hint__icon {
+  margin-top: 0.125rem;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: #d97706;
 }
 
 .workspace-connections-hairline {
