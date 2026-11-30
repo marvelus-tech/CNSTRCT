@@ -24,15 +24,15 @@ export const LANDING_OPERATIONAL_FLOW_STEPS: readonly OperationalFlowStep[] = [
     tone: "a",
   },
   {
-    id: "leads-in",
-    label: "Leads come in",
-    hint: "Forms, email, or local demand signals",
-    tone: "b",
-  },
-  {
     id: "first-outreach",
     label: "First outreach",
     hint: "Personalized intro (you approve sends)",
+    tone: "b",
+  },
+  {
+    id: "leads-in",
+    label: "Leads come in",
+    hint: "Forms, email, or local demand signals",
     tone: "c",
   },
   {

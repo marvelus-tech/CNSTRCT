@@ -1,11 +1,11 @@
 import type { OperationalFlowStep } from "@/lib/landing-operational-flow";
 import { cn } from "@/lib/utils";
 
-/** Serpentine grid slots: row1 L→R, row2 R→L, row3 centered finale. */
+/** Row1 L→R site→outreach; row2 R→L leads→meeting; row3 centered finale. */
 const SERPENTINE_SLOT: Record<string, string> = {
   "site-live": "flow-slot--1",
-  "leads-in": "flow-slot--2",
-  "first-outreach": "flow-slot--3",
+  "first-outreach": "flow-slot--2",
+  "leads-in": "flow-slot--3",
   "meeting-booked": "flow-slot--4",
   "first-win": "flow-slot--5",
 };
@@ -16,7 +16,7 @@ type OperationalFlowDiagramProps = {
 
 export function OperationalFlowDiagram({ steps }: OperationalFlowDiagramProps) {
   return (
-    <div className="operational-flow-diagram mx-auto max-w-md md:max-w-xl">
+    <div className="operational-flow-diagram mx-auto max-w-sm md:max-w-lg">
       <div className="operational-flow-diagram__stage">
         <div className="operational-flow-diagram__canvas">
           <FlowConnectorHorizontal direction="right" className="flow-conn--h-12" />
@@ -73,8 +73,8 @@ function FlowConnectorHorizontal({
 }) {
   const path =
     direction === "right"
-      ? "M0 4 H94 M88 1 L94 4 L88 7"
-      : "M100 4 H6 M12 1 L6 4 L12 7";
+      ? "M0 4 H100 M94 1 L100 4 L94 7"
+      : "M100 4 H0 M6 1 L0 4 L6 7";
 
   return (
     <span className={cn("flow-connector-cell flow-connector-cell--h", className)} aria-hidden>
@@ -96,7 +96,7 @@ function FlowConnectorVertical({ className }: { className?: string }) {
     <span className={cn("flow-connector-cell flow-connector-cell--v", className)} aria-hidden>
       <svg viewBox="0 0 8 100" preserveAspectRatio="none" className="flow-connector-svg flow-connector-svg--v">
         <path
-          d="M4 0 V94 M1 88 L4 94 L7 88"
+          d="M4 0 V100 M1 94 L4 100 L7 94"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.25"

@@ -13,7 +13,9 @@ test("landing operational flow has five steps with labels and plan copy", () => 
     true,
   );
   assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[0]?.label, "Site goes live");
-  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[2]?.label, "First outreach");
+  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[1]?.label, "First outreach");
+  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[2]?.label, "Leads come in");
+  assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[3]?.label, "Meeting booked");
   assert.equal(LANDING_OPERATIONAL_FLOW_STEPS[4]?.label, "First win");
   assert.equal(
     LANDING_OPERATIONAL_FLOW_STEPS.some((step) => step.id === "fit-check"),
