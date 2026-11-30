@@ -6,8 +6,10 @@ import { LandingConnectors } from "@/components/landing-connectors";
 import { LandingPricing } from "@/components/landing-pricing";
 import { LandingProofStrip } from "@/components/landing-proof-strip";
 import { LandingSection } from "@/components/landing-section";
+import { LandingSiteNav } from "@/components/landing-site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
+import { currentUser } from "@/lib/session";
 import { FAQS } from "@/lib/faq";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
 
@@ -17,7 +19,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const user = await currentUser();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -50,14 +53,7 @@ export default function HomePage() {
       <div className="landing-first-screen flex flex-col max-md:min-h-svh">
         <header className="landing-site-header flex shrink-0 items-center justify-between px-4 py-4 sm:px-5 md:px-10">
           <Wordmark />
-          <nav className="flex items-center gap-4 text-sm">
-            <Link href="/login?next=/command-center" className="text-muted">
-              Log in
-            </Link>
-            <Link href="/triage" className="font-medium">
-              Start a BIZ
-            </Link>
-          </nav>
+          <LandingSiteNav initialSignedIn={Boolean(user)} />
         </header>
         <LandingHero />
       </div>
