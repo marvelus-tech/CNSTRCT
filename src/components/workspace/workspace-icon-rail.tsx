@@ -51,7 +51,7 @@ function opsAriaLabel(tab: WorkspaceOpsTab, desk: DeskPayload): string {
   return `${base}, ${badge} ${noun}`;
 }
 
-/** Horizontal icon tabs on the workspace section line (below app header). */
+/** Horizontal icon tabs on the black top band (cluster + shelf tail). */
 export function WorkspaceIconRail({
   view,
   onChange,
@@ -96,61 +96,64 @@ export function WorkspaceIconRail({
 
   return (
     <div className="workspace-icon-rail__track">
-      <div
-        ref={tablistRef}
-        role="tablist"
-        aria-label="Workspace"
-        aria-orientation="horizontal"
-        className="workspace-icon-rail"
-        onKeyDown={onKeyDown}
-      >
-      {WORKSPACE_RAIL_TAB_ORDER.map((tab) => {
-        if (tab === "chat") {
-          const selected = view === "chat";
-          return (
-            <button
-              key="chat"
-              type="button"
-              role="tab"
-              id={WORKSPACE_CHAT_TAB_ID}
-              aria-selected={selected}
-              aria-controls={WORKSPACE_CHAT_PANEL_ID}
-              tabIndex={selected ? 0 : -1}
-              aria-label="Chat"
-              onClick={() => onChange("chat")}
-              className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
-            >
-              <MessageCircle className="size-5 shrink-0" aria-hidden />
-            </button>
-          );
-        }
+      <div className="workspace-icon-rail__cluster">
+        <div
+          ref={tablistRef}
+          role="tablist"
+          aria-label="Workspace"
+          aria-orientation="horizontal"
+          className="workspace-icon-rail"
+          onKeyDown={onKeyDown}
+        >
+          {WORKSPACE_RAIL_TAB_ORDER.map((tab) => {
+            if (tab === "chat") {
+              const selected = view === "chat";
+              return (
+                <button
+                  key="chat"
+                  type="button"
+                  role="tab"
+                  id={WORKSPACE_CHAT_TAB_ID}
+                  aria-selected={selected}
+                  aria-controls={WORKSPACE_CHAT_PANEL_ID}
+                  tabIndex={selected ? 0 : -1}
+                  aria-label="Chat"
+                  onClick={() => onChange("chat")}
+                  className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
+                >
+                  <MessageCircle className="size-5 shrink-0" aria-hidden />
+                </button>
+              );
+            }
 
-        const selected = view === tab;
-        const badge = opsTabBadge(tab, desk);
-        const Icon = OPS_ICONS[tab];
-        return (
-          <button
-            key={tab}
-            type="button"
-            role="tab"
-            id={workspaceOpsTabId(tab)}
-            aria-selected={selected}
-            aria-controls={workspaceOpsPanelId(tab)}
-            tabIndex={selected ? 0 : -1}
-            aria-label={opsAriaLabel(tab, desk)}
-            onClick={() => onChange(tab)}
-            className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
-          >
-            <Icon className="size-5 shrink-0" aria-hidden />
-            {badge !== null ? (
-              <span className="workspace-icon-tab-badge" aria-hidden>
-                {badge > 9 ? "9+" : badge}
-              </span>
-            ) : null}
-          </button>
-        );
-      })}
+            const selected = view === tab;
+            const badge = opsTabBadge(tab, desk);
+            const Icon = OPS_ICONS[tab];
+            return (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                id={workspaceOpsTabId(tab)}
+                aria-selected={selected}
+                aria-controls={workspaceOpsPanelId(tab)}
+                tabIndex={selected ? 0 : -1}
+                aria-label={opsAriaLabel(tab, desk)}
+                onClick={() => onChange(tab)}
+                className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
+              >
+                <Icon className="size-5 shrink-0" aria-hidden />
+                {badge !== null ? (
+                  <span className="workspace-icon-tab-badge" aria-hidden>
+                    {badge > 9 ? "9+" : badge}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
+      <div className="workspace-icon-rail__shelf" aria-hidden="true" />
     </div>
   );
 }

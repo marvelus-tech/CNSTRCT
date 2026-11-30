@@ -193,7 +193,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
       </header>
 
-      <div className="workspace-stage">
+      <div className="workspace-stage" data-testid="workspace-stage">
         <div className="workspace-stage__bezel">
           <WorkspaceIconRail view={view} onChange={setView} desk={desk} />
           <div className="workspace-stage__surface">
