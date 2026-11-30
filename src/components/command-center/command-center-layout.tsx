@@ -13,17 +13,13 @@ export function CommandCenterLayout({
   accountTabLabel,
   businessesPanel,
   accountPanel,
-  mobileStickyStart,
 }: {
   activeTab: CommandCenterTab;
   onTabChange: (tab: CommandCenterTab) => void;
   accountTabLabel?: string;
   businessesPanel: React.ReactNode;
   accountPanel: React.ReactNode;
-  mobileStickyStart?: React.ReactNode;
 }) {
-  const businessesMobilePad = activeTab === "businesses" && mobileStickyStart;
-
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
       <header className="sticky top-0 z-20 border-b border-border bg-background/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur">
@@ -37,9 +33,7 @@ export function CommandCenterLayout({
           </div>
         </div>
       </header>
-      <main
-        className={cnMainPadding(businessesMobilePad)}
-      >
+      <main className="flex-1 px-4 pt-4 pb-6 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
         <CommandCenterTabPanel tab="businesses" activeTab={activeTab}>
           {businessesPanel}
         </CommandCenterTabPanel>
@@ -47,15 +41,6 @@ export function CommandCenterLayout({
           {accountPanel}
         </CommandCenterTabPanel>
       </main>
-      {businessesMobilePad ? mobileStickyStart : null}
     </div>
   );
-}
-
-function cnMainPadding(stickyStartOnMobile: unknown) {
-  const base = "flex-1 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16";
-  if (stickyStartOnMobile) {
-    return `${base} pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-6`;
-  }
-  return `${base} pb-6`;
 }
