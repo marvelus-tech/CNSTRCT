@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  MOBILE_TAB_ORDER,
   OPS_TAB_ORDER,
   workspaceOpsPanelId,
   workspaceOpsTabId,
@@ -8,6 +9,10 @@ import {
 import { countActionableConnections } from "../components/workspace/workspace-connections-catalog";
 import { agentRoleLabel, computeWorkspaceUsage, opsTabBadge } from "../components/workspace/workspace-utils";
 import type { DeskPayload } from "./desk";
+
+test("mobile workspace tabs omit Team (crew capsule only)", () => {
+  assert.deepEqual(MOBILE_TAB_ORDER, ["chat", "business"]);
+});
 
 test("workspace ops tabs expose stable a11y ids", () => {
   for (const tab of OPS_TAB_ORDER) {
