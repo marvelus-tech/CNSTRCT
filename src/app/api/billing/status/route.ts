@@ -38,7 +38,6 @@ export async function GET() {
     businessCount: limits.used,
     businessLimit: billing.devBypassActive ? PLANS.pro.maxBusinesses : limits.max,
     tokenCredits: plan?.tokenCredits ?? (billing.devBypassActive ? PLANS.pro.tokenCredits : null),
-    computerHours: plan?.computerHours ?? (billing.devBypassActive ? PLANS.pro.computerHours : null),
     paymentsMessage,
   });
 }
