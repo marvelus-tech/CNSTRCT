@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test";
+
+const profilePayload = {
+  interests: "woodworking and neighborhoods",
+  skills: "talking to neighbors",
+  hasIdea: true,
+  ideaText: "a cookie stand",
+  space: "corner",
+  capital: "none",
+  trades: "maybe",
+  location: "Austin, TX",
+  constraints: "weeknights",
+};
+
+async function demoSignIn(page: import("@playwright/test").Page) {
+  const response = await page.request.post("/api/auth/demo");
+  expect(response.ok()).toBeTruthy();
+}
+
+async function provisionWorkspace(page: import("@playwright/test").Page): Promise<string> {
+  await demoSignIn(page);
+  const profileRes = await page.request.put("/api/profile", { data: profilePayload });
+  expect(profileRes.ok()).toBeTruthy();
+  const businessRes = await page.request.post("/api/business", {
+    headers: { "Idempotency-Key": `e2e-workspace-${Date.now()}` },
+    data: {},
+  });
+  expect(businessRes.ok()).toBeTruthy();
+  const body = (await businessRes.json()) as { businessId: string };
+  expect(body.businessId).toBeTruthy();
+  return body.businessId;
+}
+
+test.describe("workspace SI tabs", () => {
+  test("mobile tabs switch and ops sub-tab updates aria-selected", async ({ page }) => {
+    const businessId = await provisionWorkspace(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("tab", { name: "Team" }).click();
+    await expect(page.getByRole("heading", { name: "Team" })).toBeVisible();
+
+    await page.getByRole("tab", { name: "Business" }).click();
+    const connectionsTab = page.locator("#workspace-ops-connections-tab");
+    await expect(connectionsTab).toHaveAttribute("aria-selected", "true");
+    const leadsTab = page.locator("#workspace-ops-leads-tab");
+    await leadsTab.click();
+    await expect(leadsTab).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("topic hint dismisses to localStorage", async ({ page }) => {
+    const businessId = await provisionWorkspace(page);
+    await page.addInitScript(() => localStorage.removeItem("cnstrct.workspace.topic-hint.v2"));
+    await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
+    await expect(page.getByText(/You message .+ only/)).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Dismiss" }).click();
+    await expect(page.getByText(/You message .+ only/)).toHaveCount(0);
+    const stored = await page.evaluate(() => localStorage.getItem("cnstrct.workspace.topic-hint.v2"));
+    expect(stored).toBe("1");
+  });
+});
