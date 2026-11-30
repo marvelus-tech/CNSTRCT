@@ -14,7 +14,7 @@ export function WorkspaceEmpty({
   label: string;
 }) {
   return (
-    <div className="grid min-h-full place-items-center px-6">
+    <div className="grid flex-1 place-items-center px-6">
       <div className="max-w-md text-center">
         <Wordmark />
         <h1 className="mt-6 text-4xl font-semibold tracking-tight">{title}</h1>

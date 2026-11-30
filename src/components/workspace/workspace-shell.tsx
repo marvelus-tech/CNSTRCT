@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, Globe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { ChatPanel } from "@/components/workspace/chat-panel";
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
@@ -124,38 +125,47 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   if (!desk) {
     return (
-      <div className="grid min-h-full place-items-center text-muted">
-        {error || "Loading your workspace."}
+      <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
+        <div className="grid flex-1 place-items-center text-muted">
+          {error || "Loading your workspace."}
+        </div>
+        <SiteFooter />
       </div>
     );
   }
 
   if (!desk.profile) {
     return (
-      <WorkspaceEmpty
-        title="No answers yet"
-        body="The triage is how BizOS learns what fits you."
-        href="/triage"
-        label="Start the questions"
-      />
+      <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
+        <WorkspaceEmpty
+          title="No answers yet"
+          body="The triage is how BizOS learns what fits you."
+          href="/triage"
+          label="Start the questions"
+        />
+        <SiteFooter />
+      </div>
     );
   }
 
   if (!desk.business || !agent) {
     return (
-      <WorkspaceEmpty
-        title="No business yet"
-        body="Pick the live home-services path to generate a site and wake the agents."
-        href="/opportunities"
-        label="See the three paths"
-      />
+      <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
+        <WorkspaceEmpty
+          title="No business yet"
+          body="Pick the live home-services path to generate a site and wake the agents."
+          href="/opportunities"
+          label="See the three paths"
+        />
+        <SiteFooter />
+      </div>
     );
   }
 
   const sitePath = `/b/${desk.business.slug}`;
 
   return (
-    <div className="workspace-shell min-h-full bg-background pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background pb-[env(safe-area-inset-bottom,0px)] lg:min-h-screen">
       <header className="sticky top-0 z-10 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
@@ -208,7 +218,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         <WorkspaceMobileTabs activeTab={mobileTab} onChange={setMobileTab} />
       </div>
 
-      <main className="grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:px-8">
+      <main className="flex-1 grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:px-8">
         <div className={mobileTab === "chat" ? "block" : "hidden md:block"}>
           <ChatPanel
             desk={desk}
@@ -256,11 +266,12 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
       </main>
 
       {error ? <p className="px-8 pb-4 text-sm text-danger">{error}</p> : null}
-      <div className="px-4 pb-8 md:px-8">
+      <div className="px-4 pb-6 md:px-8">
         <Button type="button" variant="ghost" className="rounded-none" onClick={() => void reset()}>
           {confirmReset ? "Click again to clear this business" : "Start over this business"}
         </Button>
       </div>
+      <SiteFooter className="shrink-0" />
     </div>
   );
 }
