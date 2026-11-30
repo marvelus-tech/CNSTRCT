@@ -5,13 +5,21 @@ import { cn } from "@/lib/utils";
 import type { DeskPayload } from "@/lib/desk";
 import { opsTabBadge } from "@/components/workspace/workspace-utils";
 
-export type WorkspaceMobileTab = "chat" | "business";
+export type WorkspaceMobileTab = "bizzie" | "team" | "desk";
+export type WorkspaceLaneTab = "bizzie" | "team";
 export type WorkspaceOpsTab = "connections" | "computers" | "routines" | "audit" | "leads";
 
-export const MOBILE_TAB_ORDER: WorkspaceMobileTab[] = ["chat", "business"];
+export const MOBILE_TAB_ORDER: WorkspaceMobileTab[] = ["bizzie", "team", "desk"];
 const MOBILE_LABELS: Record<WorkspaceMobileTab, string> = {
-  chat: "Chat",
-  business: "Business",
+  bizzie: "Bizzie",
+  team: "Team",
+  desk: "Desk",
+};
+
+export const LANE_TAB_ORDER: WorkspaceLaneTab[] = ["bizzie", "team"];
+const LANE_LABELS: Record<WorkspaceLaneTab, string> = {
+  bizzie: "Bizzie",
+  team: "Team",
 };
 
 export const OPS_TAB_ORDER: WorkspaceOpsTab[] = ["connections", "computers", "routines", "audit", "leads"];
@@ -30,6 +38,79 @@ export function workspaceOpsPanelId(tab: WorkspaceOpsTab) {
 
 export function workspaceOpsTabId(tab: WorkspaceOpsTab) {
   return `workspace-ops-${tab}-tab`;
+}
+
+export function WorkspaceLaneTabs({
+  activeTab,
+  onChange,
+}: {
+  activeTab: WorkspaceLaneTab;
+  onChange: (tab: WorkspaceLaneTab) => void;
+}) {
+  const tablistRef = useRef<HTMLDivElement>(null);
+
+  const focusTab = useCallback((tab: WorkspaceLaneTab) => {
+    const el = tablistRef.current?.querySelector<HTMLButtonElement>(`#workspace-lane-${tab}-tab`);
+    el?.focus();
+  }, []);
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    const index = LANE_TAB_ORDER.indexOf(activeTab);
+    if (index < 0) return;
+    let next: WorkspaceLaneTab | null = null;
+    switch (event.key) {
+      case "ArrowRight":
+        next = LANE_TAB_ORDER[(index + 1) % LANE_TAB_ORDER.length]!;
+        break;
+      case "ArrowLeft":
+        next = LANE_TAB_ORDER[(index - 1 + LANE_TAB_ORDER.length) % LANE_TAB_ORDER.length]!;
+        break;
+      case "Home":
+        next = LANE_TAB_ORDER[0]!;
+        break;
+      case "End":
+        next = LANE_TAB_ORDER[LANE_TAB_ORDER.length - 1]!;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    onChange(next);
+    focusTab(next);
+  }
+
+  return (
+    <div
+      ref={tablistRef}
+      role="tablist"
+      aria-label="Command lanes"
+      className="workspace-lane-tablist hidden gap-0 border-b border-border md:flex"
+      onKeyDown={onKeyDown}
+    >
+      {LANE_TAB_ORDER.map((tab) => {
+        const selected = activeTab === tab;
+        return (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            id={`workspace-lane-${tab}-tab`}
+            aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(tab)}
+            className={cn(
+              "relative -mb-px min-h-11 min-w-[5rem] border-b-2 px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none",
+              selected
+                ? "border-foreground text-foreground"
+                : "border-transparent text-muted hover:border-border hover:text-foreground",
+            )}
+          >
+            {LANE_LABELS[tab]}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 export function WorkspaceMobileTabs({
@@ -151,7 +232,7 @@ export function WorkspaceOpsTablist({
       ref={tablistRef}
       role="tablist"
       aria-label="Business operations"
-      className="workspace-ops-tablist flex flex-wrap gap-0 border-b border-border"
+      className="workspace-ops-tablist workspace-ops-tablist--scroll flex flex-nowrap gap-0 overflow-x-auto border-b border-border"
       onKeyDown={onKeyDown}
     >
       {OPS_TAB_ORDER.map((tab) => {
@@ -177,7 +258,7 @@ export function WorkspaceOpsTablist({
             <span className="inline-flex items-center gap-1.5">
               {OPS_LABELS[tab]}
               {badge !== null ? (
-                <span className="hud-readout rounded-none border border-border px-1.5 py-0.5 text-[0.625rem] text-muted">
+                <span className="workspace-ops-tab-badge rounded-full bg-muted/30 px-1.5 py-0.5 text-[0.625rem] font-medium text-muted">
                   {badge}
                 </span>
               ) : null}

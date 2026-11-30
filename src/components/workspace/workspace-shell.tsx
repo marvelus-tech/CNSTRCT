@@ -8,12 +8,17 @@ import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { ChatPanel } from "@/components/workspace/chat-panel";
+import { CrewPanel } from "@/components/workspace/crew-panel";
+import { TeamActivityPanel } from "@/components/workspace/team-activity-panel";
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
+import { WorkspaceCrewStrip } from "@/components/workspace/workspace-crew-strip";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
 import {
+  WorkspaceLaneTabs,
   WorkspaceMobileTabs,
   WorkspaceOpsTablist,
   WorkspaceOpsTabPanel,
+  type WorkspaceLaneTab,
   type WorkspaceMobileTab,
   type WorkspaceOpsTab,
   OPS_TAB_ORDER,
@@ -30,7 +35,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   const [desk, setDesk] = useState<DeskPayload | null>(null);
   const [billing, setBilling] = useState<WorkspaceBillingStatus | null>(null);
   const [error, setError] = useState("");
-  const [mobileTab, setMobileTab] = useState<WorkspaceMobileTab>("chat");
+  const [mobileTab, setMobileTab] = useState<WorkspaceMobileTab>("bizzie");
+  const [laneTab, setLaneTab] = useState<WorkspaceLaneTab>("bizzie");
   const [opsTab, setOpsTab] = useState<WorkspaceOpsTab>("connections");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -139,6 +145,13 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   }
 
   const sitePath = `/b/${desk.business.slug}`;
+  const showPrimaryMobile = mobileTab === "bizzie" || mobileTab === "team";
+
+  function onMobileTabChange(tab: WorkspaceMobileTab) {
+    setMobileTab(tab);
+    if (tab === "bizzie") setLaneTab("bizzie");
+    if (tab === "team") setLaneTab("team");
+  }
 
   return (
     <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background pb-[env(safe-area-inset-bottom,0px)] lg:min-h-screen">
@@ -191,27 +204,56 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
       </header>
 
       <div className="px-4 pt-3 md:px-8">
-        <WorkspaceMobileTabs activeTab={mobileTab} onChange={setMobileTab} />
+        <WorkspaceMobileTabs activeTab={mobileTab} onChange={onMobileTabChange} />
       </div>
 
-      <main className="flex-1 grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:px-8">
-        <div className={mobileTab === "chat" ? "block" : "hidden md:block"}>
-          <ChatPanel
-            desk={desk}
-            agent={agent}
-            billing={billing}
-            text={text}
-            busy={busy}
-            onTextChange={setText}
-            onSend={() => void send()}
-            onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
+      <main className="flex-1 grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] md:px-8">
+        <div className={showPrimaryMobile ? "block min-w-0" : "hidden md:block md:min-w-0"}>
+          <WorkspaceLaneTabs
+            activeTab={laneTab}
+            onChange={(tab) => {
+              setLaneTab(tab);
+              if (tab === "team") setMobileTab("team");
+              if (tab === "bizzie") setMobileTab("bizzie");
+            }}
           />
+          {showPrimaryMobile ? <WorkspaceCrewStrip desk={desk} billing={billing} /> : null}
+          <div className="md:hidden">
+            {mobileTab === "bizzie" ? (
+              <ChatPanel
+                desk={desk}
+                agent={agent}
+                billing={billing}
+                text={text}
+                busy={busy}
+                onTextChange={setText}
+                onSend={() => void send()}
+                onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
+              />
+            ) : null}
+            {mobileTab === "team" ? <TeamActivityPanel desk={desk} /> : null}
+          </div>
+          <div className="hidden md:block">
+            {laneTab === "bizzie" ? (
+              <ChatPanel
+                desk={desk}
+                agent={agent}
+                billing={billing}
+                text={text}
+                busy={busy}
+                onTextChange={setText}
+                onSend={() => void send()}
+                onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
+              />
+            ) : (
+              <TeamActivityPanel desk={desk} />
+            )}
+          </div>
         </div>
 
-        <aside className={`space-y-4 ${mobileTab === "chat" ? "hidden md:block" : ""}`}>
-          <section
-            className={`rounded-none border border-border bg-card p-4 ${mobileTab === "chat" ? "hidden md:block" : "block"}`}
-          >
+        <aside className={`space-y-4 ${mobileTab === "desk" ? "block" : "hidden md:block"}`}>
+          <CrewPanel desk={desk} billing={billing} orchestratorId={agent.id} />
+          <section className="rounded-none border border-border bg-card p-4">
             <WorkspaceOpsTablist activeTab={opsTab} onChange={setOpsTab} desk={desk} />
             <div className="mt-4">
               {OPS_TAB_ORDER.map((tab) => (

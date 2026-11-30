@@ -1,0 +1,29 @@
+import type { DeskPayload } from "@/lib/desk";
+import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
+import { computeWorkspaceUsage, type WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
+
+export function WorkspaceCrewStrip({
+  desk,
+  billing,
+}: {
+  desk: DeskPayload;
+  billing: WorkspaceBillingStatus | null;
+}) {
+  const usage = computeWorkspaceUsage(desk, billing);
+
+  return (
+    <div
+      className="workspace-crew-strip flex items-center justify-between gap-3 border-b border-border px-4 py-2 md:hidden"
+      aria-label="Crew credits snapshot"
+    >
+      <ul className="flex min-w-0 items-center gap-1.5 overflow-x-auto">
+        {desk.agents.map((agent) => (
+          <li key={agent.id} title={agent.name}>
+            <WorkspaceBotHex role={agent.role} mini />
+          </li>
+        ))}
+      </ul>
+      <p className="shrink-0 text-[0.6875rem] text-muted">Credits {usage.tokenPct}%</p>
+    </div>
+  );
+}

@@ -7,11 +7,17 @@ import {
   workspaceOpsTabId,
 } from "../components/workspace/workspace-tabs";
 import { countActionableConnections } from "../components/workspace/workspace-connections-catalog";
-import { agentRoleLabel, computeWorkspaceUsage, opsTabBadge } from "../components/workspace/workspace-utils";
+import {
+  agentRoleLabel,
+  buildTeamActivityItems,
+  computeWorkspaceUsage,
+  opsTabBadge,
+  specialistNames,
+} from "../components/workspace/workspace-utils";
 import type { DeskPayload } from "./desk";
 
-test("mobile workspace tabs omit Team (crew capsule only)", () => {
-  assert.deepEqual(MOBILE_TAB_ORDER, ["chat", "business"]);
+test("mobile workspace tabs expose Bizzie, Team, and Desk", () => {
+  assert.deepEqual(MOBILE_TAB_ORDER, ["bizzie", "team", "desk"]);
 });
 
 test("workspace ops tabs expose stable a11y ids", () => {
@@ -78,6 +84,47 @@ test("countActionableConnections counts Gmail not_connected when Composio is rea
   } as unknown as DeskPayload;
   assert.equal(countActionableConnections(desk), 1);
   assert.equal(opsTabBadge("connections", desk), 1);
+});
+
+test("buildTeamActivityItems skips orchestrator rows and user messages", () => {
+  const desk = {
+    agents: [
+      {
+        id: "o1",
+        role: "orchestrator",
+        name: "Bizzie",
+        rows: [
+          { id: "m1", kind: "message", createdAt: 1, body: { role: "assistant", text: "Hi" } },
+        ],
+      },
+      {
+        id: "s1",
+        role: "scout",
+        name: "Scout",
+        rows: [
+          { id: "m2", kind: "message", createdAt: 2, body: { role: "assistant", text: "Scouted" } },
+          { id: "m3", kind: "message", createdAt: 3, body: { role: "user", text: "skip" } },
+        ],
+      },
+    ],
+    tasks: [{ id: "t1", toAgentId: "s1", updatedAt: 4, createdAt: 4, status: "running", instruction: "Find leads" }],
+    audit: [],
+  } as unknown as DeskPayload;
+  const items = buildTeamActivityItems(desk);
+  assert.equal(items.length, 2);
+  assert.equal(items[0]?.body, "Scouted");
+  assert.equal(items[1]?.body.includes("Find leads"), true);
+});
+
+test("specialistNames lists non-orchestrator agents", () => {
+  const desk = {
+    agents: [
+      { role: "orchestrator", name: "Bizzie" },
+      { role: "scout", name: "Riley" },
+      { role: "matcher", name: "Mara" },
+    ],
+  } as DeskPayload;
+  assert.equal(specialistNames(desk), "Riley, Mara");
 });
 
 test("countActionableConnections skips Gmail when Composio is not configured on host", () => {

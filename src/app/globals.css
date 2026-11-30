@@ -1725,6 +1725,40 @@ h4 {
   border-bottom-color: var(--workspace-tab-hairline);
 }
 
+.workspace-ops-tablist--scroll {
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.workspace-ops-tablist--scroll > button {
+  flex-shrink: 0;
+}
+
+.workspace-ops-tab-badge {
+  line-height: 1.2;
+}
+
+.workspace-lane-tablist {
+  border-bottom-color: var(--workspace-tab-hairline);
+}
+
+.workspace-chat-header {
+  background: color-mix(in srgb, var(--card) 65%, transparent);
+}
+
+.workspace-bubble--bizzie,
+.workspace-chat-bubble--bizzie {
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+
+.workspace-team-feed__scroll {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 0.75rem, #000 calc(100% - 0.5rem), transparent 100%);
+}
+
+.workspace-crew-strip {
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+}
+
 .workspace-bot-hex {
   flex-shrink: 0;
   line-height: 0;

@@ -39,6 +39,90 @@ export function computeWorkspaceUsage(
   };
 }
 
+export type TeamActivityItem = {
+  id: string;
+  sortAt: number;
+  agentName: string;
+  agentRole: string;
+  body: string;
+  hudStyle: boolean;
+};
+
+function activityLabelFromRow(row: DeskPayload["agents"][number]["rows"][number]): string | null {
+  if (row.kind === "message") {
+    if (row.body.role === "user") return null;
+    return String(row.body.text ?? "");
+  }
+  if (row.kind === "card") return null;
+  if (row.kind === "tool-call" && (row.body.status === "done" || row.body.status === "error")) return null;
+  if (row.kind === "event") return String(row.body.text ?? "Routine");
+  if (row.kind === "notice") return String(row.body.text ?? "");
+  return `${String(row.body.name || row.body.tool || "tool")} · ${String(row.body.status || row.body.summary || "")}`;
+}
+
+function isHudActivityRow(row: DeskPayload["agents"][number]["rows"][number]): boolean {
+  return row.kind !== "message";
+}
+
+export function buildTeamActivityItems(desk: DeskPayload): TeamActivityItem[] {
+  const items: TeamActivityItem[] = [];
+  const agentsById = new Map(desk.agents.map((agent) => [agent.id, agent]));
+
+  for (const agent of desk.agents) {
+    if (agent.role === "orchestrator") continue;
+    for (const row of agent.rows) {
+      const body = activityLabelFromRow(row);
+      if (!body) continue;
+      items.push({
+        id: `row-${agent.id}-${row.id}`,
+        sortAt: row.createdAt,
+        agentName: agent.name,
+        agentRole: agent.role,
+        body,
+        hudStyle: isHudActivityRow(row),
+      });
+    }
+  }
+
+  for (const task of desk.tasks) {
+    const toAgent = agentsById.get(task.toAgentId);
+    items.push({
+      id: `task-${task.id}`,
+      sortAt: task.updatedAt ?? task.createdAt,
+      agentName: toAgent?.name ?? "Specialist",
+      agentRole: toAgent?.role ?? "scout",
+      body: `Task ${task.status.replaceAll("_", " ")}: ${task.instruction}`,
+      hudStyle: false,
+    });
+  }
+
+  for (const event of desk.audit.slice(0, 8)) {
+    const agent = event.agentId ? agentsById.get(event.agentId) : undefined;
+    const summary =
+      event.summary.trim() ||
+      [event.kind, event.tool, event.decision].filter(Boolean).join(" · ") ||
+      "Desk event";
+    items.push({
+      id: `audit-${event.id}`,
+      sortAt: event.createdAt,
+      agentName: agent?.name ?? event.actor,
+      agentRole: agent?.role ?? "scout",
+      body: summary,
+      hudStyle: true,
+    });
+  }
+
+  items.sort((a, b) => a.sortAt - b.sortAt);
+  return items;
+}
+
+export function specialistNames(desk: DeskPayload): string {
+  return desk.agents
+    .filter((agent) => agent.role !== "orchestrator")
+    .map((agent) => agent.name)
+    .join(", ");
+}
+
 export function opsTabBadge(
   tab: "connections" | "computers" | "routines" | "audit" | "leads",
   desk: DeskPayload,
