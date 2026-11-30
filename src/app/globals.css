@@ -1485,75 +1485,90 @@ h4 {
   }
 }
 
-/* Landing operational flow diagram */
+/* Landing operational flow diagram (Grok-bot disc tints) */
 :root {
   --flow-pill-a: var(--accent-soft);
   --flow-pill-b: #dbeafe;
   --flow-pill-c: #dcfce7;
-  --flow-pill-d: #ffe4e6;
+  --flow-pill-d: var(--accent-hot);
 }
 
 .operational-flow-diagram__stage {
   display: none;
-  position: relative;
 }
 
-.operational-flow-diagram__grid {
+.operational-flow-diagram__canvas {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: auto 1.75rem auto 1.75rem auto;
-  column-gap: 0.75rem;
+  grid-template-columns: max-content minmax(2.25rem, 4.5rem) max-content;
+  grid-template-rows: auto 1.125rem auto 1.125rem auto;
+  column-gap: 0.25rem;
   row-gap: 0;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  padding: 0.125rem 0 0.375rem;
 }
 
-.flow-arrow {
+.operational-flow-diagram__serpentine {
+  display: contents;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flow-connector-cell {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
-  line-height: 1;
-  color: var(--muted-foreground);
-  opacity: 0.85;
+  color: color-mix(in srgb, var(--border) 88%, var(--foreground));
+  pointer-events: none;
 }
 
-.flow-arrow--h-12 {
+.flow-connector-cell--h {
+  align-self: center;
+  padding: 0 0.125rem;
+}
+
+.flow-connector-cell--v {
+  align-self: stretch;
+  justify-self: center;
+  min-height: 1.125rem;
+  padding: 0.125rem 0;
+}
+
+.flow-conn--h-12 {
   grid-column: 2;
   grid-row: 1;
 }
 
-.flow-arrow--v-2 {
+.flow-conn--v-23 {
   grid-column: 3;
   grid-row: 2;
-  justify-self: center;
 }
 
-.flow-arrow--h-34 {
+.flow-conn--h-34 {
   grid-column: 2;
   grid-row: 3;
 }
 
-.flow-arrow--v-4 {
+.flow-conn--v-45 {
   grid-column: 1;
   grid-row: 4;
-  justify-self: center;
 }
 
-.operational-flow-diagram__serpentine {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: auto 1.75rem auto 1.75rem auto;
-  column-gap: 0.75rem;
-  row-gap: 0;
-  position: relative;
-  z-index: 1;
-  list-style: none;
-  margin: 0;
-  padding: 0.25rem 0 0.5rem;
-  min-height: 13.5rem;
+.flow-connector-svg {
+  display: block;
+}
+
+.flow-connector-svg--h {
+  width: 100%;
+  height: 8px;
+}
+
+.flow-connector-svg--v {
+  width: 8px;
+  height: 100%;
+  min-height: 1.125rem;
 }
 
 .flow-grid-cell {
@@ -1590,7 +1605,7 @@ h4 {
   grid-column: 1 / -1;
   grid-row: 5;
   justify-content: center;
-  padding-top: 0.5rem;
+  padding-top: 0.125rem;
 }
 
 .flow-pill {
