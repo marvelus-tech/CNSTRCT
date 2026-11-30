@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  MOBILE_TAB_ORDER,
+  WORKSPACE_RAIL_TAB_ORDER,
+  WORKSPACE_CHAT_TAB_ID,
+} from "../components/workspace/workspace-icon-rail";
+import {
   OPS_TAB_ORDER,
   workspaceOpsPanelId,
   workspaceOpsTabId,
@@ -16,8 +19,9 @@ import {
 } from "../components/workspace/workspace-utils";
 import type { DeskPayload } from "./desk";
 
-test("mobile workspace tabs expose Bizzie, Team, and Desk", () => {
-  assert.deepEqual(MOBILE_TAB_ORDER, ["bizzie", "team", "desk"]);
+test("workspace icon rail order is chat then five ops tabs", () => {
+  assert.deepEqual(WORKSPACE_RAIL_TAB_ORDER, ["chat", ...OPS_TAB_ORDER]);
+  assert.equal(WORKSPACE_CHAT_TAB_ID, "workspace-icon-chat-tab");
 });
 
 test("workspace ops tabs expose stable a11y ids", () => {
