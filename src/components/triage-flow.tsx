@@ -9,9 +9,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Wordmark } from "@/components/wordmark";
 import { QUESTIONS } from "@/lib/questions";
 import { clearTriageDraft, loadTriageDraft, saveTriageDraft, type TriageDraft } from "@/lib/triage-draft";
+import { useAuthStatus } from "@/lib/use-auth-status";
 import { cn } from "@/lib/utils";
 
-export function TriageFlow({ magicLinkEnabled = false }: { magicLinkEnabled?: boolean }) {
+export function TriageFlow({
+  magicLinkEnabled = false,
+  initialSignedIn,
+}: {
+  magicLinkEnabled?: boolean;
+  initialSignedIn?: boolean;
+}) {
+  const signedIn = useAuthStatus(initialSignedIn);
   const router = useRouter();
   const searchParams = useSearchParams();
   const [step, setStep] = useState(0);
@@ -165,7 +173,7 @@ export function TriageFlow({ magicLinkEnabled = false }: { magicLinkEnabled?: bo
             </Button>
           </div>
         </div>
-        {magicLinkEnabled ? (
+        {magicLinkEnabled && signedIn === false ? (
           <form
             onSubmit={sendMagic}
             className="mt-12 grid gap-3 border-t border-border pt-6 text-sm text-muted sm:mt-16"

@@ -7,6 +7,7 @@ import { Wordmark } from "@/components/wordmark";
 import { OpportunitySpaceField } from "@/components/opportunity-space-field";
 import { draftToProfileBody, isTriageDraftComplete, loadTriageDraft } from "@/lib/triage-draft";
 import Link from "next/link";
+import { useAuthStatus } from "@/lib/use-auth-status";
 
 interface Card {
   id: string;
@@ -59,7 +60,7 @@ function ArrowLink({ className }: { className?: string }) {
   );
 }
 
-export function OpportunityBoard() {
+export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolean } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const fromCommandCenter =
@@ -68,12 +69,11 @@ export function OpportunityBoard() {
   const [cards, setCards] = useState<Card[] | null>(null);
   const [error, setError] = useState("");
   const [opening, setOpening] = useState(false);
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const signedIn = useAuthStatus(initialSignedIn);
 
   useEffect(() => {
     void (async () => {
       const sessionRes = await fetch("/api/session");
-      setSignedIn(sessionRes.ok);
 
       const draft = loadTriageDraft();
       if (draft && isTriageDraftComplete(draft)) {
