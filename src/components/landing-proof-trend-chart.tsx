@@ -6,7 +6,6 @@ import {
   LANDING_PROOF_BFS_SERIES,
   LANDING_PROOF_CHART_AI_MAX_PCT,
   LANDING_PROOF_CHART_ARIA_LABEL,
-  LANDING_PROOF_CHART_BFS_MAX_MILLIONS,
   LANDING_PROOF_CHART_ENDPOINTS,
   LANDING_PROOF_CHART_LEGEND,
   LANDING_PROOF_CHART_LEGEND_DETAIL,
@@ -17,10 +16,18 @@ import {
 } from "@/lib/landing-proof-chart-data";
 
 const VIEW_W = 800;
-const VIEW_H = 320;
+/** Taller viewBox so 2026 endpoints and their labels have more vertical room on mobile. */
+const VIEW_H = 400;
 
 /** Gap from 2026 dot to annotation column (plan: aiEndX + offset). */
 const LABEL_OFFSET_X = 10;
+
+/**
+ * Y-axis visual domains (plot mapping only). Series data and sr-only table stay on
+ * canonical maxima from `landing-proof-chart-data`; extra headroom separates endpoints.
+ */
+const CHART_AI_Y_MAX_PCT = LANDING_PROOF_CHART_AI_MAX_PCT;
+const CHART_BFS_Y_MAX_MILLIONS = 8;
 
 /** Sub-line baseline sits this far above the AI dot so the block bottom meets the dot. */
 const AI_LABEL_SUB_DESCENDER = { compact: 4, default: 4 } as const;
@@ -28,6 +35,13 @@ const AI_LABEL_SUB_DESCENDER = { compact: 4, default: 4 } as const;
 const PROOF_LABEL_LINE_GAP = { compact: 16, default: 16 } as const;
 /** BFS value baseline below dot Y so the block top meets the dot (cap height). */
 const BFS_LABEL_VALUE_DY = { compact: 12, default: 11 } as const;
+/** Minimum SVG-unit gap between AI sub-line block bottom and BFS value block top. */
+const MIN_ENDPOINT_LABEL_BLOCK_GAP = 24;
+/** Typographic estimates for gap enforcement (SVG user units). */
+const LABEL_ESTIMATES = {
+  valueCapHeight: 14,
+  subDescender: 13,
+} as const;
 
 const AI_STROKE_GRADIENT_STOPS = [
   { offset: "0%", color: "#b45309" },
@@ -76,10 +90,22 @@ function getEndpointLabelY(
 ): { aiValueY: number; aiSubY: number; bfsValueY: number; bfsSubY: number } {
   const mode = compact ? "compact" : "default";
   const lineGap = PROOF_LABEL_LINE_GAP[mode];
-  const aiSubY = aiEndY - AI_LABEL_SUB_DESCENDER[mode];
-  const aiValueY = aiSubY - lineGap;
-  const bfsValueY = bfsEndY + BFS_LABEL_VALUE_DY[mode];
-  const bfsSubY = bfsValueY + lineGap;
+  let aiSubY = aiEndY - AI_LABEL_SUB_DESCENDER[mode];
+  let aiValueY = aiSubY - lineGap;
+  let bfsValueY = bfsEndY + BFS_LABEL_VALUE_DY[mode];
+  let bfsSubY = bfsValueY + lineGap;
+
+  const aiBlockBottom = aiSubY + LABEL_ESTIMATES.subDescender;
+  const bfsBlockTop = bfsValueY - LABEL_ESTIMATES.valueCapHeight;
+  const blockGap = bfsBlockTop - aiBlockBottom;
+  if (blockGap < MIN_ENDPOINT_LABEL_BLOCK_GAP) {
+    const expand = (MIN_ENDPOINT_LABEL_BLOCK_GAP - blockGap) / 2;
+    aiValueY -= expand;
+    aiSubY -= expand;
+    bfsValueY += expand;
+    bfsSubY += expand;
+  }
+
   return { aiValueY, aiSubY, bfsValueY, bfsSubY };
 }
 
@@ -91,11 +117,11 @@ function createScales(layout: ChartLayout) {
     return margin.left + t * plotW;
   };
   const yForPct = (pct: number) => {
-    const t = pct / LANDING_PROOF_CHART_AI_MAX_PCT;
+    const t = pct / CHART_AI_Y_MAX_PCT;
     return margin.top + (1 - t) * plotH;
   };
   const yForMillions = (millions: number) => {
-    const t = millions / LANDING_PROOF_CHART_BFS_MAX_MILLIONS;
+    const t = millions / CHART_BFS_Y_MAX_MILLIONS;
     return margin.top + (1 - t) * plotH;
   };
   return { xForYear, yForPct, yForMillions };
