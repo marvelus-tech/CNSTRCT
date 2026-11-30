@@ -19,6 +19,16 @@ import {
 const VIEW_W = 800;
 const VIEW_H = 320;
 
+/** Gap from 2026 dot to annotation column (plan: aiEndX + offset). */
+const LABEL_OFFSET_X = 10;
+
+/** Sub-line baseline sits this far above the AI dot so the block bottom meets the dot. */
+const AI_LABEL_SUB_DESCENDER = { compact: 4, default: 4 } as const;
+/** Value/sub baselines inside each endpoint block. */
+const PROOF_LABEL_LINE_GAP = { compact: 16, default: 16 } as const;
+/** BFS value baseline below dot Y so the block top meets the dot (cap height). */
+const BFS_LABEL_VALUE_DY = { compact: 12, default: 11 } as const;
+
 const AI_STROKE_GRADIENT_STOPS = [
   { offset: "0%", color: "#b45309" },
   { offset: "22%", color: "#e85d04" },
@@ -31,11 +41,6 @@ type ChartLayout = {
   margin: { top: number; right: number; bottom: number; left: number };
   plotW: number;
   plotH: number;
-  labelX: number;
-  aiValueY: number;
-  aiSubY: number;
-  bfsValueY: number;
-  bfsSubY: number;
   valueFontClass: string;
   subFontClass: string;
   figureClassName: string;
@@ -47,17 +52,11 @@ function getChartLayout(compact: boolean): ChartLayout {
     : { top: 28, right: 130, bottom: 36, left: 28 };
   const plotW = VIEW_W - margin.left - margin.right;
   const plotH = VIEW_H - margin.top - margin.bottom;
-  const labelX = VIEW_W - margin.right + 12;
 
   return {
     margin,
     plotW,
     plotH,
-    labelX,
-    aiValueY: compact ? 52 : 58,
-    aiSubY: compact ? 68 : 74,
-    bfsValueY: compact ? 118 : 124,
-    bfsSubY: compact ? 134 : 140,
     valueFontClass: compact
       ? "fill-foreground text-[17px] font-semibold tabular-nums"
       : "fill-foreground text-[14px] font-semibold tabular-nums sm:text-[15px]",
@@ -68,6 +67,20 @@ function getChartLayout(compact: boolean): ChartLayout {
       ? "proof-chart-figure w-full sm:max-w-lg"
       : "proof-chart-figure mx-auto w-full max-w-md sm:max-w-lg",
   };
+}
+
+function getEndpointLabelY(
+  compact: boolean,
+  aiEndY: number,
+  bfsEndY: number,
+): { aiValueY: number; aiSubY: number; bfsValueY: number; bfsSubY: number } {
+  const mode = compact ? "compact" : "default";
+  const lineGap = PROOF_LABEL_LINE_GAP[mode];
+  const aiSubY = aiEndY - AI_LABEL_SUB_DESCENDER[mode];
+  const aiValueY = aiSubY - lineGap;
+  const bfsValueY = bfsEndY + BFS_LABEL_VALUE_DY[mode];
+  const bfsSubY = bfsValueY + lineGap;
+  return { aiValueY, aiSubY, bfsValueY, bfsSubY };
 }
 
 function createScales(layout: ChartLayout) {
@@ -176,6 +189,11 @@ export function LandingProofTrendChart() {
   const aiEndX = xForYear(endYear);
   const aiEndY = yForPct(aiEnd.value);
   const bfsEndY = yForMillions(bfsEnd.value);
+  const labelX = aiEndX + LABEL_OFFSET_X;
+  const endpointLabels = useMemo(
+    () => getEndpointLabelY(compact, aiEndY, bfsEndY),
+    [compact, aiEndY, bfsEndY],
+  );
   const baselineY = yForPct(0);
 
   return (
@@ -255,32 +273,32 @@ export function LandingProofTrendChart() {
 
         <g aria-hidden className="proof-chart-endpoint-labels">
           <text
-            x={layout.labelX}
-            y={layout.aiValueY}
+            x={labelX}
+            y={endpointLabels.aiValueY}
             textAnchor="start"
             className={layout.valueFontClass}
           >
             {LANDING_PROOF_CHART_ENDPOINTS.aiAdoptionPct}%
           </text>
           <text
-            x={layout.labelX}
-            y={layout.aiSubY}
+            x={labelX}
+            y={endpointLabels.aiSubY}
             textAnchor="start"
             className={layout.subFontClass}
           >
             AI adoption (2026)
           </text>
           <text
-            x={layout.labelX}
-            y={layout.bfsValueY}
+            x={labelX}
+            y={endpointLabels.bfsValueY}
             textAnchor="start"
             className={layout.valueFontClass}
           >
             {LANDING_PROOF_CHART_ENDPOINTS.businessApplicationsMillions}M
           </text>
           <text
-            x={layout.labelX}
-            y={layout.bfsSubY}
+            x={labelX}
+            y={endpointLabels.bfsSubY}
             textAnchor="start"
             className={layout.subFontClass}
           >
