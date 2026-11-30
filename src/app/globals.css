@@ -1715,3 +1715,49 @@ h4 {
     animation-delay: 0s !important;
   }
 }
+
+/* Workspace Business view — SpaceX SI chrome */
+.workspace-shell {
+  --workspace-tab-hairline: var(--border);
+}
+
+.workspace-ops-tablist {
+  border-bottom-color: var(--workspace-tab-hairline);
+}
+
+.workspace-bot-hex {
+  position: relative;
+  width: 2.875rem;
+  height: 3.25rem;
+  flex-shrink: 0;
+}
+
+.workspace-bot-hex__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.workspace-bot-hex__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.workspace-usage-meter__track {
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.workspace-usage-meter__fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.workspace-chat-panel {
+  min-height: min(60vh, 100%);
+}
