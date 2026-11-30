@@ -1,4 +1,10 @@
-import { composioConfigured, computerState, connectionState, orgoConfigured } from "./agent/adapters";
+import { composioConfigured, computerState, connectionState, orgoConfigured, type ConnectionState } from "./agent/adapters";
+
+export type AgentCapabilityConnection = {
+  id: "agent_mail" | "agent_pay" | "agent_phone";
+  state: ConnectionState | "coming_soon";
+  summary: string;
+};
 import { mapSeq } from "./seq";
 import { COMPUTER_LIMIT_SECONDS, TOKEN_LIMIT } from "./agent/limits";
 import { modelMode } from "./agent/model";
@@ -66,6 +72,25 @@ export async function loadDesk(userId: string, businessId?: string) {
         tools: [] as string[],
         note: "Gmail send is not available in this MVP.",
       })),
+      agentCapabilities: (business
+        ? [
+            {
+              id: "agent_mail",
+              state: "not_configured",
+              summary: "Dedicated inbox for your crew, separate from personal Gmail.",
+            },
+            {
+              id: "agent_pay",
+              state: "not_configured",
+              summary: "Virtual card for approved agent purchases. API spend rails stay under Advanced.",
+            },
+            {
+              id: "agent_phone",
+              state: "coming_soon",
+              summary: "Outbound line for confirmations and lead follow-up.",
+            },
+          ]
+        : []) as AgentCapabilityConnection[],
     },
     computers: agents.map((agent) => ({
       agentId: agent.id,

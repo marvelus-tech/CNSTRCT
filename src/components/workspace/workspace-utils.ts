@@ -1,3 +1,4 @@
+import { countActionableConnections } from "@/components/workspace/workspace-connections-catalog";
 import type { DeskPayload } from "@/lib/desk";
 
 export type WorkspaceBillingStatus = {
@@ -44,9 +45,7 @@ export function opsTabBadge(
 ): number | null {
   switch (tab) {
     case "connections": {
-      const pending = desk.connections.apps.filter(
-        (item) => item.state === "not_connected" || item.state === "not_configured",
-      ).length;
+      const pending = countActionableConnections(desk);
       return pending > 0 ? pending : null;
     }
     case "computers":

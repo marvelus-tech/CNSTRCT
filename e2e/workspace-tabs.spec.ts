@@ -44,6 +44,11 @@ test.describe("workspace SI tabs", () => {
     await page.getByRole("tab", { name: "Business" }).click();
     const connectionsTab = page.locator("#workspace-ops-connections-tab");
     await expect(connectionsTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Agent capabilities")).toBeVisible();
+    await expect(page.getByText("Agent Mail")).toBeVisible();
+    await expect(page.getByText("Agent Pay")).toBeVisible();
+    await expect(page.getByText("Agent Phone")).toBeVisible();
+    await expect(page.getByText("Owner integrations")).toBeVisible();
     const leadsTab = page.locator("#workspace-ops-leads-tab");
     await leadsTab.click();
     await expect(leadsTab).toHaveAttribute("aria-selected", "true");
