@@ -79,7 +79,6 @@ function CheckoutInner() {
             <li>{plan.maxBusinesses === 1 ? "1 business" : `Up to ${plan.maxBusinesses} businesses`}</li>
             <li>{landingDigitalWorkersCopy(plan)}</li>
             <li>{(plan.tokenCredits / 1000).toLocaleString()}k included credits / month</li>
-            <li>{plan.computerHours} computer hours / month</li>
           </ul>
           <div className="mt-6 flex flex-col gap-3">
             <Button disabled={loading || !status?.configured} onClick={() => void startCheckout()} className="w-full">
@@ -100,7 +99,7 @@ function CheckoutInner() {
         {canceled ? <p className="mt-4 text-sm text-muted">Checkout canceled. Pick a plan when you are ready.</p> : null}
         {error ? <p className="mt-4 text-sm text-danger">{error}</p> : null}
         <p className="mt-8 text-xs text-muted">
-          Usage is metered after included credits and computer hours. See landing pricing for overage rates.
+          Usage is metered after included credits. See landing pricing for overage rates.
         </p>
       </main>
     </div>
