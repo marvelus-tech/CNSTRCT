@@ -1484,3 +1484,140 @@ h4 {
     will-change: auto;
   }
 }
+
+/* Landing operational flow diagram */
+:root {
+  --flow-pill-a: var(--accent-soft);
+  --flow-pill-b: #dbeafe;
+  --flow-pill-c: #dcfce7;
+  --flow-pill-d: #ffe4e6;
+}
+
+.operational-flow-diagram__serpentine {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, auto);
+  gap: 2.75rem 1.5rem;
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0 1rem;
+  min-height: 18rem;
+}
+
+.flow-grid-cell {
+  display: flex;
+  list-style: none;
+}
+
+.flow-grid--1 {
+  grid-column: 1;
+  grid-row: 1;
+  justify-content: flex-start;
+}
+
+.flow-grid--2 {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-end;
+}
+
+.flow-grid--3 {
+  grid-column: 2;
+  grid-row: 2;
+  justify-content: flex-end;
+}
+
+.flow-grid--4 {
+  grid-column: 1;
+  grid-row: 2;
+  justify-content: flex-start;
+}
+
+.flow-grid--5 {
+  grid-column: 1;
+  grid-row: 3;
+  justify-content: flex-start;
+}
+
+.flow-grid--6 {
+  grid-column: 2;
+  grid-row: 3;
+  justify-content: flex-end;
+}
+
+.flow-grid--7 {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  justify-content: center;
+}
+
+.flow-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.flow-pill--a {
+  background: var(--flow-pill-a);
+}
+
+.flow-pill--b {
+  background: var(--flow-pill-b);
+}
+
+.flow-pill--c {
+  background: var(--flow-pill-c);
+}
+
+.flow-pill--d {
+  background: var(--flow-pill-d);
+}
+
+.flow-connector {
+  stroke: var(--border);
+  vector-effect: non-scaling-stroke;
+}
+
+.flow-connector-layer {
+  z-index: 0;
+  opacity: 0.9;
+}
+
+.operational-flow-diagram__stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flow-stack-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  list-style: none;
+}
+
+.flow-mobile-rule {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0;
+  color: var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-stagger {
+    animation-delay: 0s !important;
+  }
+}
