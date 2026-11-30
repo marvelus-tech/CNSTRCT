@@ -40,7 +40,7 @@ test.describe("workspace SI tabs", () => {
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
 
     const mobileTabs = page.getByRole("tablist", { name: "Workspace sections" });
-    await expect(mobileTabs.getByRole("tab")).toHaveCount(2);
+    await expect(mobileTabs.getByRole("tab")).toHaveCount(3);
 
     const capsuleToggle = page.locator(".workspace-chat-capsule__pill");
     await expect(capsuleToggle).toBeVisible();
@@ -51,12 +51,16 @@ test.describe("workspace SI tabs", () => {
     await page.keyboard.press("Escape");
     await expect(capsuleToggle).toHaveAttribute("aria-expanded", "false");
 
-    const composer = page.getByPlaceholder(/Ask .+…/);
+    const composer = page.getByPlaceholder(/Command .+…/);
     await composer.fill("Hello from e2e");
     await page.locator(".workspace-chat-composer__send").click();
     await expect(page.getByText("Hello from e2e")).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole("tab", { name: "Business" }).click();
+    await page.getByRole("tab", { name: "Team" }).click();
+    await expect(page.getByLabel("Team activity")).toBeVisible();
+
+    await page.getByRole("tab", { name: "Desk" }).click();
+    await expect(page.getByRole("heading", { name: "Crew", exact: true })).toBeVisible();
     const connectionsTab = page.locator("#workspace-ops-connections-tab");
     await expect(connectionsTab).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("Agent capabilities")).toBeVisible();

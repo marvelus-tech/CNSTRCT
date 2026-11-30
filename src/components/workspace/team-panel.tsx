@@ -16,7 +16,7 @@ export function TeamPanel({
 
   return (
     <section className="rounded-none border border-border bg-card p-4">
-      <h2 className="font-medium">Team</h2>
+      <h2 className="font-medium">Crew</h2>
       <div className="mt-3 space-y-3">
         {leadId ? <WorkspaceCrewRoster desk={desk} billing={billing} orchestratorId={leadId} /> : null}
       </div>

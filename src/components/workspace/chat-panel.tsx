@@ -11,6 +11,7 @@ import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
 import { WorkspaceCrewCapsule } from "@/components/workspace/workspace-crew-capsule";
 import {
   computeWorkspaceUsage,
+  specialistNames,
   type WorkspaceBillingStatus,
 } from "@/components/workspace/workspace-utils";
 
@@ -40,11 +41,24 @@ export function ChatPanel({
 }) {
   const usage = computeWorkspaceUsage(desk, billing);
   const canSend = !busy && text.trim().length > 0;
+  const routedTo = specialistNames(desk);
 
   return (
     <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-[min(70dvh,100%)] flex-col bg-background md:border md:border-border">
       <WorkspaceCrewCapsule desk={desk} billing={billing} orchestrator={agent} />
-      <div className="workspace-chat-transcript flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-14">
+      <header className="workspace-chat-header border-b border-border px-4 pb-3 pt-12 md:pt-14">
+        <div className="flex items-start gap-3">
+          <WorkspaceBotHex role={agent.role} />
+          <div className="min-w-0">
+            <p className="font-medium">{agent.name}</p>
+            <p className="text-xs text-muted">Chief of staff · you command; specialists execute</p>
+            {routedTo ? (
+              <p className="mt-1 text-[0.6875rem] text-muted">Routes work to {routedTo}</p>
+            ) : null}
+          </div>
+        </div>
+      </header>
+      <div className="workspace-chat-transcript flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-4">
         {desk.agents.flatMap((item) =>
           item.rows
             .filter((row) => row.kind === "card" && row.body.status === "pending")
@@ -107,7 +121,7 @@ export function ChatPanel({
           <Textarea
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
-            placeholder={`Ask ${agent.name}…`}
+            placeholder={`Command ${agent.name}…`}
             rows={1}
             className="max-h-32 min-h-9 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm shadow-none focus-visible:ring-0"
             onKeyDown={(event) => {
@@ -137,7 +151,7 @@ export function ChatPanel({
           </button>
         </form>
         <p className="mt-2 text-center text-[0.6875rem] text-muted">
-          You command {agent.name}; specialists execute on the desk.
+          Messages go to {agent.name} only. They delegate to your specialists and the shared desk computer.
         </p>
       </div>
     </section>
@@ -252,7 +266,9 @@ function RowView({
           <WorkspaceBotHex role={agentRole} mini />
           <span className="text-xs font-medium text-muted">{agentName}</span>
         </div>
-        <p className="border border-border bg-background px-4 py-3 text-sm leading-6">{String(row.body.text ?? "")}</p>
+        <p className="workspace-chat-bubble--bizzie border border-border bg-background px-4 py-3 text-sm leading-6">
+          {String(row.body.text ?? "")}
+        </p>
       </div>
     );
   }
