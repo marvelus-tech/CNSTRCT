@@ -158,9 +158,25 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
     <div className="workspace-shell min-h-full bg-background pb-[env(safe-area-inset-bottom,0px)]">
       <header className="sticky top-0 z-10 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Wordmark href="/command-center" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+            <Wordmark href="/command-center" />
+            <nav aria-label="Breadcrumb" className="min-w-0">
+              <ol className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                <li className="shrink-0">
+                  <Link href="/command-center" className="text-muted underline-offset-2 hover:text-foreground hover:underline">
+                    Command Center
+                  </Link>
+                </li>
+                <li className="shrink-0 text-muted/60" aria-hidden>
+                  /
+                </li>
+                <li className="min-w-0 truncate font-medium text-foreground" aria-current="page">
+                  {desk.business.name}
+                </li>
+              </ol>
+            </nav>
+          </div>
           <div className="flex flex-wrap items-center justify-end gap-3 text-right">
-            <p className="font-medium">{desk.business.name}</p>
             <Button variant="ghost" size="sm" className="shrink-0 normal-case tracking-normal" asChild>
               <Link
                 href={sitePath}
@@ -185,9 +201,6 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
             {desk.connections.apps.map((item) => `${item.toolkit} ${item.state.replaceAll("_", " ")}`).join(", ") ||
               "No connections"}
           </span>
-          <Link href="/command-center" className="underline">
-            Command center
-          </Link>
         </div>
       </header>
 
