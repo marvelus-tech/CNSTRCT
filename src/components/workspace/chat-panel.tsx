@@ -1,14 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowUp, Clock, Mic, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { approvalChoice } from "@/lib/agent/approval-choice";
 import type { DeskPayload } from "@/lib/desk";
+import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
+import { WorkspaceCrewCapsule } from "@/components/workspace/workspace-crew-capsule";
+import {
+  computeWorkspaceUsage,
+  type WorkspaceBillingStatus,
+} from "@/components/workspace/workspace-utils";
 
 export function ChatPanel({
   desk,
   agent,
+  billing,
   text,
   busy,
   onTextChange,
@@ -17,6 +26,7 @@ export function ChatPanel({
 }: {
   desk: DeskPayload;
   agent: DeskPayload["agents"][number];
+  billing: WorkspaceBillingStatus | null;
   text: string;
   busy: boolean;
   onTextChange: (value: string) => void;
@@ -28,9 +38,13 @@ export function ChatPanel({
     draft?: Record<string, string>,
   ) => void;
 }) {
+  const usage = computeWorkspaceUsage(desk, billing);
+  const canSend = !busy && text.trim().length > 0;
+
   return (
-    <section className="workspace-chat-panel flex min-h-[60vh] flex-col rounded-none border border-border bg-card">
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+    <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-[min(70dvh,100%)] flex-col bg-background md:border md:border-border">
+      <WorkspaceCrewCapsule desk={desk} billing={billing} orchestrator={agent} />
+      <div className="workspace-chat-transcript flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-14">
         {desk.agents.flatMap((item) =>
           item.rows
             .filter((row) => row.kind === "card" && row.body.status === "pending")
@@ -38,6 +52,8 @@ export function ChatPanel({
               <RowView
                 key={row.id}
                 row={row}
+                agentName={item.name}
+                agentRole={item.role}
                 busy={busy}
                 onDecide={(id, decision, draft) => onDecide(item.id, id, decision, draft)}
               />
@@ -49,30 +65,81 @@ export function ChatPanel({
             <RowView
               key={row.id}
               row={row}
+              agentName={agent.name}
+              agentRole={agent.role}
               busy={busy}
               onDecide={(id, decision, draft) => onDecide(agent.id, id, decision, draft)}
             />
           ))}
       </div>
-      <form
-        className="border-t border-border p-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSend();
-        }}
-      >
-        <div className="flex gap-2">
+      <div className="workspace-chat-composer sticky bottom-0 px-4 pb-4 pt-8">
+        {usage.tokenCapReached ? (
+          <div
+            className="workspace-chat-credits-banner mb-3 flex flex-wrap items-center justify-center gap-2 border border-border bg-card px-3 py-2 text-xs text-muted"
+            role="status"
+          >
+            <Clock className="size-3.5 shrink-0" aria-hidden />
+            <span>Agent-work credits cap reached.</span>
+            <Link href="/checkout" className="font-medium text-foreground underline-offset-2 hover:underline">
+              Upgrade
+            </Link>
+          </div>
+        ) : null}
+        <form
+          className="workspace-chat-composer__pill flex items-end gap-1 border border-border bg-card p-1.5 shadow-sm"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (canSend) onSend();
+          }}
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0 rounded-full px-2"
+            disabled
+            aria-hidden
+            tabIndex={-1}
+          >
+            <Plus className="size-4" />
+            <span className="sr-only">Attach file (soon)</span>
+          </Button>
           <Textarea
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
-            placeholder={`Message ${agent.name}`}
-            className="min-h-12 rounded-none"
+            placeholder={`Ask ${agent.name}…`}
+            rows={1}
+            className="max-h-32 min-h-9 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm shadow-none focus-visible:ring-0"
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                if (canSend) onSend();
+              }
+            }}
           />
-          <Button type="submit" className="rounded-none" disabled={busy}>
-            Send
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0 rounded-full px-2 text-muted"
+            disabled
+            aria-label="Voice input (coming soon)"
+          >
+            <Mic className="size-4" />
           </Button>
-        </div>
-      </form>
+          <button
+            type="submit"
+            className="workspace-chat-composer__send shrink-0"
+            disabled={!canSend}
+            aria-label="Send message"
+          >
+            <ArrowUp className="size-4" aria-hidden />
+          </button>
+        </form>
+        <p className="mt-2 text-center text-[0.6875rem] text-muted">
+          You command {agent.name}; specialists execute on the desk.
+        </p>
+      </div>
     </section>
   );
 }
@@ -159,21 +226,34 @@ function ApprovalCard({
 
 function RowView({
   row,
+  agentName,
+  agentRole,
   busy,
   onDecide,
 }: {
   row: DeskPayload["agents"][number]["rows"][number];
+  agentName: string;
+  agentRole: string;
   busy: boolean;
   onDecide: (id: string, decision: "allow" | "deny" | "edit", draft?: Record<string, string>) => void;
 }) {
   if (row.kind === "message") {
     const mine = row.body.role === "user";
+    if (mine) {
+      return (
+        <p className="workspace-chat-bubble workspace-chat-bubble--user ml-auto max-w-[85%] px-4 py-2.5 text-sm leading-6">
+          {String(row.body.text ?? "")}
+        </p>
+      );
+    }
     return (
-      <p
-        className={`max-w-[90%] rounded-none px-4 py-3 text-sm leading-6 ${mine ? "ml-auto bg-foreground text-white" : "border border-border bg-background"}`}
-      >
-        {String(row.body.text ?? "")}
-      </p>
+      <div className="workspace-chat-bubble workspace-chat-bubble--assistant max-w-[90%]">
+        <div className="mb-1 flex items-center gap-2">
+          <WorkspaceBotHex role={agentRole} mini />
+          <span className="text-xs font-medium text-muted">{agentName}</span>
+        </div>
+        <p className="border border-border bg-background px-4 py-3 text-sm leading-6">{String(row.body.text ?? "")}</p>
+      </div>
     );
   }
   if (row.kind === "tool-call" && (row.body.status === "done" || row.body.status === "error")) return null;
@@ -184,7 +264,7 @@ function RowView({
         : row.kind === "notice"
           ? String(row.body.text ?? "")
           : `${String(row.body.name || row.body.tool || "tool")} · ${String(row.body.status || row.body.summary || "")}`;
-    return <p className="text-xs text-muted">{label}</p>;
+    return <p className="hud-readout text-center text-xs text-muted">{label}</p>;
   }
   if (row.kind === "card") {
     return <ApprovalCard row={row} busy={busy} onDecide={onDecide} />;

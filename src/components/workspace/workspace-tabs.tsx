@@ -5,13 +5,12 @@ import { cn } from "@/lib/utils";
 import type { DeskPayload } from "@/lib/desk";
 import { opsTabBadge } from "@/components/workspace/workspace-utils";
 
-export type WorkspaceMobileTab = "chat" | "team" | "business";
+export type WorkspaceMobileTab = "chat" | "business";
 export type WorkspaceOpsTab = "connections" | "computers" | "routines" | "audit" | "leads";
 
-const MOBILE_TAB_ORDER: WorkspaceMobileTab[] = ["chat", "team", "business"];
+export const MOBILE_TAB_ORDER: WorkspaceMobileTab[] = ["chat", "business"];
 const MOBILE_LABELS: Record<WorkspaceMobileTab, string> = {
   chat: "Chat",
-  team: "Team",
   business: "Business",
 };
 

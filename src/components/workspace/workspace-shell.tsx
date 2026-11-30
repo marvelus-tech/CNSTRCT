@@ -9,7 +9,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { ChatPanel } from "@/components/workspace/chat-panel";
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
-import { TeamPanel } from "@/components/workspace/team-panel";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
 import {
   WorkspaceMobileTabs,
@@ -200,6 +199,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           <ChatPanel
             desk={desk}
             agent={agent}
+            billing={billing}
             text={text}
             busy={busy}
             onTextChange={setText}
@@ -209,12 +209,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
 
         <aside className={`space-y-4 ${mobileTab === "chat" ? "hidden md:block" : ""}`}>
-          <div className={mobileTab === "business" ? "hidden md:block" : "block"}>
-            <TeamPanel desk={desk} billing={billing} />
-          </div>
-
           <section
-            className={`rounded-none border border-border bg-card p-4 ${mobileTab === "team" ? "hidden md:block" : mobileTab === "chat" ? "hidden md:block" : "block"}`}
+            className={`rounded-none border border-border bg-card p-4 ${mobileTab === "chat" ? "hidden md:block" : "block"}`}
           >
             <WorkspaceOpsTablist activeTab={opsTab} onChange={setOpsTab} desk={desk} />
             <div className="mt-4">

@@ -38,8 +38,23 @@ test.describe("workspace SI tabs", () => {
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
 
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("tab", { name: "Team" }).click();
-    await expect(page.getByRole("heading", { name: "Team" })).toBeVisible();
+
+    const mobileTabs = page.getByRole("tablist", { name: "Workspace sections" });
+    await expect(mobileTabs.getByRole("tab")).toHaveCount(2);
+
+    const capsuleToggle = page.locator(".workspace-chat-capsule__pill");
+    await expect(capsuleToggle).toBeVisible();
+    await expect(capsuleToggle).toHaveAttribute("aria-expanded", "false");
+    await capsuleToggle.click();
+    await expect(capsuleToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText("Crew", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(capsuleToggle).toHaveAttribute("aria-expanded", "false");
+
+    const composer = page.getByPlaceholder(/Ask .+…/);
+    await composer.fill("Hello from e2e");
+    await page.locator(".workspace-chat-composer__send").click();
+    await expect(page.getByText("Hello from e2e")).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole("tab", { name: "Business" }).click();
     const connectionsTab = page.locator("#workspace-ops-connections-tab");

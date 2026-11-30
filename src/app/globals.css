@@ -1758,6 +1758,110 @@ h4 {
   min-height: min(60vh, 100%);
 }
 
+/* Grok-style chat stage: rounded exception inside light SI chrome */
+.workspace-chat-stage {
+  --workspace-capsule-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.workspace-chat-stage input,
+.workspace-chat-stage textarea {
+  border-radius: 9999px;
+}
+
+.workspace-chat-transcript {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 1.5rem, #000 calc(100% - 0.5rem), transparent 100%);
+}
+
+.workspace-chat-capsule__pill {
+  border-radius: 9999px;
+}
+
+.workspace-chat-capsule-tray {
+  border-radius: 1rem;
+  transform-origin: top center;
+  opacity: 0;
+  transform: scaleY(0.92);
+  max-height: 0;
+  overflow: hidden;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  border-width: 0;
+  pointer-events: none;
+}
+
+.workspace-chat-capsule-tray--open {
+  opacity: 1;
+  transform: scaleY(1);
+  max-height:  min(70vh, 28rem);
+  padding: 1rem;
+  margin-top: 0.5rem;
+  border-width: 1px;
+  pointer-events: auto;
+  animation: workspace-capsule-spring 0.35s var(--workspace-capsule-spring);
+}
+
+@keyframes workspace-capsule-spring {
+  from {
+    opacity: 0;
+    transform: scaleY(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-chat-capsule-tray--open {
+    animation: none;
+  }
+}
+
+.workspace-chat-composer {
+  background: linear-gradient(to top, var(--background) 70%, transparent);
+}
+
+.workspace-chat-composer__pill {
+  border-radius: 9999px;
+}
+
+.workspace-chat-composer__send {
+  display: inline-flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  transition: opacity 0.15s ease;
+}
+
+.workspace-chat-composer__send:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.workspace-chat-composer__send:not(:disabled):hover {
+  filter: brightness(1.05);
+}
+
+.workspace-chat-bubble--user {
+  border-radius: 9999px;
+  background: var(--foreground);
+  color: #fff;
+}
+
+.workspace-chat-bubble--assistant p {
+  border-radius: 0.25rem;
+}
+
+.workspace-chat-credits-banner {
+  border-radius: 9999px;
+}
+
 /* Inline workspace callout — info icon + title + ghost dismiss */
 .workspace-inline-alert {
   border-color: var(--workspace-tab-hairline);
