@@ -6,7 +6,6 @@ export type PlanDefinition = {
   priceUsd: number;
   maxBusinesses: number;
   tokenCredits: number;
-  computerHours: number;
   agentCount: number;
 };
 
@@ -19,7 +18,6 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     priceUsd: 75,
     maxBusinesses: 1,
     tokenCredits: 400_000,
-    computerHours: 4,
     agentCount: 3,
   },
   pro: {
@@ -28,7 +26,6 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     priceUsd: 149,
     maxBusinesses: 3,
     tokenCredits: 1_200_000,
-    computerHours: 12,
     agentCount: 3,
   },
   scale: {
@@ -37,7 +34,6 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     priceUsd: 400,
     maxBusinesses: 10,
     tokenCredits: 4_000_000,
-    computerHours: 40,
     agentCount: 5,
   },
 };
@@ -55,4 +51,4 @@ export function planFromId(id: string | null | undefined): PlanDefinition | null
 }
 
 export const OVERAGE_COPY =
-  "Usage is metered. Overage: $12 per 100k agent-work credits and $4 per extra computer hour. Credits reset each billing period.";
+  "Usage is metered. Overage: $12 per 100k agent-work credits. Credits reset each billing period.";
