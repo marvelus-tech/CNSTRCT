@@ -1757,3 +1757,8 @@ h4 {
 .workspace-chat-panel {
   min-height: min(60vh, 100%);
 }
+
+/* Inline workspace callout — info icon + title + ghost dismiss */
+.workspace-inline-alert {
+  border-color: var(--workspace-tab-hairline);
+}

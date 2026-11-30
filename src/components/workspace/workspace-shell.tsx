@@ -193,14 +193,14 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           </div>
         </div>
         <WorkspaceTopicHint orchestratorName={agent.name} />
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
+        <div
+          className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted"
+          role="status"
+          aria-label="Active model provider"
+        >
           <Badge className="rounded-none">
             {desk.modelMode === "mock" ? "Mock model" : desk.modelMode === "xai" ? "Grok" : "OpenAI"}
           </Badge>
-          <span>
-            {desk.connections.apps.map((item) => `${item.toolkit} ${item.state.replaceAll("_", " ")}`).join(", ") ||
-              "No connections"}
-          </span>
         </div>
       </header>
 

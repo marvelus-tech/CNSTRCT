@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Info } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const STORAGE_KEY = "cnstrct.workspace.topic-hint.v2";
 
-export function WorkspaceTopicHint({ orchestratorName }: { orchestratorName: string }) {
+export type WorkspaceTopicHintProps = {
+  /** Owner-facing orchestrator display name (e.g. Bizzie). */
+  orchestratorName: string;
+};
+
+export function WorkspaceTopicHint({ orchestratorName }: WorkspaceTopicHintProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -15,29 +22,45 @@ export function WorkspaceTopicHint({ orchestratorName }: { orchestratorName: str
     }
   }, []);
 
+  function dismiss() {
+    try {
+      localStorage.setItem(STORAGE_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    setVisible(false);
+  }
+
   if (!visible) return null;
 
+  const titleId = "workspace-topic-hint-title";
+
   return (
-    <div className="workspace-topic-hint mt-3 rounded-none border border-border bg-card p-3 text-sm leading-6 text-muted">
-      <p className="hud-readout text-muted">Workspace</p>
-      <p className="mt-1 text-foreground">
-        You message <span className="font-medium">{orchestratorName}</span> only. A new message closes open approvals on
-        this desk.
-      </p>
-      <button
+    <div
+      className="workspace-inline-alert workspace-topic-hint mt-3 flex gap-3 rounded-none border border-border bg-card p-3"
+      role="note"
+      aria-labelledby={titleId}
+    >
+      <Info className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="hud-readout text-muted">Desk</p>
+        <p id={titleId} className="mt-1 text-sm font-medium text-foreground">
+          One thread on this desk
+        </p>
+        <p className="mt-1 text-sm leading-6 text-muted">
+          You message <span className="font-medium text-foreground">{orchestratorName}</span> only. A new message closes
+          open approvals on this desk.
+        </p>
+      </div>
+      <Button
         type="button"
-        className="mt-2 text-xs underline"
-        onClick={() => {
-          try {
-            localStorage.setItem(STORAGE_KEY, "1");
-          } catch {
-            /* ignore */
-          }
-          setVisible(false);
-        }}
+        variant="ghost"
+        size="sm"
+        className="h-8 shrink-0 self-start rounded-none px-2 text-xs normal-case tracking-normal"
+        onClick={dismiss}
       >
         Dismiss
-      </button>
+      </Button>
     </div>
   );
 }
