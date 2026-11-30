@@ -193,54 +193,63 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
       </header>
 
-      <WorkspaceIconRail view={view} onChange={setView} desk={desk} />
-
-      <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
-        {view === "chat" ? (
-          <div
-            role="tabpanel"
-            id={WORKSPACE_CHAT_PANEL_ID}
-            aria-labelledby={WORKSPACE_CHAT_TAB_ID}
-            className="flex min-h-0 flex-1 flex-col outline-none"
-            tabIndex={0}
-          >
-            <ChatPanel
-              desk={desk}
-              agent={agent}
-              billing={billing}
-              text={text}
-              busy={busy}
-              onTextChange={setText}
-              onSend={() => void send()}
-              onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
-            />
-          </div>
-        ) : (
-          <div className="workspace-icon-frame__ops">
-            {OPS_TAB_ORDER.map((tab) => (
-              <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={opsActive}>
-                {tab === "connections" ? (
-                  <ConnectionsPanel
+      <div className="workspace-stage">
+        <div className="workspace-stage__bezel">
+          <WorkspaceIconRail view={view} onChange={setView} desk={desk} />
+          <div className="workspace-stage__surface">
+            <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
+              {view === "chat" ? (
+                <div
+                  role="tabpanel"
+                  id={WORKSPACE_CHAT_PANEL_ID}
+                  aria-labelledby={WORKSPACE_CHAT_TAB_ID}
+                  className="flex min-h-0 flex-1 flex-col outline-none"
+                  tabIndex={0}
+                >
+                  <ChatPanel
                     desk={desk}
-                    businessId={businessId}
+                    agent={agent}
+                    billing={billing}
+                    text={text}
                     busy={busy}
-                    onError={setError}
-                    onBusy={setBusy}
+                    onTextChange={setText}
+                    onSend={() => void send()}
+                    onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
                   />
-                ) : null}
-                {tab === "computers" ? <ComputersPanel desk={desk} /> : null}
-                {tab === "routines" ? (
-                  <RoutinesPanel desk={desk} busy={busy} onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)} />
-                ) : null}
-                {tab === "audit" ? (
-                  <AuditPanel desk={desk} businessId={businessId} onError={setError} />
-                ) : null}
-                {tab === "leads" ? <LeadsPanel desk={desk} /> : null}
-              </WorkspaceOpsTabPanel>
-            ))}
+                </div>
+              ) : (
+                <div className="workspace-icon-frame__ops">
+                  {OPS_TAB_ORDER.map((tab) => (
+                    <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={opsActive}>
+                      {tab === "connections" ? (
+                        <ConnectionsPanel
+                          desk={desk}
+                          businessId={businessId}
+                          busy={busy}
+                          onError={setError}
+                          onBusy={setBusy}
+                        />
+                      ) : null}
+                      {tab === "computers" ? <ComputersPanel desk={desk} /> : null}
+                      {tab === "routines" ? (
+                        <RoutinesPanel
+                          desk={desk}
+                          busy={busy}
+                          onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)}
+                        />
+                      ) : null}
+                      {tab === "audit" ? (
+                        <AuditPanel desk={desk} businessId={businessId} onError={setError} />
+                      ) : null}
+                      {tab === "leads" ? <LeadsPanel desk={desk} /> : null}
+                    </WorkspaceOpsTabPanel>
+                  ))}
+                </div>
+              )}
+            </main>
           </div>
-        )}
-      </main>
+        </div>
+      </div>
 
       {error ? <p className="px-4 pb-4 text-sm text-danger md:px-8">{error}</p> : null}
       <SiteFooter className="shrink-0" />
