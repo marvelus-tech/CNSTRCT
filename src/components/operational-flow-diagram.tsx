@@ -16,39 +16,31 @@ type OperationalFlowDiagramProps = {
 
 export function OperationalFlowDiagram({ steps }: OperationalFlowDiagramProps) {
   return (
-    <div className="operational-flow-diagram mx-auto max-w-4xl">
+    <div className="operational-flow-diagram mx-auto max-w-md md:max-w-xl">
       <div className="operational-flow-diagram__stage">
-        <div className="operational-flow-diagram__grid" role="presentation">
-          <span className="flow-arrow flow-arrow--h-12" aria-hidden>
-            →
-          </span>
-          <span className="flow-arrow flow-arrow--v-2" aria-hidden>
-            ↓
-          </span>
-          <span className="flow-arrow flow-arrow--h-34" aria-hidden>
-            ←
-          </span>
-          <span className="flow-arrow flow-arrow--v-4" aria-hidden>
-            ↓
-          </span>
+        <div className="operational-flow-diagram__canvas">
+          <FlowConnectorHorizontal direction="right" className="flow-conn--h-12" />
+          <FlowConnectorVertical className="flow-conn--v-23" />
+          <FlowConnectorHorizontal direction="left" className="flow-conn--h-34" />
+          <FlowConnectorVertical className="flow-conn--v-45" />
+          <ol className="operational-flow-diagram__serpentine" aria-label="Example acquisition flow steps">
+            {steps.map((step, index) => (
+              <li
+                key={step.id}
+                className={cn(
+                  "flow-grid-cell rise flow-stagger",
+                  SERPENTINE_SLOT[step.id],
+                )}
+                style={{ animationDelay: `${index * 0.05}s` }}
+              >
+                <FlowPill
+                  step={step}
+                  className={step.id === "first-win" ? "flow-pill--finale" : undefined}
+                />
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="operational-flow-diagram__serpentine" aria-label="Example acquisition flow steps">
-          {steps.map((step, index) => (
-            <li
-              key={step.id}
-              className={cn(
-                "flow-grid-cell rise flow-stagger",
-                SERPENTINE_SLOT[step.id],
-              )}
-              style={{ animationDelay: `${index * 0.05}s` }}
-            >
-              <FlowPill
-                step={step}
-                className={step.id === "first-win" ? "flow-pill--finale" : undefined}
-              />
-            </li>
-          ))}
-        </ol>
       </div>
 
       <ol
@@ -69,6 +61,49 @@ export function OperationalFlowDiagram({ steps }: OperationalFlowDiagramProps) {
         ))}
       </ol>
     </div>
+  );
+}
+
+function FlowConnectorHorizontal({
+  direction,
+  className,
+}: {
+  direction: "left" | "right";
+  className?: string;
+}) {
+  const path =
+    direction === "right"
+      ? "M0 4 H94 M88 1 L94 4 L88 7"
+      : "M100 4 H6 M12 1 L6 4 L12 7";
+
+  return (
+    <span className={cn("flow-connector-cell flow-connector-cell--h", className)} aria-hidden>
+      <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="flow-connector-svg flow-connector-svg--h">
+        <path
+          d={path}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function FlowConnectorVertical({ className }: { className?: string }) {
+  return (
+    <span className={cn("flow-connector-cell flow-connector-cell--v", className)} aria-hidden>
+      <svg viewBox="0 0 8 100" preserveAspectRatio="none" className="flow-connector-svg flow-connector-svg--v">
+        <path
+          d="M4 0 V94 M1 88 L4 94 L7 88"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </span>
   );
 }
 
