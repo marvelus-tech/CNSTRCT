@@ -183,7 +183,14 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           role="status"
           aria-label="Active model provider"
         >
-          <Badge className="rounded-none">
+          <Badge
+            className="rounded-none"
+            title={
+              desk.modelMode === "mock"
+                ? "Scripted demo replies. Set XAI_API_KEY (preferred) or OPENAI_API_KEY on Vercel Production and redeploy for live agents."
+                : undefined
+            }
+          >
             {desk.modelMode === "mock" ? "Mock model" : desk.modelMode === "xai" ? "Grok" : "OpenAI"}
           </Badge>
         </div>
