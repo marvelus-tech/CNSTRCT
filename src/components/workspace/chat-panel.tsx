@@ -175,9 +175,16 @@ function ApprovalCard({
   const [draft, setDraft] = useState(original);
   const draftKey = tool === "shell" ? "command" : "body";
   const choice = approvalChoice(original, draft);
+  const sendTool = tool === "send_outreach" || tool === "send_match";
   return (
     <article className="rounded-none border border-accent/40 bg-accent-soft p-4">
       <p className="font-medium">{String(row.body.title ?? "Approval")}</p>
+      {sendTool ? (
+        <p className="mt-2 text-xs leading-5 text-muted">
+          Approve records a draft in the desk outbox folder only. Nothing is emailed until Gmail send is enabled in a future
+          release.
+        </p>
+      ) : null}
       <dl className="mt-3 space-y-2 text-sm">
         {Object.entries(args).map(([key, value]) =>
           pending && editable && key === draftKey ? null : (

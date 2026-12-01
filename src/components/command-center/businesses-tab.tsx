@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Globe, MessageSquareText, MoreVertical } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { CommandCenterLaunchChecklist } from "@/components/command-center/command-center-launch-checklist";
 import { ProvisionStatusBadges } from "@/components/command-center/provision-status-badges";
 import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/types";
@@ -381,6 +382,7 @@ export function BusinessesTab({
 }) {
   return (
     <>
+      <CommandCenterLaunchChecklist />
       <div className="mb-6 flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <p className="max-w-xl text-sm text-muted">
           Every business you construct lives here. Open one to chat with its agents.

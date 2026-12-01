@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Inter_Tight } from "next/font/google";
 import { BillingDevBanner } from "@/components/billing-dev-banner";
 import { HostedDemoBanner } from "@/components/hosted-demo-banner";
+import { IntegrationReadinessBanner } from "@/components/integration-readiness-banner";
 import { SupabaseImplicitAuthRedirect } from "@/components/supabase-implicit-auth-redirect";
 import { HOME_DESCRIPTION, HOME_TITLE, siteUrl } from "@/lib/seo";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-full bg-background text-foreground antialiased">
         <SupabaseImplicitAuthRedirect />
         <HostedDemoBanner />
+        <IntegrationReadinessBanner />
         <BillingDevBanner />
         {children}
       </body>
