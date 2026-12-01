@@ -5,27 +5,32 @@ test.describe("landing operational flow section", () => {
     await page.goto("/", { waitUntil: "networkidle" });
   });
 
-  test("eyebrow and final step visible after scroll", async ({ page }) => {
+  test("eyebrow and lockup visible after scroll", async ({ page }) => {
     const section = page.locator("#operational-flow");
     await section.scrollIntoViewIfNeeded();
 
     await expect(section.getByText("Out of the box", { exact: true })).toBeVisible();
-    await expect(section.getByText("First win", { exact: true })).toBeVisible();
+    await expect(section.getByTestId("operational-flow-lockup")).toBeVisible();
   });
 
-  test("desktop serpentine shows five pills and hides stacked list", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-
+  test("typewriter lockup eventually shows a flow step label", async ({ page }) => {
     const section = page.locator("#operational-flow");
     await section.scrollIntoViewIfNeeded();
 
-    const serpentine = section.locator(".operational-flow-diagram__serpentine");
-    const stacked = section.locator(".operational-flow-diagram__stacked");
+    const lockup = section.getByTestId("operational-flow-lockup");
+    await expect(lockup).toBeVisible();
 
-    await expect(serpentine).toBeVisible();
-    await expect(serpentine.locator(".flow-pill")).toHaveCount(5);
-    await expect(stacked).toBeHidden();
-    await expect(section.getByText("First outreach", { exact: true })).toBeVisible();
+    const labelLocator = lockup.locator(".operational-flow-lockup__label");
+    await expect
+      .poll(
+        async () => {
+          const text = (await labelLocator.textContent()) ?? "";
+          return text.includes("Site goes live") || text.includes("First win");
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+
     await expect(section.getByText("Fit check")).toHaveCount(0);
   });
 });

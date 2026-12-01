@@ -1,4 +1,4 @@
-import { OperationalFlowDiagram } from "@/components/operational-flow-diagram";
+import { OperationalFlowHexLockup } from "@/components/operational-flow-hex-lockup";
 import { LandingSection } from "@/components/landing-section";
 import {
   LANDING_OPERATIONAL_FLOW_COPY,
@@ -25,8 +25,8 @@ export function LandingOperationalFlow() {
 
         <p className="landing-caption rise mt-10 md:mt-12">{diagramKicker}</p>
 
-        <div className="mt-6 md:mt-8">
-          <OperationalFlowDiagram steps={LANDING_OPERATIONAL_FLOW_STEPS} />
+        <div className="mt-6 min-h-[4.5rem] md:mt-8">
+          <OperationalFlowHexLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
         </div>
 
         <p className="landing-fine-print mx-auto mt-10 max-w-2xl text-pretty md:mt-12">{footnote}</p>
