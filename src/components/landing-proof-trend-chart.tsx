@@ -78,8 +78,8 @@ function getChartLayout(compact: boolean): ChartLayout {
       ? "fill-muted-foreground text-[13px]"
       : "fill-muted-foreground text-[12px]",
     figureClassName: compact
-      ? "proof-chart-figure w-full sm:max-w-lg"
-      : "proof-chart-figure mx-auto w-full max-w-md sm:max-w-lg",
+      ? "proof-chart-figure proof-chart-figure--compact w-full"
+      : "proof-chart-figure mx-auto w-full",
   };
 }
 
