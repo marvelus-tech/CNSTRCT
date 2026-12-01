@@ -91,15 +91,15 @@ test("owner delegates through Bizzie and shell waits for approval", async () => 
   const local = { ...profile, userId: user.id };
   await saveProfile(local);
   const desk = await openDesk(user.id, local);
-  const quinn = desk.agents.find((agent) => agent.role === "orchestrator")!;
+  const bizzie = desk.agents.find((agent) => agent.role === "orchestrator")!;
   const mara = desk.agents.find((agent) => agent.role === "scout")!;
-  assert.equal(ownerCanMessage(quinn), true);
+  assert.equal(ownerCanMessage(bizzie), true);
   assert.equal(ownerCanMessage(mara), false);
   assert.equal((await policyFor(user.id, "delegate")).decision, "allow");
   assert.equal((await policyFor(user.id, "shell")).decision, "ask");
   assert.equal((await policyFor(user.id, "send_outreach")).decision, "ask");
 
-  await enqueue(quinn.id, { type: "user", text: "Find tradies and draft outreach" });
+  await enqueue(bizzie.id, { type: "user", text: "Find tradies and draft outreach" });
   const tasks = await listTasks(desk.business.id);
   assert.equal(tasks.length, 1);
   assert.equal(tasks[0]?.toAgentId, mara.id);
@@ -126,9 +126,9 @@ test("edited shell approval runs the edited command", async () => {
   const local = { ...profile, userId: user.id };
   await saveProfile(local);
   const desk = await openDesk(user.id, local, "mobile-detailing");
-  const quinn = desk.agents.find((agent) => agent.name === "Bizzie")!;
+  const bizzie = desk.agents.find((agent) => agent.name === "Bizzie")!;
   const riley = desk.agents.find((agent) => agent.name === "Riley")!;
-  await enqueue(quinn.id, { type: "user", text: "Find detailers and draft outreach" });
+  await enqueue(bizzie.id, { type: "user", text: "Find detailers and draft outreach" });
   const card = (await listRows(riley.id)).find((row) => row.kind === "card" && row.body.status === "pending");
   assert.equal(card?.body.tool, "shell");
   await resolveApproval(user.id, String(card?.body.approvalId), "edit", { command: "echo edited-ok" });
@@ -192,8 +192,8 @@ test("adapters stay not configured and never report a send or a VM", async () =>
   const gmailTools = scout.tools?.gmail.enable ?? [];
   assert.deepEqual(gmailTools, []);
   assert.equal(gmailTools.some((tool) => tool === "GMAIL_SEND_EMAIL"), false);
-  const quinn = sessionForRole({ businessId: "biz_123", role: "orchestrator" });
-  assert.deepEqual(quinn.toolkits?.enable, []);
+  const bizzie = sessionForRole({ businessId: "biz_123", role: "orchestrator" });
+  assert.deepEqual(bizzie.toolkits?.enable, []);
   const delivery = await deliverComposioSend({
     businessId: "biz_123",
     role: "scout",

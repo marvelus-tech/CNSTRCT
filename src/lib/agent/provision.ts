@@ -225,7 +225,7 @@ export async function ensureTeamShape(businessId: string): Promise<Agent[]> {
     for (const agent of agents) {
       const role = blueprint.roles.find((item) => item.role === agent.role);
       if (!role) continue;
-      if (agent.role === "orchestrator" && agent.name === "Quinn") {
+      if (agent.role === "orchestrator" && agent.name !== "Bizzie") {
         await setAgentName(agent.id, "Bizzie");
         await setAgentInstructions(agent.id, role.instructions(ctx));
       }

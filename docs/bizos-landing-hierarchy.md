@@ -68,4 +68,4 @@ Single centered column (`max-w-3xl`): brand stack (single `h1` **BizOS** at `z-i
 
 ## Funnel naming
 
-Landing uses bots / founding team / digital workers only. No Bizzie, Quinn, or specialist proper names on `/`.
+Landing uses bots / founding team / digital workers only. No Bizzie or specialist proper names on `/`.
