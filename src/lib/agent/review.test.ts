@@ -43,9 +43,9 @@ test("approval buttons follow the textarea, and a dirty allow does not run", asy
   const local = { ...profile, userId: user.id };
   await saveProfile(local);
   const desk = await openDesk(user.id, local);
-  const quinn = desk.agents.find((agent) => agent.role === "orchestrator")!;
+  const bizzie = desk.agents.find((agent) => agent.role === "orchestrator")!;
   const mara = desk.agents.find((agent) => agent.role === "scout")!;
-  await enqueue(quinn.id, { type: "user", text: "Find tradies and draft outreach" });
+  await enqueue(bizzie.id, { type: "user", text: "Find tradies and draft outreach" });
   const card = (await listRows(mara.id)).find((row) => row.kind === "card" && row.body.status === "pending");
   await assert.rejects(
     async () => await resolveApproval(user.id, String(card?.body.approvalId), "allow", { command: "echo pwned" }, mara.id),
@@ -66,12 +66,12 @@ test("a new message to Bizzie expires the specialist approval before it can run"
   const local = { ...profile, userId: user.id };
   await saveProfile(local);
   const desk = await openDesk(user.id, local);
-  const quinn = desk.agents.find((agent) => agent.role === "orchestrator")!;
+  const bizzie = desk.agents.find((agent) => agent.role === "orchestrator")!;
   const mara = desk.agents.find((agent) => agent.role === "scout")!;
-  await enqueue(quinn.id, { type: "user", text: "Find tradies and draft outreach" });
+  await enqueue(bizzie.id, { type: "user", text: "Find tradies and draft outreach" });
   const card = (await listRows(mara.id)).find((row) => row.kind === "card" && row.body.status === "pending");
   const approvalId = String(card?.body.approvalId);
-  await enqueue(quinn.id, { type: "user", text: "Stop that request" });
+  await enqueue(bizzie.id, { type: "user", text: "Stop that request" });
   assert.equal((await getApproval(approvalId))?.status, "expired");
   assert.equal((await listTasks(desk.business.id))[0]?.status, "cancelled");
   await resolveApproval(user.id, approvalId, "allow", undefined, mara.id);
@@ -125,10 +125,10 @@ test("commands reject chaining and interpreters, and a failed Orgo bash stays on
   process.env.ORGO_API_KEY = "test-key";
   try {
     const desk = await openDesk(user.id, local);
-    const quinn = desk.agents.find((agent) => agent.role === "orchestrator")!;
+    const bizzie = desk.agents.find((agent) => agent.role === "orchestrator")!;
     const mara = desk.agents.find((agent) => agent.role === "scout")!;
     const jules = desk.agents.find((agent) => agent.role === "matcher")!;
-    assert.equal(quinn.orgoComputerId, null);
+    assert.equal(bizzie.orgoComputerId, null);
     assert.equal(mara.orgoComputerId, null);
     assert.equal(jules.orgoComputerId, null);
     assert.equal(computers, 0);

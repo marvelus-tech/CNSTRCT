@@ -46,13 +46,13 @@ The Grok-style **turn loop** (`src/lib/agent/loop.ts`, tools, approvals, routine
 
 The local sandbox allows a short command list (`ls`, `cat`, `mkdir`, `echo`, and similar) plus `cnstrct-search`, which reads a built-in tradie directory. `find` is not allowed. Chaining, newlines, pipes, redirects, curl, interpreters, execution flags (`-exec`, `-ok`, `-delete`, `-fprint`), and paths outside the folder are rejected. Always-allow skips the card only. The same check runs before local spawn and before Orgo bash. The dashboard computer view shows each agent's terminal log, files, and computer hours. It is not a fake screenshot of a desktop the process never had.
 
-When `ORGO_API_KEY` is set, provisioning creates **one Orgo workspace per business** and **one shared desk computer** (`orgo_computer_id` on the business row). Specialists bash into that VM; the orchestrator does not get a separate machine. Bash calls resume/start on that desk idempotently before commands. Quinn has no machine. Start over deletes the business desk on Orgo when possible; ids stay on failure so the owner can retry.
+When `ORGO_API_KEY` is set, provisioning creates **one Orgo workspace per business** and **one shared desk computer** (`orgo_computer_id` on the business row). Specialists bash into that VM; the orchestrator does not get a separate machine. Bash calls resume/start on that desk idempotently before commands. Bizzie has no machine. Start over deletes the business desk on Orgo when possible; ids stay on failure so the owner can retry.
 
 See [product-flow.md](./product-flow.md) for the owner journey (account → command center → workspace → public site).
 
 ## Routines
 
-Each blueprint role is created with a routine, including Quinn's morning brief. The label is a plan ("Weekdays at 8:00"). Opening the desk does not run them, and `startScheduler` does not start a timer. The owner presses Queue. That is the only fire path. grokbot used croner. CNSTRCT still stores an interval so a later signed cron can call the same queue function.
+Each blueprint role is created with a routine, including Bizzie's morning brief. The label is a plan ("Weekdays at 8:00"). Opening the desk does not run them, and `startScheduler` does not start a timer. The owner presses Queue. That is the only fire path. grokbot used croner. CNSTRCT still stores an interval so a later signed cron can call the same queue function.
 
 ## Tenancy and auth
 
@@ -91,7 +91,7 @@ Detailing and estate clearance are the two coming-soon cards. Tutoring is the th
 | Piece | No keys | With keys |
 | --- | --- | --- |
 | Triage, cards, site, leads | Live, stored in the database | Same |
-| Agent chat and routines | Owner chats with Quinn. Specialists take tasks. Routines stay planned | xAI if `XAI_API_KEY` is set, else OpenAI |
-| Computer | Status not configured. Local folder is labeled as a sandbox | One shared Orgo desk VM per business after provisioning; Quinn has none |
+| Agent chat and routines | Owner chats with Bizzie. Specialists take tasks. Routines stay planned | xAI if `XAI_API_KEY` is set, else OpenAI |
+| Computer | Status not configured. Local folder is labeled as a sandbox | One shared Orgo desk VM per business after provisioning; Bizzie has none |
 | Email, match intro, shell | Approval card, then a local outbox or local command | Gmail send is not available. The outbox stays local and is not marked sent |
 | Auth | Demo session cookie | Supabase magic link when both public vars are set |
