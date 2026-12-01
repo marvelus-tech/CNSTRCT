@@ -17,7 +17,9 @@ async function demoSignIn(page: import("@playwright/test").Page) {
   expect(response.ok()).toBeTruthy();
 }
 
-async function provisionWorkspace(page: import("@playwright/test").Page): Promise<string> {
+async function provisionWorkspace(
+  page: import("@playwright/test").Page,
+): Promise<{ businessId: string; businessName: string }> {
   await demoSignIn(page);
   const profileRes = await page.request.put("/api/profile", { data: profilePayload });
   expect(profileRes.ok()).toBeTruthy();
@@ -26,18 +28,22 @@ async function provisionWorkspace(page: import("@playwright/test").Page): Promis
     data: {},
   });
   expect(businessRes.ok()).toBeTruthy();
-  const body = (await businessRes.json()) as { businessId: string };
+  const body = (await businessRes.json()) as { businessId: string; business?: { name: string } };
   expect(body.businessId).toBeTruthy();
-  return body.businessId;
+  return { businessId: body.businessId, businessName: body.business?.name ?? "Austin Home Match" };
 }
 
 test.describe("workspace SI tabs", () => {
   test("icon rail defaults to chat and ops icons switch panels", async ({ page }) => {
-    const businessId = await provisionWorkspace(page);
+    const { businessId, businessName } = await provisionWorkspace(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
 
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
+
+    const businessIdentity = page.getByTestId("workspace-business-identity");
+    await expect(businessIdentity).toBeVisible();
+    await expect(businessIdentity).toContainText(businessName);
 
     const stage = page.getByTestId("workspace-stage");
     await expect(stage).toBeVisible();
@@ -82,7 +88,7 @@ test.describe("workspace SI tabs", () => {
   });
 
   test("topic hint dismisses to localStorage", async ({ page }) => {
-    const businessId = await provisionWorkspace(page);
+    const { businessId } = await provisionWorkspace(page);
     await page.addInitScript(() => localStorage.removeItem("cnstrct.workspace.topic-hint.v2"));
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("One thread on this desk")).toBeVisible({ timeout: 15_000 });
