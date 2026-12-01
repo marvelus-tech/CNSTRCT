@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { ChatPanel } from "@/components/workspace/chat-panel";
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
+import { WorkspaceBusinessIdentity } from "@/components/workspace/workspace-business-identity";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
 import {
   WorkspaceIconRail,
@@ -156,12 +157,6 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                     Command Center
                   </Link>
                 </li>
-                <li className="shrink-0 text-muted/60" aria-hidden>
-                  /
-                </li>
-                <li className="min-w-0 truncate font-medium text-foreground" aria-current="page">
-                  {desk.business.name}
-                </li>
               </ol>
             </nav>
           </div>
@@ -182,6 +177,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           </div>
         </div>
         <WorkspaceTopicHint orchestratorName={agent.name} />
+        <WorkspaceBusinessIdentity businessName={desk.business.name} />
         <div
           className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted"
           role="status"
