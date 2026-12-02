@@ -101,13 +101,7 @@ test("reclaimExpiredProvisioningJobLeases re-queues stale running rows", async (
 });
 
 test("runProvisioningWorkerPass reclaims expired leases before claiming", async () => {
-  const {
-    createUser,
-    enqueueProvisioningJobs,
-    getProvisioningJobsForBusiness,
-    saveProfile,
-    updateProvisioningJobResult,
-  } = await import("../store");
+  const { createUser, getProvisioningJobsForBusiness, saveProfile, updateProvisioningJobResult } = await import("../store");
   const { openDesk } = await import("./provision");
   const { runProvisioningWorkerPass } = await import("./provisioning");
   const user = await createUser({ email: "reclaim@cnstrct.local", name: "Reclaim" });

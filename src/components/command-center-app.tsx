@@ -34,7 +34,9 @@ function CommandCenterInner() {
   }
 
   useEffect(() => {
-    void loadBusinesses();
+    void (async () => {
+      await loadBusinesses();
+    })();
   }, []);
 
   useEffect(() => {
