@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, Clock, Mic, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { approvalChoice } from "@/lib/agent/approval-choice";
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
-import { WorkspaceCrewCapsule } from "@/components/workspace/workspace-crew-capsule";
+import { WorkspaceAgentTabs } from "@/components/workspace/workspace-agent-tabs";
+import { WorkspaceCrewRoster } from "@/components/workspace/workspace-crew-roster";
+import { cn } from "@/lib/utils";
 import {
   computeWorkspaceUsage,
   specialistNames,
@@ -42,12 +44,60 @@ export function ChatPanel({
   const usage = computeWorkspaceUsage(desk, billing);
   const canSend = !busy && text.trim().length > 0;
   const routedTo = specialistNames(desk);
+  const [crewOpen, setCrewOpen] = useState(false);
+  const crewRootRef = useRef<HTMLDivElement>(null);
+  const crewToggleId = useId();
+  const crewTrayId = `${crewToggleId}-tray`;
+
+  const closeCrew = useCallback(() => {
+    setCrewOpen(false);
+    crewRootRef.current?.querySelector<HTMLButtonElement>(`#${CSS.escape(crewToggleId)}`)?.focus();
+  }, [crewToggleId]);
+
+  useEffect(() => {
+    if (!crewOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") closeCrew();
+    }
+    function onPointerDown(event: PointerEvent) {
+      const root = crewRootRef.current;
+      if (root && !root.contains(event.target as Node)) closeCrew();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [crewOpen, closeCrew]);
 
   return (
     <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-0 flex-1 flex-col bg-transparent">
-      <WorkspaceCrewCapsule desk={desk} billing={billing} orchestrator={agent} />
-      <header className="workspace-chat-header shrink-0 border-b border-border px-4 pb-3 pt-12 md:pt-14">
-        <div className="flex items-start gap-3">
+      <header className="workspace-chat-header shrink-0 border-b border-border px-4 pb-3 pt-4 md:pt-5">
+        <div ref={crewRootRef} className="workspace-chat-capsule">
+          <WorkspaceAgentTabs
+            desk={desk}
+            orchestratorId={agent.id}
+            modelMode={desk.modelMode}
+            crewToggleId={crewToggleId}
+            crewOpen={crewOpen}
+            onCrewToggle={() => setCrewOpen((value) => !value)}
+          />
+          <div
+            id={crewTrayId}
+            role="region"
+            aria-label="Crew roster"
+            aria-hidden={!crewOpen}
+            className={cn(
+              "workspace-chat-capsule-tray mt-2 border border-border bg-card shadow-sm",
+              crewOpen && "workspace-chat-capsule-tray--open",
+            )}
+          >
+            <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted">Crew</p>
+            <WorkspaceCrewRoster desk={desk} billing={billing} orchestratorId={agent.id} />
+          </div>
+        </div>
+        <div className="mt-3 flex items-start gap-3">
           <WorkspaceBotHex role={agent.role} />
           <div className="min-w-0">
             <p className="font-medium">{agent.name}</p>
