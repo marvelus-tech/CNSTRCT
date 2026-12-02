@@ -113,6 +113,38 @@ Epoch columns are `BIGINT`. Postgres `INTEGER` is 32-bit and cannot store `Date.
 3. Leave the Neon database in place. Deploying this release again skips `001_baseline` when `schema_migrations` already has that version, so those rows remain.
 4. Do not delete the Neon branch until you are sure you do not need the rows written after cutover.
 
+## Treg (`TREG_TOKEN`, `TREG_ORG_ID`)
+
+Treg budget PUTs use a **numeric org id** in the URL path. A slug or nickname in `TREG_ORG_ID` yields **HTTP 422** (`path.org_id` parse errors) and leaves per-business Treg jobs **failed** until a successful worker pass.
+
+### Resolve the correct `TREG_ORG_ID`
+
+1. With the same bearer you store in `TREG_TOKEN`, call **`GET https://treg.to/orgs`**.
+2. Use the field **`org_id`** (digits only, e.g. six characters). **Do not** paste an org **slug** or display name.
+3. Set `TREG_ORG_ID` on Vercel Production and redeploy.
+
+Operator checklist and UI mapping (platform checklist vs per-business chips): BizOS Project Agent Store `docs/treg-ui-backend-consistency-audit.md`.
+
+### After any Treg env change
+
+Changing Vercel env **does not** clear failed `provisioning_jobs` rows. Operators must **Retry provisioning** on each **partial** or **failed** business in the command center (⋮ menu or card **Try again**). Do not rely on the daily cron alone for recovery.
+
+### Probe before redeploy
+
+From the repo root (after keys are in a local `.env.local` or you use the deploy script):
+
+```bash
+node scripts/treg-budget-probe.mjs --minimal test_probe_biz
+```
+
+Exit **0** only on HTTP **200**. The scripted path that pushes Production env, runs this gate, then redeploys:
+
+```bash
+./scripts/bizos-prod-env-fix.sh
+```
+
+See `scripts/bizos-prod-env-fix.sh` header for digit-only `TREG_ORG_ID` validation and abort-on-probe-failure behavior.
+
 ## Updating marvelus-tech.github.io
 
 After the first production deploy, set public links to **https://cnstrct-mu.vercel.app**.

@@ -11,11 +11,20 @@ type Step = {
   done: boolean;
 };
 
+function configuredDetail(row: IntegrationPublicState["integrations"][number]): string {
+  if (row.id === "treg") {
+    return "Treg credentials configured on this deployment. New businesses still need a successful Treg provisioning job (Retry on partial cards if a step failed).";
+  }
+  return "Configured on this deployment";
+}
+
 function stepFromIntegration(row: IntegrationPublicState["integrations"][number]): Step {
   return {
     id: row.id,
     label: row.label,
-    detail: row.configured ? "Configured on this deployment" : `Add ${row.vercelEnvNames.join(" + ")} on Vercel Production, then redeploy`,
+    detail: row.configured
+      ? configuredDetail(row)
+      : `Add ${row.vercelEnvNames.join(" + ")} on Vercel Production, then redeploy`,
     done: row.configured,
   };
 }
@@ -68,7 +77,7 @@ export function CommandCenterLaunchChecklist() {
       </p>
       <p className="mt-1 text-sm text-muted">
         {openCount === 0
-          ? "All tracked integrations are configured. Retry provisioning on a business if a provisioning chip still shows skipped."
+          ? "All tracked credentials are on this deployment. Retry provisioning on a business when a step chip still shows failed — env configured does not rewind past job failures."
           : `${openCount} item${openCount === 1 ? "" : "s"} still open on this deployment.`}
       </p>
       <ol className="mt-4 space-y-3">

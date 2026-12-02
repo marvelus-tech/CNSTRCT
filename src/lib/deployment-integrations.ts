@@ -29,10 +29,11 @@ export function integrationRows(): IntegrationRow[] {
     },
     {
       id: "treg",
-      label: "Treg prospecting",
+      label: "Treg credentials",
       configured: tregConfigured(),
       vercelEnvNames: ["TREG_TOKEN", "TREG_ORG_ID"],
-      capability: "Company search, enrich, and email verify in workspace",
+      capability:
+        "Server keys for prospecting APIs (does not mean each business finished Treg provisioning)",
     },
     {
       id: "composio",
