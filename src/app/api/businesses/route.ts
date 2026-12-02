@@ -59,7 +59,12 @@ export async function GET() {
       status: job.status,
       label: provisioningJobLabel(job.provider, job.status),
     }));
-    const progress = mapProvisionProgress(business.provisionStatus, jobChips);
+    const progressJobs = [...jobsByProvider.values()].map((job) => ({
+      provider: job.provider,
+      status: job.status,
+      lastError: job.lastError,
+    }));
+    const progress = mapProvisionProgress(business.provisionStatus, progressJobs);
     return {
       id: business.id,
       provisionStatus: business.provisionStatus,

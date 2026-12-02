@@ -10,7 +10,7 @@ delete process.env.TREG_TOKEN;
 delete process.env.TREG_ORG_ID;
 
 const TOKEN = "treg_live_test_token_value";
-const ORG = "org_bizos_test";
+const ORG = "691807";
 
 type FetchCall = { method: string; url: string; headers: Record<string, string>; body: string };
 
@@ -188,12 +188,65 @@ test("default budget PUT body matches treg integrate.md (daily_cap_micro only)",
   }
 });
 
+test("provision rejects non-numeric TREG_ORG_ID before PUT", async () => {
+  const { provisionTregForBusiness } = await import("./provision-treg");
+  const { createUser, insertBusinessWithProvisioningJobs, saveProfile } = await import("../store");
+  const { composioUserId, tregCustomerTag } = await import("./adapters");
+  const bizId = "biz_treg_bad_org";
+  const mock = mockTregFetch();
+  process.env.TREG_TOKEN = TOKEN;
+  process.env.TREG_ORG_ID = "marvelus-sandbox-slug";
+  try {
+    const user = await createUser({ email: "badorg@cnstrct.local", name: "BadOrg" });
+    await saveProfile({
+      userId: user.id,
+      interests: "",
+      skills: "",
+      hasIdea: false,
+      ideaText: "",
+      space: "none",
+      capital: "none",
+      trades: "no",
+      location: "Austin",
+      constraints: "",
+    });
+    await insertBusinessWithProvisioningJobs(
+      {
+        id: bizId,
+        userId: user.id,
+        templateId: "home-services",
+        name: "BadOrg",
+        slug: "badorg",
+        city: "Austin",
+        profileJson: null,
+        orgoWorkspaceId: null,
+        orgoComputerId: null,
+        composioUserId: composioUserId(bizId),
+        tregCustomerTag: tregCustomerTag(bizId),
+        provisionStatus: "pending",
+        provisionError: null,
+        createIdempotencyKey: null,
+      },
+      [],
+    );
+    const outcome = await provisionTregForBusiness(bizId);
+    assert.equal(outcome.kind, "failed");
+    assert.match(outcome.reason, /numeric/i);
+    assert.equal(mock.calls.length, 0);
+  } finally {
+    mock.restore();
+    delete process.env.TREG_TOKEN;
+    delete process.env.TREG_ORG_ID;
+  }
+});
+
 test("tregConfigured ignores whitespace-only env", async () => {
   const { tregConfigured } = await import("./treg");
   process.env.TREG_TOKEN = "  ";
-  process.env.TREG_ORG_ID = "org_x";
+  process.env.TREG_ORG_ID = "691807";
   assert.equal(tregConfigured(), false);
   process.env.TREG_TOKEN = `  ${TOKEN}  `;
+  process.env.TREG_ORG_ID = " 691807 ";
   assert.equal(tregConfigured(), true);
   delete process.env.TREG_TOKEN;
   delete process.env.TREG_ORG_ID;

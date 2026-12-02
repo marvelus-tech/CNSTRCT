@@ -55,11 +55,17 @@ function CommandCenterInner() {
     };
   }, []);
 
+  const CC_PROVISION_POLL_MS = 2500;
+
   const needsProvisionPoll = useMemo(
     () =>
       Boolean(
         businesses?.some(
-          (row) => row.provisionStatus === "pending" || row.provisionStatus === "provisioning",
+          (row) =>
+            row.provisionStatus === "pending" ||
+            row.provisionStatus === "provisioning" ||
+            row.provisionStatus === "partial" ||
+            row.provisionStatus === "failed",
         ),
       ),
     [businesses],
@@ -71,7 +77,7 @@ function CommandCenterInner() {
       void fetchBusinessRows().then((result) => {
         if (result.kind === "ok") setBusinesses(result.businesses);
       });
-    }, 5000);
+    }, CC_PROVISION_POLL_MS);
     return () => window.clearInterval(timer);
   }, [needsProvisionPoll]);
 

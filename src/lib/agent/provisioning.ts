@@ -56,7 +56,14 @@ export async function provisionSummary(businessId: string) {
     provisionStatus: business.provisionStatus,
     provisionError: business.provisionError ?? null,
     jobs: jobPayload,
-    progress: mapProvisionProgress(business.provisionStatus, jobPayload),
+    progress: mapProvisionProgress(
+      business.provisionStatus,
+      jobPayload.map((job) => ({
+        provider: job.provider,
+        status: job.status,
+        lastError: job.lastError,
+      })),
+    ),
   };
 }
 

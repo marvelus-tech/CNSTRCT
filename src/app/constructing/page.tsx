@@ -28,10 +28,11 @@ const STEPS_BY_TEMPLATE: Record<string, readonly string[]> = {
 const MIN_MS = 5000;
 const IDEMPOTENCY_STORAGE = "cnstrct.construct.idempotency.v1";
 const POLL_MS = 2500;
+const RETRY_DEBOUNCE_MS = 3000;
 
 type ProvisionSummary = {
   provisionStatus?: string;
-  jobs?: { provider: string; status: string }[];
+  jobs?: { provider: string; status: string; lastError?: string | null }[];
   progress?: ProvisionProgress;
 };
 
@@ -108,17 +109,21 @@ function ConstructingInner() {
   }, [businessId, pollProvision, router]);
 
   async function handleRetry() {
-    if (!businessId) return;
+    if (!businessId || retrying) return;
     setRetrying(true);
     setError("");
+    const started = Date.now();
     try {
       await fetch(`/api/businesses/${businessId}/provision`, { method: "POST" });
       const summary = await pollProvision(businessId);
       setProvisionStatus(summary?.provisionStatus);
       setProgress(summary?.progress);
     } catch {
-      setError("Retry failed. Try again in a moment.");
+      setError("Try again failed. Wait a moment and retry.");
     } finally {
+      const elapsed = Date.now() - started;
+      const wait = Math.max(0, RETRY_DEBOUNCE_MS - elapsed);
+      await new Promise((resolve) => window.setTimeout(resolve, wait));
       setRetrying(false);
     }
   }
@@ -175,6 +180,9 @@ function ConstructingInner() {
 
   const showRetry =
     businessId && (provisionStatus === "failed" || provisionStatus === "partial" || provisionStatus === "provisioning");
+  const failedStep = progress?.steps.find((step) => step.state === "failed");
+  const showFailedPanel =
+    Boolean(businessId) && (provisionStatus === "failed" || provisionStatus === "partial") && failedStep;
 
   return (
     <div className="min-h-full bg-background">
@@ -195,10 +203,20 @@ function ConstructingInner() {
             <ProvisionProgressStepper progress={progress} className="rounded-none border border-border bg-card/50 p-4" />
           </div>
         ) : null}
+        {showFailedPanel ? (
+          <div
+            className="mt-6 rounded-none border border-danger/30 bg-danger/5 p-4 text-left"
+            role="alert"
+            aria-live="polite"
+          >
+            <p className="text-sm font-medium text-foreground">Almost there</p>
+            <p className="mt-1 text-sm text-danger">{failedStep?.subtitle ?? progress?.detail}</p>
+          </div>
+        ) : null}
         {showRetry ? (
           <div className="mt-8 flex flex-col items-center gap-3">
-            <Button variant="outline" disabled={retrying} onClick={() => void handleRetry()}>
-              {retrying ? "Retrying…" : "Retry provisioning"}
+            <Button disabled={retrying} onClick={() => void handleRetry()}>
+              {retrying ? "Trying again…" : "Try again"}
             </Button>
             <Link href={`/command-center?new=${businessId}`} className="text-sm text-muted underline">
               Open command center anyway

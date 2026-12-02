@@ -188,6 +188,59 @@ function DestroyBusinessDialog({
   );
 }
 
+function BusinessTryAgain({
+  businessId,
+  provisionStatus,
+  progress,
+  onRetried,
+}: {
+  businessId: string;
+  provisionStatus?: string;
+  progress?: ProvisionProgress;
+  onRetried?: () => void;
+}) {
+  const show =
+    provisionStatus === "failed" || provisionStatus === "partial" || provisionStatus === "provisioning";
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!show) return null;
+
+  const failedStep = progress?.steps.find((step) => step.state === "failed");
+
+  async function tryAgain() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    const started = Date.now();
+    const response = await fetch(`/api/businesses/${businessId}/provision`, { method: "POST" });
+    const json = (await response.json().catch(() => ({}))) as { error?: string };
+    const elapsed = Date.now() - started;
+    const wait = Math.max(0, 3000 - elapsed);
+    await new Promise((resolve) => window.setTimeout(resolve, wait));
+    setBusy(false);
+    if (!response.ok) {
+      setError(json.error || "Could not retry setup.");
+      return;
+    }
+    onRetried?.();
+  }
+
+  return (
+    <div className="mt-3 flex flex-col items-start gap-2">
+      {failedStep?.subtitle ? (
+        <p className="text-xs leading-5 text-danger" role="status">
+          {failedStep.subtitle}
+        </p>
+      ) : null}
+      {error ? <p className="text-xs text-danger">{error}</p> : null}
+      <Button type="button" size="sm" disabled={busy} onClick={() => void tryAgain()}>
+        {busy ? "Trying again…" : "Try again"}
+      </Button>
+    </div>
+  );
+}
+
 function BusinessCardMenu({
   businessId,
   businessName,
@@ -378,6 +431,12 @@ function BusinessesPanel({
               <p className="mt-2 line-clamp-2 text-xs text-muted">{business.ventureSummary.interestsSnippet}</p>
             ) : null}
             <ProvisionStatusBadges business={business} />
+            <BusinessTryAgain
+              businessId={business.id}
+              provisionStatus={business.provisionStatus}
+              progress={business.progress}
+              onRetried={onBusinessesRefresh}
+            />
             {business.teamLabel ? <p className="mt-3 text-sm">{business.teamLabel}</p> : null}
             {business.provisionStatus === "ready" &&
             (business.connectionLabel || business.computerLabel) ? (

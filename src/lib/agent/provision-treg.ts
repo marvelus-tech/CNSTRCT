@@ -1,4 +1,12 @@
-import { defaultBudgetBody, isRetryableTregError, putCustomerBudget, TregError, tregConfigured } from "./treg";
+import {
+  defaultBudgetBody,
+  isRetryableTregError,
+  putCustomerBudget,
+  TregError,
+  TREG_ORG_ID_VALIDATION_MESSAGE,
+  tregConfigured,
+  validateTregOrgId,
+} from "./treg";
 import { redactProvisioningError } from "./redact";
 import { getBusiness, setBusinessTregBudgetStatus } from "../store";
 
@@ -12,6 +20,12 @@ export type TregProvisionOutcome =
 export async function provisionTregForBusiness(businessId: string): Promise<TregProvisionOutcome> {
   if (!tregConfigured()) {
     return { kind: "skipped", reason: "TREG_TOKEN or TREG_ORG_ID is not set." };
+  }
+  const orgRaw = process.env.TREG_ORG_ID?.trim();
+  if (orgRaw && !validateTregOrgId(orgRaw)) {
+    const message = redactProvisioningError(TREG_ORG_ID_VALIDATION_MESSAGE);
+    await setBusinessTregBudgetStatus(businessId, "failed");
+    return { kind: "failed", reason: message };
   }
   const business = await getBusiness(businessId);
   if (!business) return { kind: "failed", reason: "Business row missing." };

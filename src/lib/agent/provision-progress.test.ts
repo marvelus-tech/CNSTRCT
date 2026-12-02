@@ -32,10 +32,21 @@ test("failed orgo marks step failed", () => {
   const progress = mapProvisionProgress("failed", [
     { provider: "composio", status: "succeeded" },
     { provider: "treg", status: "succeeded" },
-    { provider: "orgo", status: "failed" },
+    { provider: "orgo", status: "failed", lastError: "Orgo timeout" },
   ]);
   assert.equal(progress.headline, "Needs retry");
   assert.equal(progress.steps[2]?.state, "failed");
+  assert.ok(progress.steps[2]?.subtitle);
+});
+
+test("partial status uses Almost there headline", () => {
+  const progress = mapProvisionProgress("partial", [
+    { provider: "composio", status: "succeeded" },
+    { provider: "treg", status: "failed", lastError: "Treg org id must be numeric" },
+    { provider: "orgo", status: "pending" },
+  ]);
+  assert.equal(progress.headline, "Almost there");
+  assert.match(progress.steps[1]?.subtitle ?? "", /prospecting/i);
 });
 
 test("orgoSpecialistToolsReady requires succeeded", () => {
