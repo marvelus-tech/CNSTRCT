@@ -269,10 +269,10 @@ test("find -exec stays rejected, including when shell is always allowed", async 
   assert.match(String(safe.output), /hi/);
 });
 
-test("start over deletes Orgo computers before local rows, and a failed delete keeps the ids", async () => {
+test("start over deprovisions Orgo best-effort then deletes local rows", async () => {
   const previous = globalThis.fetch;
   const key = "sk_test_reset_secret";
-  const { createUser, getBusiness, saveProfile } = await import("../store");
+  const { createUser, getBusiness, saveProfile, setBusinessOrgoIds } = await import("../store");
   const { openDesk } = await import("./provision");
   const { cleanupOrgoComputers, resetBusiness } = await import("./reset");
   const calls: string[] = [];
@@ -280,27 +280,20 @@ test("start over deletes Orgo computers before local rows, and a failed delete k
     const user = await createUser({ email: "reset-orgo@cnstrct.local", name: "Reset" });
     const local = { ...profile, userId: user.id };
     await saveProfile(local);
-    const { business, agents } = await openDesk(user.id, local);
-    const specialists = agents.filter((agent) => agent.role !== "orchestrator");
-    assert.equal(specialists.length, 2);
-    const { setBusinessOrgoIds } = await import("../store");
+    const { business } = await openDesk(user.id, local);
     await setBusinessOrgoIds(business.id, { orgoWorkspaceId: "ws_reset", orgoComputerId: "comp_reset_0" });
-    const keptUser = await createUser({ email: "reset-fail@cnstrct.local", name: "Keep" });
-    const keptProfile = { ...profile, userId: keptUser.id };
-    await saveProfile(keptProfile);
-    const kept = await openDesk(keptUser.id, keptProfile);
-    await setBusinessOrgoIds(kept.business.id, { orgoWorkspaceId: "ws_keep", orgoComputerId: "comp_keep_1" });
 
-    const blocked = await resetBusiness(user.id, business.id);
-    assert.equal(blocked.ok, false);
-    if (!blocked.ok) {
-      assert.match(blocked.error, /no API key/i);
-      assert.equal(blocked.error.includes(key), false);
-      assert.deepEqual(blocked.computerIds, ["comp_reset_0"]);
-    }
-    assert.ok(await getBusiness(business.id));
+    const withoutKey = await resetBusiness(user.id, business.id);
+    assert.equal(withoutKey.ok, true);
+    assert.equal(await getBusiness(business.id), null);
+
+    const user2 = await createUser({ email: "reset-orgo2@cnstrct.local", name: "Reset2" });
+    await saveProfile({ ...profile, userId: user2.id });
+    const desk2 = await openDesk(user2.id, { ...profile, userId: user2.id });
+    await setBusinessOrgoIds(desk2.business.id, { orgoWorkspaceId: "ws_reset2", orgoComputerId: "comp_reset_0" });
 
     process.env.ORGO_API_KEY = key;
+    let workspaceLists = 0;
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       const method = init?.method || "GET";
@@ -308,43 +301,62 @@ test("start over deletes Orgo computers before local rows, and a failed delete k
       const headers = init?.headers as Record<string, string> | undefined;
       assert.equal(headers?.Authorization, `Bearer ${key}`);
       if (url.endsWith("/workspaces") && method === "GET") {
+        workspaceLists += 1;
+        const desktops = workspaceLists === 1 ? [{ id: "comp_reset_0", name: "desk" }] : [];
         return {
           ok: true,
           status: 200,
           statusText: "OK",
-          text: async () => JSON.stringify({ workspaces: [{ id: "ws_reset", name: "cnstrct-x", desktops: [] }] }),
+          text: async () =>
+            JSON.stringify({
+              workspaces: [{ id: "ws_reset2", name: `cnstrct-${desk2.business.id}`, desktops }],
+            }),
         } as Response;
       }
       if (url.includes("/workspaces/") && method === "DELETE") {
         return { ok: true, status: 200, statusText: "OK", text: async () => JSON.stringify({ success: true }) } as Response;
       }
-      const status = url.endsWith("/comp_reset_1") ? 404 : 200;
-      const body = status === 404 ? { error: "Computer not found" } : { success: true };
-      return { ok: status === 200, status, statusText: status === 200 ? "OK" : "Not Found", text: async () => JSON.stringify(body) } as Response;
+      return { ok: true, status: 200, statusText: "OK", text: async () => JSON.stringify({ success: true }) } as Response;
     }) as typeof fetch;
-    const cleared = await resetBusiness(user.id, business.id);
+    const cleared = await resetBusiness(user2.id, desk2.business.id);
     assert.equal(cleared.ok, true);
-    assert.equal(await getBusiness(business.id), null);
-    assert.ok(calls[0]?.includes("DELETE") && calls[0]?.includes("comp_reset_0"));
-    assert.ok(calls.some((call) => call.includes("/workspaces") && call.startsWith("GET")));
+    assert.equal(await getBusiness(desk2.business.id), null);
+    assert.ok(calls.some((call) => call.includes("DELETE") && call.includes("comp_reset_0")));
     assert.equal(JSON.stringify(cleared).includes(key), false);
 
-    globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const keptUser = await createUser({ email: "reset-fail@cnstrct.local", name: "Keep" });
+    const keptProfile = { ...profile, userId: keptUser.id };
+    await saveProfile(keptProfile);
+    const kept = await openDesk(keptUser.id, keptProfile);
+    await setBusinessOrgoIds(kept.business.id, { orgoWorkspaceId: "ws_keep", orgoComputerId: "comp_keep_1" });
+    const keepWs = `cnstrct-${kept.business.id}`;
+
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
-      if (url.endsWith("/comp_keep_1")) {
+      const method = init?.method ?? "GET";
+      if (url.endsWith("/workspaces") && method === "GET") {
+        return {
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          text: async () =>
+            JSON.stringify({
+              workspaces: [{ id: "ws_keep", name: keepWs, desktops: [{ id: "comp_keep_1", name: "desk" }] }],
+            }),
+        } as Response;
+      }
+      if (method === "DELETE" && url.includes("comp_keep_1")) {
         return { ok: false, status: 500, statusText: "ERR", text: async () => JSON.stringify({ error: `nope ${key}` }) } as Response;
       }
       return { ok: true, status: 200, statusText: "OK", text: async () => JSON.stringify({ success: true }) } as Response;
     }) as typeof fetch;
-    const failed = await resetBusiness(keptUser.id, kept.business.id);
-    assert.equal(failed.ok, false);
-    if (!failed.ok) {
-      assert.equal(failed.error.includes(key), false);
-      assert.match(failed.error, /kept so you can retry/i);
-      assert.deepEqual(failed.computerIds, ["comp_keep_1"]);
+    const failedOrgo = await resetBusiness(keptUser.id, kept.business.id);
+    assert.equal(failedOrgo.ok, true);
+    assert.equal(await getBusiness(kept.business.id), null);
+    if (failedOrgo.ok && "orgoWarnings" in failedOrgo) {
+      assert.ok(failedOrgo.orgoWarnings.length > 0);
+      assert.equal(failedOrgo.orgoWarnings.join("").includes(key), false);
     }
-    assert.ok(await getBusiness(kept.business.id));
-    assert.ok(await getBusiness(kept.business.id));
 
     const unsafe = await cleanupOrgoComputers(["comp/../secret"]);
     assert.equal(unsafe.ok, false);

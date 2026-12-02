@@ -77,6 +77,8 @@ Business creation enqueues Orgo, Treg, and Composio jobs in the same transaction
 
 The checked-in cron runs once daily (`0 6 * * *` UTC) so deployments pass on **Vercel Hobby**, which rejects expressions that would run more than once per day. Owners can still drain the outbox immediately via `POST /api/businesses/{id}/provision` (retry). On **Pro**, change `vercel.json` to `*/5 * * * *` for a five-minute worker cadence, or call the cron route from an external scheduler with the same `CRON_SECRET`.
 
+**Destroy business:** `DELETE /api/businesses/{id}` (command center **Destroy business**) calls Orgo when `ORGO_API_KEY` is set to delete the desk in workspace `cnstrct-{businessId}` and remove that workspace when empty. Orgo failures are logged and do not block the BizOS delete (unrelated Orgo computers, for example archived Penlopi, are never touched).
+
 ### Worker cadence strategy (Hobby vs Pro)
 
 **Current choice: stay on Hobby** with the daily Vercel cron as a safety net, plus faster paths:
