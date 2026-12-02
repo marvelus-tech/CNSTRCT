@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { provisionSummary, retryProvisioning } from "@/lib/agent/provisioning";
+import { provisionSummary, retryProvisioning, runProvisioningWorkerPass } from "@/lib/agent/provisioning";
 import { currentUser } from "@/lib/session";
 import { getBusiness } from "@/lib/store";
 
@@ -27,6 +27,9 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
   const retried = await retryProvisioning(id);
+  if (retried > 0) {
+    await runProvisioningWorkerPass();
+  }
   const summary = await provisionSummary(id);
   return NextResponse.json({ ...summary, retriedJobs: retried });
 }
