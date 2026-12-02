@@ -51,7 +51,7 @@ function opsAriaLabel(tab: WorkspaceOpsTab, desk: DeskPayload): string {
   return `${base}, ${badge} ${noun}`;
 }
 
-/** Horizontal icon tabs on the black top band (cluster + shelf tail). */
+/** Horizontal workspace section tabs (chat + ops). */
 export function WorkspaceIconRail({
   view,
   onChange,
@@ -95,8 +95,8 @@ export function WorkspaceIconRail({
   }
 
   return (
-    <div className="workspace-icon-rail__track">
-      <div className="workspace-icon-rail__cluster">
+    <div className="workspace-icon-rail__track border-b border-border bg-muted/30 px-2 pb-2 pt-2 md:px-3">
+      <div className="workspace-icon-rail__cluster min-w-0 flex-1">
         <div
           ref={tablistRef}
           role="tablist"
@@ -153,7 +153,6 @@ export function WorkspaceIconRail({
           })}
         </div>
       </div>
-      <div className="workspace-icon-rail__shelf" aria-hidden="true" />
     </div>
   );
 }
