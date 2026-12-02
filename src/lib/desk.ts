@@ -8,12 +8,14 @@ export type AgentCapabilityConnection = {
 import { mapSeq } from "./seq";
 import { COMPUTER_LIMIT_SECONDS, TOKEN_LIMIT } from "./agent/limits";
 import { modelMode } from "./agent/model";
+import { mapProvisionProgress, orgoSpecialistToolsReady } from "./agent/provision-progress";
 import { ensureTeamShape } from "./agent/provision";
 import { computerSnapshot } from "./agent/sandbox";
 import {
   getBusiness,
   getBusinessForUser,
   getProfile,
+  getProvisioningJobsForBusiness,
   getUser,
   listAudit,
   listConnections,
@@ -45,6 +47,15 @@ export async function loadDesk(userId: string, businessId?: string) {
   }
   const keySet = composioConfigured();
   const orgoKey = orgoConfigured();
+  const provisionJobs = business
+    ? (await getProvisioningJobsForBusiness(business.id)).map((job) => ({
+        provider: job.provider,
+        status: job.status,
+      }))
+    : [];
+  const provisionStatus = business?.provisionStatus ?? "pending";
+  const progress = mapProvisionProgress(provisionStatus, provisionJobs);
+  const orgoToolsReady = orgoSpecialistToolsReady(provisionJobs);
   return {
     user,
     profile,
@@ -118,6 +129,13 @@ export async function loadDesk(userId: string, businessId?: string) {
     modelMode: modelMode(),
     composioConfigured: keySet,
     limits: { tokens: TOKEN_LIMIT, computerSeconds: COMPUTER_LIMIT_SECONDS },
+    provisioning: business
+      ? {
+          provisionStatus,
+          progress,
+          orgoToolsReady,
+        }
+      : null,
   };
 }
 

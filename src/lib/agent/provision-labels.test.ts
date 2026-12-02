@@ -10,7 +10,7 @@ import {
 
 test("provisionStatusLabel maps owner-facing copy", () => {
   assert.equal(provisionStatusLabel("ready"), "Ready");
-  assert.equal(provisionStatusLabel("pending"), "Setting up workspace");
+  assert.equal(provisionStatusLabel("pending"), "Setting up business");
   assert.equal(provisionStatusLabel("failed"), "Needs retry");
 });
 
@@ -25,6 +25,6 @@ test("provisionStatusTooltip explains owner-facing states", () => {
 });
 
 test("provisioningJobTooltip names each integration", () => {
-  assert.match(provisioningJobTooltip("orgo", "succeeded"), /sandbox/i);
+  assert.match(provisioningJobTooltip("orgo", "succeeded"), /remote workspace/i);
   assert.match(provisioningJobTooltip("composio", "failed"), /Gmail/i);
 });

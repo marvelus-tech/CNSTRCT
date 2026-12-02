@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccountTab } from "@/components/command-center/account-tab";
 import { BusinessesTab, type BusinessRow } from "@/components/command-center/businesses-tab";
 import { CommandCenterLayout } from "@/components/command-center/command-center-layout";
@@ -15,7 +15,8 @@ function CommandCenterInner() {
   const [bizLoading, setBizLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadBusinesses() {
+  const loadBusinesses = useCallback(async (options?: { silent?: boolean }) => {
+    if (!options?.silent) setBizLoading(true);
     const response = await fetch("/api/businesses");
     if (response.status === 401) {
       setError("Sign in to open your command center.");
@@ -31,13 +32,29 @@ function CommandCenterInner() {
       setBusinesses(json.businesses ?? []);
     }
     setBizLoading(false);
-  }
+  }, []);
 
   useEffect(() => {
-    void (async () => {
-      await loadBusinesses();
-    })();
-  }, []);
+    void loadBusinesses();
+  }, [loadBusinesses]);
+
+  const needsProvisionPoll = useMemo(
+    () =>
+      Boolean(
+        businesses?.some(
+          (row) => row.provisionStatus === "pending" || row.provisionStatus === "provisioning",
+        ),
+      ),
+    [businesses],
+  );
+
+  useEffect(() => {
+    if (!needsProvisionPoll) return undefined;
+    const timer = window.setInterval(() => {
+      void loadBusinesses({ silent: true });
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [needsProvisionPoll, loadBusinesses]);
 
   useEffect(() => {
     if (highlightId && highlightRef.current) {

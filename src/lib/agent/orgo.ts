@@ -77,7 +77,30 @@ export function orgoWorkspaceName(businessId: string) {
   return `cnstrct-${businessId}`;
 }
 
-export const ORGO_DESK_COMPUTER = { name: "desk", cpu: 2, ram: 8, diskGb: 40 } as const;
+function orgoDeskCpu() {
+  const raw = process.env.ORGO_COMPUTER_CPU;
+  if (raw == null || raw === "") return 2;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : 2;
+}
+
+function orgoDeskRam() {
+  const raw = process.env.ORGO_COMPUTER_RAM;
+  if (raw == null || raw === "") return 8;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : 8;
+}
+
+export const ORGO_DESK_COMPUTER = {
+  get cpu() {
+    return orgoDeskCpu();
+  },
+  get ram() {
+    return orgoDeskRam();
+  },
+  name: "desk",
+  diskGb: 40,
+} as const;
 
 export function orgoComputerIdempotencyKey(businessId: string) {
   return `cnstrct-orgo-${businessId}-desk`;

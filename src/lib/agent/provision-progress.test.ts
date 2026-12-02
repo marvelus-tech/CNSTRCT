@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { mapProvisionProgress, orgoSpecialistToolsReady } from "./provision-progress";
+
+test("mapProvisionProgress orders composio, treg, orgo", () => {
+  const progress = mapProvisionProgress("provisioning", [
+    { provider: "orgo", status: "pending" },
+    { provider: "treg", status: "succeeded" },
+    { provider: "composio", status: "succeeded" },
+  ]);
+  assert.deepEqual(
+    progress.steps.map((step) => step.id),
+    ["composio", "treg", "orgo"],
+  );
+  assert.equal(progress.steps[0]?.state, "done");
+  assert.equal(progress.steps[1]?.state, "done");
+  assert.equal(progress.steps[2]?.state, "active");
+});
+
+test("orgo running exposes honest ETA substep and detail", () => {
+  const progress = mapProvisionProgress("provisioning", [
+    { provider: "composio", status: "succeeded" },
+    { provider: "treg", status: "succeeded" },
+    { provider: "orgo", status: "running" },
+  ]);
+  assert.match(progress.orgoSubstep ?? "", /2–5 minutes/);
+  assert.match(progress.detail, /2–5 minutes/);
+});
+
+test("failed orgo marks step failed", () => {
+  const progress = mapProvisionProgress("failed", [
+    { provider: "composio", status: "succeeded" },
+    { provider: "treg", status: "succeeded" },
+    { provider: "orgo", status: "failed" },
+  ]);
+  assert.equal(progress.headline, "Needs retry");
+  assert.equal(progress.steps[2]?.state, "failed");
+});
+
+test("orgoSpecialistToolsReady requires succeeded", () => {
+  assert.equal(
+    orgoSpecialistToolsReady([
+      { provider: "orgo", status: "skipped" },
+    ]),
+    false,
+  );
+  assert.equal(
+    orgoSpecialistToolsReady([
+      { provider: "orgo", status: "succeeded" },
+    ]),
+    true,
+  );
+});
