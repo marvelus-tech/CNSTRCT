@@ -1,4 +1,5 @@
 import type { ProvisionStatus, ProvisioningJobStatus, ProvisioningProvider } from "../types";
+import { customerProvisionError, redactedProvisionErrorTooltip } from "./provision-labels";
 
 export type ProvisionStepState = "done" | "active" | "waiting" | "failed" | "skipped";
 
@@ -6,6 +7,10 @@ export type ProvisionProgressStep = {
   id: ProvisioningProvider;
   label: string;
   state: ProvisionStepState;
+  /** Customer-safe one-liner when this step failed. */
+  subtitle?: string;
+  /** Redacted raw last_error for tooltips. */
+  errorTooltip?: string;
 };
 
 export type ProvisionProgress = {
@@ -23,7 +28,7 @@ const STEP_LABELS: Record<ProvisioningProvider, string> = {
   orgo: "Orgo workspace",
 };
 
-type JobInput = { provider: string; status: string };
+type JobInput = { provider: string; status: string; lastError?: string | null };
 
 function terminalOk(status: ProvisioningJobStatus): boolean {
   return status === "succeeded" || status === "skipped";
@@ -59,11 +64,22 @@ export function mapProvisionProgress(
   const steps: ProvisionProgressStep[] = [];
   let priorAllTerminal = true;
 
+  const lastErrorByProvider = new Map(
+    jobs.map((job) => [job.provider, job.lastError ?? null] as const),
+  );
+
   for (const id of UI_STEP_ORDER) {
     const raw = byProvider.get(id);
     const status = (raw ?? "pending") as ProvisioningJobStatus;
     const state = jobState(status, priorAllTerminal);
-    steps.push({ id, label: STEP_LABELS[id], state });
+    const lastError = lastErrorByProvider.get(id);
+    const step: ProvisionProgressStep = { id, label: STEP_LABELS[id], state };
+    if (state === "failed") {
+      step.subtitle = customerProvisionError(id, lastError);
+      const tooltip = redactedProvisionErrorTooltip(lastError);
+      if (tooltip) step.errorTooltip = tooltip;
+    }
+    steps.push(step);
     priorAllTerminal = priorAllTerminal && terminalOk(status);
   }
 
@@ -78,8 +94,10 @@ export function mapProvisionProgress(
     case "ready":
       headline = "Your business is ready";
       break;
-    case "failed":
     case "partial":
+      headline = "Almost there";
+      break;
+    case "failed":
       headline = "Needs retry";
       break;
     case "provisioning":
@@ -97,11 +115,14 @@ export function mapProvisionProgress(
   if (status === "ready") {
     detail = "Composio, Treg, and Orgo finished (or were skipped when not configured).";
   } else if (status === "failed" || status === "partial") {
-    const failedLabels = steps.filter((step) => step.state === "failed").map((step) => step.label);
-    detail =
-      failedLabels.length > 0
-        ? `Retry provisioning to finish: ${failedLabels.join(", ")}.`
-        : "Retry provisioning to finish background setup.";
+    const failedSteps = steps.filter((step) => step.state === "failed");
+    if (failedSteps.length > 0) {
+      const first = failedSteps[0]!;
+      const reason = first.subtitle ?? customerProvisionError(first.id, null);
+      detail = `We couldn't finish ${first.label}. ${reason}`;
+    } else {
+      detail = "Try again to finish background setup for this business.";
+    }
   } else if (orgoActive) {
     detail =
       "Your business is saved. Orgo is starting the remote workspace; this usually takes 2–5 minutes. You can open the command center while this finishes.";

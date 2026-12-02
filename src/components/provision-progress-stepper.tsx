@@ -17,6 +17,10 @@ function dotClass(state: ProvisionProgressStep["state"]): string {
   }
 }
 
+function stepAriaInvalid(state: ProvisionProgressStep["state"]): boolean | undefined {
+  return state === "failed" ? true : undefined;
+}
+
 export function ProvisionProgressStepper({
   progress,
   compact = false,
@@ -39,6 +43,8 @@ export function ProvisionProgressStepper({
               "flex items-start gap-2 border-border",
               index > 0 && "border-t border-border/60 pt-2 mt-2",
             )}
+            aria-invalid={stepAriaInvalid(step.state)}
+            title={step.state === "failed" ? step.errorTooltip : undefined}
           >
             <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", dotClass(step.state))} aria-hidden />
             <div className="min-w-0 flex-1">
@@ -49,6 +55,9 @@ export function ProvisionProgressStepper({
                 )}
               >
                 {step.label}
+                {step.state === "failed" && step.subtitle ? (
+                  <span className="mt-0.5 block text-xs font-normal text-danger">{step.subtitle}</span>
+                ) : null}
                 {step.id === "orgo" && progress.orgoSubstep && step.state !== "done" && step.state !== "skipped" ? (
                   <span className="mt-0.5 block text-xs font-normal text-muted">{progress.orgoSubstep}</span>
                 ) : null}

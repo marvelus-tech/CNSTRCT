@@ -62,6 +62,14 @@ export function tregConfigured() {
   return Boolean(trimmedEnv("TREG_TOKEN") && trimmedEnv("TREG_ORG_ID"));
 }
 
+/** Treg API paths require a numeric org id from GET /orgs (not the org slug). */
+export function validateTregOrgId(value: string): boolean {
+  return /^\d+$/.test(value.trim());
+}
+
+export const TREG_ORG_ID_VALIDATION_MESSAGE =
+  "Treg org id must be numeric (from Treg dashboard), not org slug.";
+
 function token() {
   const value = trimmedEnv("TREG_TOKEN");
   if (!value) throw new TregError(401, "TREG_TOKEN is not set");
@@ -71,6 +79,9 @@ function token() {
 function orgId() {
   const value = trimmedEnv("TREG_ORG_ID");
   if (!value) throw new TregError(401, "TREG_ORG_ID is not set");
+  if (!validateTregOrgId(value)) {
+    throw new TregError(422, redactProvisioningError(TREG_ORG_ID_VALIDATION_MESSAGE));
+  }
   return value;
 }
 

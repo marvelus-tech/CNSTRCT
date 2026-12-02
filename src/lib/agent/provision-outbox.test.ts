@@ -85,7 +85,7 @@ test("worker records composio success and does not leak secrets", async () => {
     return { ok: true, status: 200, text: async () => "{}" } as Response;
   }) as typeof fetch;
   process.env.TREG_TOKEN = "supersecret-treg-token-value";
-  process.env.TREG_ORG_ID = "org_test";
+  process.env.TREG_ORG_ID = "691807";
   try {
     const result = await runProvisioningWorkerPass();
     assert.ok(result.claimed >= 1);

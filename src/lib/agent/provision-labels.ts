@@ -1,4 +1,57 @@
 import type { ProvisionStatus, ProvisioningJobStatus, ProvisioningProvider } from "../types";
+import { redactProvisioningError } from "./redact";
+
+const PROVIDER_CUSTOMER_NAME: Record<ProvisioningProvider, string> = {
+  composio: "Composio",
+  treg: "Prospecting",
+  orgo: "Orgo",
+};
+
+function matchesOrgIdMisconfig(raw: string): boolean {
+  const lower = raw.toLowerCase();
+  if (/org id must be numeric|not org slug|must be integer/i.test(raw)) return true;
+  if (/org[_\s-]?id/i.test(lower) && /integer|numeric|digit|number|not a number/i.test(lower)) return true;
+  if (lower.includes("422") && /org/.test(lower) && /integer|number|numeric/.test(lower)) return true;
+  return false;
+}
+
+/** Owner-facing copy from a provisioning job last_error — never echoes secrets. */
+export function customerProvisionError(
+  provider: ProvisioningProvider | string,
+  lastError: string | null | undefined,
+): string {
+  const raw = (lastError ?? "").trim();
+  const providerName =
+    provider === "orgo" || provider === "treg" || provider === "composio"
+      ? PROVIDER_CUSTOMER_NAME[provider]
+      : String(provider);
+
+  if (!raw) {
+    return `Something went wrong on the ${providerName} step. Try again.`;
+  }
+
+  const lower = raw.toLowerCase();
+  if (matchesOrgIdMisconfig(raw)) {
+    return "We couldn't connect prospecting (account setup). Our team has been notified. Try again.";
+  }
+  if (/treg_token|treg_org_id|not set|not configured|isn't enabled/i.test(lower)) {
+    return "Prospecting isn't enabled for this environment.";
+  }
+  if (/empty.*budget|daily_cap|budget.*required/i.test(lower)) {
+    return "We couldn't set up prospecting limits for this business. Try again.";
+  }
+
+  return `Something went wrong on the ${providerName} step. Try again.`;
+}
+
+/** Redacted last_error for optional tooltips (no tokens or org ids). */
+export function redactedProvisionErrorTooltip(lastError: string | null | undefined): string | undefined {
+  if (!lastError?.trim()) return undefined;
+  let text = redactProvisioningError(lastError);
+  text = text.replace(/\b\d{5,}\b/g, "[redacted]");
+  text = text.replace(/\b[A-Za-z0-9._:-]{16,}\b/g, "[redacted]");
+  return text.slice(0, 320);
+}
 
 export function provisionStatusLabel(status: ProvisionStatus): string {
   switch (status) {
