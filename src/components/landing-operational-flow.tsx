@@ -6,7 +6,7 @@ import {
 } from "@/lib/landing-operational-flow";
 
 export function LandingOperationalFlow() {
-  const { eyebrow, title, lead, diagramKicker, footnote } = LANDING_OPERATIONAL_FLOW_COPY;
+  const { eyebrow, title, lead, footnote } = LANDING_OPERATIONAL_FLOW_COPY;
 
   return (
     <LandingSection
@@ -23,9 +23,7 @@ export function LandingOperationalFlow() {
           <p className="landing-section-lead mx-auto mt-3 max-w-2xl text-pretty">{lead}</p>
         </div>
 
-        <p className="landing-caption rise mt-10 md:mt-12">{diagramKicker}</p>
-
-        <div className="mt-6 min-h-[4.5rem] md:mt-8">
+        <div className="rise mt-10 min-h-[4.5rem] md:mt-12">
           <OperationalFlowHexLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
         </div>
 

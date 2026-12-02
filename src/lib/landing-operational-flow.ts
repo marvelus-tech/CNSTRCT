@@ -23,7 +23,6 @@ export const LANDING_OPERATIONAL_FLOW_COPY = {
   eyebrow: "Out of the box",
   title: "A full operating loop, already running.",
   lead: "You are not buying a chatbot. BizOS stands up a public face for your business, then your founding bots run a repeatable playbook while you approve what goes out the door.",
-  diagramKicker: "Example flow: from live site to your first customer or partner",
   footnote:
     "Every niche gets its own flows. This is the default acquisition loop your founding team orchestrates on day one. You can swap steps later as the business matures.",
 } as const;
