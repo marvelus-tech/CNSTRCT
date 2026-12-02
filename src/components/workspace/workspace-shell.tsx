@@ -104,8 +104,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   if (!desk) {
     return (
-      <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
-        <div className="grid flex-1 place-items-center text-muted">
+      <div className="workspace-shell flex flex-col bg-background">
+        <div className="grid min-h-0 flex-1 place-items-center text-muted">
           {error || "Loading your workspace."}
         </div>
         <SiteFooter />
@@ -115,7 +115,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   if (!desk.profile) {
     return (
-      <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
+      <div className="workspace-shell flex flex-col bg-background">
         <WorkspaceEmpty
           title="No answers yet"
           body="The triage is how BizOS learns what fits you."
@@ -129,7 +129,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   if (!desk.business || !agent) {
     return (
-      <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
+      <div className="workspace-shell flex flex-col bg-background">
         <WorkspaceEmpty
           title="No business yet"
           body="Pick the live home-services path to generate a site and wake the agents."
@@ -145,8 +145,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   const opsActive = isOpsView(view) ? view : "connections";
 
   return (
-    <div className="workspace-shell flex min-h-[100dvh] flex-col bg-background pb-[env(safe-area-inset-bottom,0px)] lg:min-h-screen">
-      <header className="sticky top-0 z-10 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
+    <div className="workspace-shell flex flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]">
+      <header className="z-10 shrink-0 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
             <Wordmark href="/command-center" />
@@ -196,7 +196,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
       </header>
 
-      <div className="workspace-stage" data-testid="workspace-stage">
+      <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
         <div className="workspace-stage__bezel">
           <WorkspaceIconRail view={view} onChange={setView} desk={desk} />
           <div className="workspace-stage__surface">
