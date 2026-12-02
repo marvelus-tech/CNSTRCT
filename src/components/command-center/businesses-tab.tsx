@@ -186,22 +186,44 @@ function DestroyBusinessDialog({
   );
 }
 
+const RETRY_PROVISION_STATUSES = new Set(["failed", "partial", "provisioning"]);
+
 function BusinessCardMenu({
   businessId,
   businessName,
+  provisionStatus,
   onDestroyed,
+  onProvisionRetried,
 }: {
   businessId: string;
   businessName: string;
+  provisionStatus?: string;
   onDestroyed: (id: string) => void;
+  onProvisionRetried: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [retryBusy, setRetryBusy] = useState(false);
   const [error, setError] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const showRetryProvision = provisionStatus != null && RETRY_PROVISION_STATUSES.has(provisionStatus);
   useDismissOnOutsideClick(menuOpen, () => setMenuOpen(false), containerRef);
+
+  async function retryProvision() {
+    setRetryBusy(true);
+    setError("");
+    const response = await fetch(`/api/businesses/${businessId}/provision`, { method: "POST" });
+    const json = (await response.json().catch(() => ({}))) as { error?: string };
+    setRetryBusy(false);
+    if (!response.ok) {
+      setError(json.error || "Could not retry provisioning.");
+      return;
+    }
+    setMenuOpen(false);
+    onProvisionRetried();
+  }
 
   async function destroy() {
     setBusy(true);
@@ -236,6 +258,24 @@ function BusinessCardMenu({
         </Button>
         {menuOpen ? (
           <ul id={menuId} role="menu" className="absolute right-0 z-20 mt-1 min-w-[11rem] border border-border bg-background py-1 shadow-md">
+            {showRetryProvision ? (
+              <li role="none">
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={retryBusy}
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-foreground/5 disabled:opacity-60"
+                  onClick={() => void retryProvision()}
+                >
+                  {retryBusy ? "Retrying…" : "Retry provisioning"}
+                </button>
+              </li>
+            ) : null}
+            {error && !confirmOpen ? (
+              <li role="none" className="border-t border-border px-3 py-2 text-xs text-danger">
+                {error}
+              </li>
+            ) : null}
             <li role="none">
               <button
                 type="button"
@@ -274,6 +314,7 @@ function BusinessesPanel({
   error,
   highlightRef,
   onBusinessDestroyed,
+  onProvisionRetried,
 }: {
   highlightId: string | null;
   businesses: BusinessRow[] | null;
@@ -281,6 +322,7 @@ function BusinessesPanel({
   error: string;
   highlightRef: React.RefObject<HTMLLIElement | null>;
   onBusinessDestroyed: (id: string) => void;
+  onProvisionRetried: () => void;
 }) {
   if (loading) return <BusinessSkeleton />;
 
@@ -326,7 +368,13 @@ function BusinessesPanel({
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <VentureAnswersPopover profile={business.ventureProfile} businessName={business.name} />
-                <BusinessCardMenu businessId={business.id} businessName={business.name} onDestroyed={onBusinessDestroyed} />
+                <BusinessCardMenu
+                  businessId={business.id}
+                  businessName={business.name}
+                  provisionStatus={business.provisionStatus}
+                  onDestroyed={onBusinessDestroyed}
+                  onProvisionRetried={onProvisionRetried}
+                />
               </div>
             </div>
             <p className="mt-1 text-sm text-muted">{business.city}</p>
@@ -372,6 +420,7 @@ export function BusinessesTab({
   error,
   highlightRef,
   onBusinessDestroyed,
+  onProvisionRetried,
 }: {
   highlightId: string | null;
   businesses: BusinessRow[] | null;
@@ -379,6 +428,7 @@ export function BusinessesTab({
   error: string;
   highlightRef: React.RefObject<HTMLLIElement | null>;
   onBusinessDestroyed: (id: string) => void;
+  onProvisionRetried: () => void;
 }) {
   return (
     <>
@@ -398,6 +448,7 @@ export function BusinessesTab({
         error={error}
         highlightRef={highlightRef}
         onBusinessDestroyed={onBusinessDestroyed}
+        onProvisionRetried={onProvisionRetried}
       />
     </>
   );

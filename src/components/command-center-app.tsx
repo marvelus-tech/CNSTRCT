@@ -14,6 +14,13 @@ function CommandCenterInner() {
   const [businesses, setBusinesses] = useState<BusinessRow[] | null>(null);
   const [bizLoading, setBizLoading] = useState(true);
   const [error, setError] = useState("");
+  async function refetchBusinesses() {
+    const response = await fetch("/api/businesses");
+    if (response.status === 401) return;
+    const json = (await response.json()) as { businesses?: BusinessRow[]; error?: string };
+    if (response.ok) setBusinesses(json.businesses ?? []);
+  }
+
   useEffect(() => {
     void (async () => {
       const response = await fetch("/api/businesses");
@@ -52,6 +59,7 @@ function CommandCenterInner() {
           error={error}
           highlightRef={highlightRef}
           onBusinessDestroyed={(id) => setBusinesses((prev) => (prev ? prev.filter((row) => row.id !== id) : prev))}
+          onProvisionRetried={() => void refetchBusinesses()}
         />
       }
       accountPanel={<AccountTab onGoToBusinesses={() => setActiveTab("businesses")} />}
