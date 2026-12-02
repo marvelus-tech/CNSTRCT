@@ -72,8 +72,8 @@ export function ChatPanel({
   }, [crewOpen, closeCrew]);
 
   return (
-    <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-[min(70dvh,100%)] flex-1 flex-col bg-transparent">
-      <header className="workspace-chat-header border-b border-border px-4 pb-3 pt-4 md:pt-5">
+    <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-0 flex-1 flex-col bg-transparent">
+      <header className="workspace-chat-header shrink-0 border-b border-border px-4 pb-3 pt-4 md:pt-5">
         <div ref={crewRootRef} className="workspace-chat-capsule">
           <WorkspaceAgentTabs
             desk={desk}
@@ -108,7 +108,7 @@ export function ChatPanel({
           </div>
         </div>
       </header>
-      <div className="workspace-chat-transcript flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-4">
+      <div className="workspace-chat-transcript min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-4">
         {desk.agents.flatMap((item) =>
           item.rows
             .filter((row) => row.kind === "card" && row.body.status === "pending")
@@ -136,7 +136,7 @@ export function ChatPanel({
             />
           ))}
       </div>
-      <div className="workspace-chat-composer sticky bottom-0 px-4 pb-4 pt-8">
+      <div className="workspace-chat-composer shrink-0 px-4 pb-4 pt-8">
         {usage.tokenCapReached ? (
           <div
             className="workspace-chat-credits-banner mb-3 flex flex-wrap items-center justify-center gap-2 border border-border bg-card px-3 py-2 text-xs text-muted"

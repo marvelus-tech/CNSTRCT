@@ -87,6 +87,34 @@ test.describe("workspace SI tabs", () => {
     await expect(page.getByText("Hello from e2e")).toBeVisible();
   });
 
+  test("chat transcript scroll does not move shell header", async ({ page }) => {
+    const { businessId } = await provisionWorkspace(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
+
+    const shellHeader = page.locator(".workspace-shell > header");
+    await expect(shellHeader).toBeVisible();
+    const transcript = page.locator(".workspace-chat-transcript");
+    await expect(transcript).toBeVisible();
+
+    const headerYBefore = (await shellHeader.boundingBox())?.y ?? 0;
+
+    await transcript.evaluate((el) => {
+      const spacer = document.createElement("div");
+      spacer.setAttribute("data-testid", "scroll-spacer");
+      spacer.style.height = "2400px";
+      el.prepend(spacer);
+      el.scrollTop = 400;
+    });
+
+    const headerYAfter = (await shellHeader.boundingBox())?.y ?? 0;
+    const pageScrollY = await page.evaluate(() => window.scrollY);
+    expect(pageScrollY).toBe(0);
+    expect(headerYAfter).toBe(headerYBefore);
+    expect(await transcript.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  });
+
   test("topic hint dismisses to localStorage", async ({ page }) => {
     const { businessId } = await provisionWorkspace(page);
     await page.addInitScript(() => localStorage.removeItem("cnstrct.workspace.topic-hint.v2"));
