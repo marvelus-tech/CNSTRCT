@@ -98,8 +98,8 @@ Epoch columns are `BIGINT`. Postgres `INTEGER` is 32-bit and cannot store `Date.
 ### Cutover
 
 1. Create a Neon database (Vercel project Storage, or a Neon project) and set `DATABASE_URL` or `POSTGRES_URL` on Production. Preview can use the same database or its own branch. Never put the URL in git.
-2. Deploy this release. The first server process creates the tables and, if the slug is absent, the seeded desk `harbor-tradie-desk`.
-3. There is nothing durable to copy from the old hosted database. It lived under `/tmp` and already disappeared on cold start. Signed-in demo sessions start over once. The seeded public desk is created again.
+2. Deploy this release. The first server process creates the tables and, if the slug is absent, the seeded sample business `harbor-tradie-desk`.
+3. There is nothing durable to copy from the old hosted database. It lived under `/tmp` and already disappeared on cold start. Signed-in demo sessions start over once. The seeded public business is created again.
 4. A local `data/cnstrct.db` stays local until you set `DATABASE_URL`. To keep that file, load it into Neon after `001_baseline` (CSV, `pgloader`, or SQL inserts). Do that before the app seeds `harbor-tradie-desk` if you need that slug yourself, or delete the seeded rows you do not want. This repo does not run a live copy.
 5. Remove `CNSTRCT_DATA_DIR=/tmp/cnstrct-data` from the Vercel project if it is still set.
 6. Smoke: create a session and a business, then redeploy or open a new instance. The business should still be there. `/b/harbor-tradie-desk` should load.

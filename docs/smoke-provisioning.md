@@ -5,10 +5,10 @@ Repeatable checklist for [cnstrct-mu.vercel.app](https://cnstrct-mu.vercel.app) 
 ## Prerequisites
 
 - `DATABASE_URL` or `POSTGRES_URL` (Neon)
-- `ORGO_API_KEY` for live desk provisioning
+- `ORGO_API_KEY` for live business provisioning
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for magic-link sign-in
 - `CRON_SECRET` (and optional external cron hitting `/api/cron/provisioning`)
-- Optional: `RESEND_API_KEY`, `EMAIL_FROM` for desk-ready mail
+- Optional: `RESEND_API_KEY`, `EMAIL_FROM` for workspace-ready mail
 
 ## Checklist
 
@@ -19,7 +19,7 @@ Repeatable checklist for [cnstrct-mu.vercel.app](https://cnstrct-mu.vercel.app) 
 | 3 | Start new business via `/triage` to `/constructing` | `POST /api/business` returns `businessId` |
 | 4 | Wait on constructing page | Provision poll reaches `ready` or retry works |
 | 5 | Open command center chips | Orgo/Treg/Composio labels readable |
-| 6 | Open `/workspace/{id}` | Desk wake runs; orchestrator chat loads |
+| 6 | Open `/workspace/{id}` | Workspace wake runs; orchestrator chat loads |
 | 7 | Send a shell command that needs approval | Approval card appears; allow runs on Orgo or sandbox |
 
 ## API spot checks (authenticated)
@@ -37,4 +37,4 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://cnstrct-mu.vercel.app/api/c
 
 ## Sign-off
 
-Record date, operator, and business id in the BizOS tracker. Attach an optional screenshot to Project `media/` when validating Orgo desk visuals.
+Record date, operator, and business id in the BizOS tracker. Attach an optional screenshot to Project `media/` when validating Orgo workspace visuals.

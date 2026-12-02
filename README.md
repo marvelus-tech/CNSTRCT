@@ -1,6 +1,6 @@
 # BizOS
 
-BizOS spins up a real micro-business from almost nothing. You answer a short triage, pick a live desk, and get a public site plus three agents: Bizzie and two specialists. You talk only to Bizzie. Nothing is emailed, posted, spent, or run on a computer until you approve it.
+BizOS spins up a real micro-business from almost nothing. You answer a short triage, pick a live template, and get a public site plus three agents: Bizzie and two specialists. You talk only to Bizzie. Nothing is emailed, posted, spent, or run on a computer until you approve it.
 
 This app adapts the agent loop from [grokbot-clone](https://github.com/nickvasilescu/grokbot-clone) (MIT). Why that base, and how to add the next business type, is in [docs/architecture.md](docs/architecture.md). The MIT notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -26,7 +26,7 @@ pnpm test
 pnpm build
 ```
 
-The first request creates `data/cnstrct.db` and a sample public desk at `/b/harbor-tradie-desk`. That folder is gitignored.
+The first request creates `data/cnstrct.db` and a sample public business site at `/b/harbor-tradie-desk`. That folder is gitignored.
 
 ## Demo
 
@@ -35,9 +35,9 @@ The first request creates `data/cnstrct.db` and a sample public desk at `/b/harb
 3. The board at `/opportunities` uses `POST /api/opportunities/preview` when logged out, or saved profile when signed in.
 4. **Start this business** asks for login if needed, then **Constructing** syncs triage to your account and runs for a few seconds before the **command center** (`/command-center`).
 5. Open **workspace** for your business (`/workspace/[businessId]`). You chat only with Bizzie, the chief of staff. The team panel lists Bizzie plus two specialists. Connections show Gmail as not configured. Computers show Orgo as not configured, with a local sandbox note that is not an Orgo machine.
-6. Message Bizzie to find partners or check leads. Bizzie delegates a persisted task. The specialist's command and any outbound draft wait on an approval card. Approve runs the unchanged draft. If you edit the text, Approve turns off and only Approve edited draft runs what you typed. Reject writes nothing to the outbox. A later message to Bizzie expires every open approval on the desk, including the specialist card. An approved send writes `outbox/*.json` with `network: false` and is not a sent email.
+6. Message Bizzie to find partners or check leads. Bizzie delegates a persisted task. The specialist's command and any outbound draft wait on an approval card. Approve runs the unchanged draft. If you edit the text, Approve turns off and only Approve edited draft runs what you typed. Reject writes nothing to the outbox. A later message to Bizzie expires every open approval on this business, including the specialist card. An approved send writes `outbox/*.json` with `network: false` and is not a sent email.
 7. Routines are listed as planned. Queue is explicit. Nothing runs on a timer.
-8. Open the public site from the workspace or visit `/b/harbor-tradie-desk`. The lead form saves a request on the desk. It does not text or email anyone.
+8. Open the public site from the workspace or visit `/b/harbor-tradie-desk`. The lead form saves a request on the business. It does not text or email anyone.
 
 `/dashboard` redirects to your latest workspace or the command center.
 
@@ -82,7 +82,7 @@ Production requires `DATABASE_URL` or `POSTGRES_URL` (Neon via the Vercel Postgr
 What **does** persist without signing in:
 
 - The app code and UI on each deploy.
-- A **seeded sample desk** at [`/b/harbor-tradie-desk`](https://cnstrct-mu.vercel.app/b/harbor-tradie-desk). The first request on an empty database inserts `user_sample` and that business.
+- A **seeded sample business** at [`/b/harbor-tradie-desk`](https://cnstrct-mu.vercel.app/b/harbor-tradie-desk). The first request on an empty database inserts `user_sample` and that business.
 
 What **does not** persist on Vercel:
 

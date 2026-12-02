@@ -34,29 +34,29 @@ The MIT notice and the list of changes are in `THIRD_PARTY_NOTICES.md`.
 3. Computer tools (`shell`, `write_file`, `read_file`, `list_files`, `screenshot`) call `policyFor` and wait. Composio's write approval does not cover a shell.
 4. `send_outreach`, `send_match`, and `spend` also call `policyFor`. The default is ask. The loop writes an approval card and stores the batch in `pending_turns`. The owner can approve, reject, or approve an edited draft.
 5. Approve runs the unchanged tool. An edited textarea uses Approve edited draft. Reject writes a refusal and tells the model not to retry. Always allow stores a policy for that agent, that tool, and that business.
-6. A newer message to the orchestrator expires every open approval and delegated task on that desk, including specialist cards.
+6. A newer message to the orchestrator expires every open approval and delegated task on that business, including specialist cards.
 
 Nothing in those three gated tools opens a network socket. Approve writes `outbox/*.json` with `network: false`.
 
 ## The computer and agent runtime
 
-The Grok-style **turn loop** (`src/lib/agent/loop.ts`, tools, approvals, routines) runs entirely on the **BizOS server** (Next.js). Orgo is the **specialist shell only**: a shared Linux desk VM per business where `shell` and related computer tools execute when a job has provisioned `orgo_computer_id`.
+The Grok-style **turn loop** (`src/lib/agent/loop.ts`, tools, approvals, routines) runs entirely on the **BizOS server** (Next.js). Orgo is the **specialist shell only**: a shared Linux workspace VM per business where `shell` and related computer tools execute when a job has provisioned `orgo_computer_id`.
 
 `configuredProvider()` picks Orgo when `ORGO_API_KEY` is set, otherwise Docker if `docker version` succeeds, otherwise a folder under `data/sandboxes/<agentId>` per agent for local demo.
 
 The local sandbox allows a short command list (`ls`, `cat`, `mkdir`, `echo`, and similar) plus `cnstrct-search`, which reads a built-in tradie directory. `find` is not allowed. Chaining, newlines, pipes, redirects, curl, interpreters, execution flags (`-exec`, `-ok`, `-delete`, `-fprint`), and paths outside the folder are rejected. Always-allow skips the card only. The same check runs before local spawn and before Orgo bash. The dashboard computer view shows each agent's terminal log, files, and computer hours. It is not a fake screenshot of a desktop the process never had.
 
-When `ORGO_API_KEY` is set, provisioning creates **one Orgo workspace per business** and **one shared desk computer** (`orgo_computer_id` on the business row). Specialists bash into that VM; the orchestrator does not get a separate machine. Bash calls resume/start on that desk idempotently before commands. Bizzie has no machine. Start over deletes the business desk on Orgo when possible; ids stay on failure so the owner can retry.
+When `ORGO_API_KEY` is set, provisioning creates **one Orgo workspace per business** and **one shared workspace computer** (`orgo_computer_id` on the business row). Specialists bash into that VM; the orchestrator does not get a separate machine. Bash calls resume/start on that computer idempotently before commands. Bizzie has no machine. Start over deletes the business computer on Orgo when possible; ids stay on failure so the owner can retry.
 
 See [product-flow.md](./product-flow.md) for the owner journey (account → command center → workspace → public site).
 
 ## Routines
 
-Each blueprint role is created with a routine, including Bizzie's morning brief. The label is a plan ("Weekdays at 8:00"). Opening the desk does not run them, and `startScheduler` does not start a timer. The owner presses Queue. That is the only fire path. grokbot used croner. CNSTRCT still stores an interval so a later signed cron can call the same queue function.
+Each blueprint role is created with a routine, including Bizzie's morning brief. The label is a plan ("Weekdays at 8:00"). Opening the workspace does not run them, and `startScheduler` does not start a timer. The owner presses Queue. That is the only fire path. grokbot used croner. CNSTRCT still stores an interval so a later signed cron can call the same queue function.
 
 ## Tenancy and auth
 
-A user owns a profile, one business, that business's public site at `/b/[slug]`, and that business's agents. The sample desk `harbor-tradie-desk` belongs to `user_sample` and is not the signed-in demo user.
+A user owns a profile, one business, that business's public site at `/b/[slug]`, and that business's agents. The sample business `harbor-tradie-desk` belongs to `user_sample` and is not the signed-in demo user.
 
 With no Supabase keys, `POST /api/session` sets an httpOnly `cnstrct_sid` cookie and a user row. With `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `POST /api/auth/magic` asks Supabase to email a link, and `POST /api/auth/verify` accepts `token_hash` from `/auth/callback`. The email template has to land on that page with `token_hash` and `type`. The demo cookie still works when those keys are absent.
 
@@ -80,8 +80,8 @@ Do not add billing or custom domains here.
 
 Same shape as home services: a public page, one or two agents, routines, and approval before anything leaves the machine. All three can start with almost no cash.
 
-1. **Mobile detailing booking desk.** A page that takes a driveway and a time. One agent drafts partnerships with detailers who already own the gear. One matches jobs. Capital is a hose and a borrowed driveway. The margin is on the booking.
-2. **Estate-clearance resale desk.** A page for families clearing a house. One agent drafts pickup-partner notes. One drafts marketplace listings. Approval before a listing is posted. Capital is a tape measure and a storage corner.
+1. **Mobile detailing booking business.** A page that takes a driveway and a time. One agent drafts partnerships with detailers who already own the gear. One matches jobs. Capital is a hose and a borrowed driveway. The margin is on the booking.
+2. **Estate-clearance resale business.** A page for families clearing a house. One agent drafts pickup-partner notes. One drafts marketplace listings. Approval before a listing is posted. Capital is a tape measure and a storage corner.
 3. **After-school tutoring match.** A page for parents. One agent drafts tutor outreach. One drafts the introduction. Approval before anyone is connected. Capital is a phone and a calendar.
 
 Detailing and estate clearance are the two coming-soon cards. Tutoring is the third to add after those.
@@ -92,6 +92,6 @@ Detailing and estate clearance are the two coming-soon cards. Tutoring is the th
 | --- | --- | --- |
 | Triage, cards, site, leads | Live, stored in the database | Same |
 | Agent chat and routines | Owner chats with Bizzie. Specialists take tasks. Routines stay planned | xAI if `XAI_API_KEY` is set, else OpenAI |
-| Computer | Status not configured. Local folder is labeled as a sandbox | One shared Orgo desk VM per business after provisioning; Bizzie has none |
+| Computer | Status not configured. Local folder is labeled as a sandbox | One shared Orgo workspace VM per business after provisioning; Bizzie has none |
 | Email, match intro, shell | Approval card, then a local outbox or local command | Gmail send is not available. The outbox stays local and is not marked sent |
 | Auth | Demo session cookie | Supabase magic link when both public vars are set |

@@ -35,7 +35,7 @@ export function provisionStatusTooltip(status: ProvisionStatus): string {
     case "partial":
       return "Some integrations finished but at least one step failed. Per-integration chips below show which need a retry.";
     case "provisioning":
-      return "BizOS is still running background setup: Orgo desk, Treg budget token, and Composio agent identity.";
+      return "BizOS is still running background setup: Orgo workspace, Treg budget token, and Composio agent identity.";
     case "pending":
     default:
       return "Setup is queued. Cron or your first workspace visit will start Orgo, Treg, and Composio provisioning.";
