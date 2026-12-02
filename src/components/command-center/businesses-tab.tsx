@@ -379,7 +379,8 @@ function BusinessesPanel({
             ) : null}
             <ProvisionStatusBadges business={business} />
             {business.teamLabel ? <p className="mt-3 text-sm">{business.teamLabel}</p> : null}
-            {business.connectionLabel || business.computerLabel ? (
+            {business.provisionStatus === "ready" &&
+            (business.connectionLabel || business.computerLabel) ? (
               <p className="mt-1 text-xs text-muted">
                 {[business.connectionLabel, business.computerLabel].filter(Boolean).join(" · ")}
               </p>

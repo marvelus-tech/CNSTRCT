@@ -57,12 +57,24 @@ function StatusDot({ className }: { className: string }) {
   return <span className={cn("size-1.5 shrink-0 rounded-full", className)} aria-hidden />;
 }
 
+function uniqueProvisionJobs(jobs: BadgeBusiness["provisionJobs"]): NonNullable<BadgeBusiness["provisionJobs"]> {
+  const list = jobs ?? [];
+  const byProvider = new Map<string, (typeof list)[number]>();
+  for (const job of list) {
+    if (!byProvider.has(job.provider)) byProvider.set(job.provider, job);
+  }
+  return [...byProvider.values()];
+}
+
 export function ProvisionStatusBadges({ business }: { business: BadgeBusiness }) {
-  const jobs = business.provisionJobs ?? [];
+  const jobs = uniqueProvisionJobs(business.provisionJobs);
   if (!business.provisionLabel && jobs.length === 0) return null;
 
   const status = business.provisionStatus as ProvisionStatus | undefined;
   const overallFailed = status === "failed" || status === "partial";
+  const showProgressStepper = status !== "ready" && Boolean(business.progress);
+  // Stepper lists Composio → Treg → Orgo; per-provider chips duplicate that row when setup is in flight.
+  const showJobChips = jobs.length > 0 && !showProgressStepper;
 
   return (
     <div className="mt-3 flex flex-col gap-3" role="status" aria-label="Business provisioning status">
@@ -76,7 +88,7 @@ export function ProvisionStatusBadges({ business }: { business: BadgeBusiness })
           {business.provisionLabel}
         </span>
       ) : null}
-      {jobs.length > 0 ? (
+      {showJobChips ? (
         <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
           {jobs.map((job) => {
             const provider = job.provider as ProvisioningProvider;
@@ -95,7 +107,7 @@ export function ProvisionStatusBadges({ business }: { business: BadgeBusiness })
         </span>
       ) : null}
       </div>
-      {status !== "ready" && business.progress ? (
+      {showProgressStepper && business.progress ? (
         <ProvisionProgressStepper progress={business.progress} compact className="rounded-none border border-border/60 bg-card/40 p-3" />
       ) : null}
     </div>
