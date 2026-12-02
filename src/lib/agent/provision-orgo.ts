@@ -23,6 +23,9 @@ export type OrgoProvisionOutcome =
   | { kind: "retry"; reason: string }
   | { kind: "failed"; reason: string };
 
+export const ORGO_COMPUTER_POLL_MS = 3_000;
+export const ORGO_COMPUTER_POLL_MAX = 20;
+
 function workspaceTaken(code: string | undefined) {
   const normalized = (code ?? "").toLowerCase();
   return normalized === "workspace_name_taken" || normalized.includes("workspace_name_taken");
@@ -44,6 +47,10 @@ function isRetryableOrgoError(error: OrgoError) {
     code.includes("fleet_capacity") ||
     code.includes("free_hourly_busy")
   );
+}
+
+function sleep(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
 }
 
 async function refreshWorkspaces(): Promise<OrgoWorkspace[]> {
@@ -97,19 +104,48 @@ async function ensureComputerId(workspaceId: string, business: Business, workspa
   }
 }
 
-async function finalizeTheme(business: Business, computerId: string): Promise<OrgoProvisionOutcome | null> {
-  const applied = await applyOrgoThemeForBusiness(business, computerId);
-  if (applied.ok) return null;
-  if (applied.retry) return { kind: "retry", reason: applied.reason };
-  return { kind: "failed", reason: applied.reason };
+/** Theme metadata only; must not block provisioning job terminal state. */
+async function applyThemeBestEffort(business: Business, computerId: string): Promise<void> {
+  try {
+    const applied = await applyOrgoThemeForBusiness(business, computerId);
+    if (!applied.ok) {
+      console.warn(
+        "[provision-orgo] theme apply skipped",
+        JSON.stringify({ businessId: business.id, reason: applied.reason }),
+      );
+    }
+  } catch (error) {
+    console.warn("[provision-orgo] theme apply error", error instanceof Error ? error.message : "unknown");
+  }
 }
 
-async function verifyComputer(computerId: string) {
+async function verifyComputerNotDeleted(computerId: string) {
   const info = await orgo.getComputer(computerId);
   if ((info.status ?? "").toLowerCase() === "deleted") {
     throw new OrgoError(410, "Orgo computer is deleted", "deleted");
   }
   return info;
+}
+
+/** Poll until running, or return retry/failed for terminal/transient outcomes. */
+export async function waitForComputerRunning(computerId: string): Promise<OrgoProvisionOutcome | null> {
+  for (let attempt = 0; attempt < ORGO_COMPUTER_POLL_MAX; attempt++) {
+    const info = await orgo.getComputer(computerId);
+    const status = (info.status ?? "").toLowerCase();
+    if (status === "deleted") {
+      return { kind: "failed", reason: "Orgo computer is deleted" };
+    }
+    if (status === "error") {
+      return { kind: "failed", reason: "Orgo computer entered error state" };
+    }
+    if (status === "running") {
+      return null;
+    }
+    if (attempt < ORGO_COMPUTER_POLL_MAX - 1) {
+      await sleep(ORGO_COMPUTER_POLL_MS);
+    }
+  }
+  return { kind: "retry", reason: "Orgo computer not running within timeout" };
 }
 
 /** Idempotent Orgo desk for one business: workspace cnstrct-{id}, computer desk (2 vCPU / 8 GB). */
@@ -118,9 +154,8 @@ export async function provisionOrgoForBusiness(businessId: string): Promise<Orgo
   if (!business) return { kind: "failed", reason: "Business row missing." };
   if (business.orgoWorkspaceId && business.orgoComputerId) {
     try {
-      await verifyComputer(business.orgoComputerId);
-      const themeBlock = await finalizeTheme(business, business.orgoComputerId);
-      if (themeBlock) return themeBlock;
+      await verifyComputerNotDeleted(business.orgoComputerId);
+      void applyThemeBestEffort(business, business.orgoComputerId);
       return {
         kind: "succeeded",
         workspaceId: business.orgoWorkspaceId,
@@ -145,9 +180,10 @@ export async function provisionOrgoForBusiness(businessId: string): Promise<Orgo
     if (!fresh) return { kind: "failed", reason: "Business row missing." };
     const computerId = await ensureComputerId(workspaceId, fresh, workspaces);
     await setBusinessOrgoIds(businessId, { orgoComputerId: computerId });
+    const readiness = await waitForComputerRunning(computerId);
+    if (readiness) return readiness;
     await syncSpecialistComputerRows(businessId);
-    const themeBlock = await finalizeTheme(fresh, computerId);
-    if (themeBlock) return themeBlock;
+    void applyThemeBestEffort(fresh, computerId);
     return { kind: "succeeded", workspaceId, computerId };
   } catch (error) {
     if (error instanceof OrgoError) {
