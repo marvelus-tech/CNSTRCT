@@ -51,7 +51,7 @@ function json(status: number, body: unknown, extraHeaders?: Record<string, strin
   return {
     ok: status >= 200 && status < 300,
     status,
-    statusText: status === 200 ? "OK" : "ERR",
+    statusText: status === 200 ? "OK" : "",
     headers: new Headers(extraHeaders ?? {}),
     text: async () => JSON.stringify(body),
   } as Response;
@@ -118,6 +118,41 @@ test("treg worker skips without env and succeeds on budget PUT", async () => {
     delete process.env.TREG_TOKEN;
     delete process.env.TREG_ORG_ID;
   }
+});
+
+test("treg budget PUT surfaces HTTP status when response body is empty", async () => {
+  const { putCustomerBudget, TregError } = await import("./treg");
+  const mock = mockTregFetch({
+    onBudgetPut: () => ({ status: 401, body: {} }),
+  });
+  process.env.TREG_TOKEN = TOKEN;
+  process.env.TREG_ORG_ID = ORG;
+  try {
+    await assert.rejects(
+      () => putCustomerBudget("biz_probe"),
+      (error: unknown) => {
+        assert.ok(error instanceof TregError);
+        assert.equal(error.status, 401);
+        assert.match(error.message, /HTTP 401/);
+        return true;
+      },
+    );
+  } finally {
+    mock.restore();
+    delete process.env.TREG_TOKEN;
+    delete process.env.TREG_ORG_ID;
+  }
+});
+
+test("tregConfigured ignores whitespace-only env", async () => {
+  const { tregConfigured } = await import("./treg");
+  process.env.TREG_TOKEN = "  ";
+  process.env.TREG_ORG_ID = "org_x";
+  assert.equal(tregConfigured(), false);
+  process.env.TREG_TOKEN = `  ${TOKEN}  `;
+  assert.equal(tregConfigured(), true);
+  delete process.env.TREG_TOKEN;
+  delete process.env.TREG_ORG_ID;
 });
 
 test("treg 429 schedules retry and records failed budget status", async () => {

@@ -48,20 +48,43 @@ export class TregError extends Error {
   }
 }
 
+function trimmedEnv(name: "TREG_TOKEN" | "TREG_ORG_ID") {
+  const raw = process.env[name];
+  if (!raw) return undefined;
+  const value = raw.trim();
+  return value.length > 0 ? value : undefined;
+}
+
 export function tregConfigured() {
-  return Boolean(process.env.TREG_TOKEN && process.env.TREG_ORG_ID);
+  return Boolean(trimmedEnv("TREG_TOKEN") && trimmedEnv("TREG_ORG_ID"));
 }
 
 function token() {
-  const value = process.env.TREG_TOKEN;
+  const value = trimmedEnv("TREG_TOKEN");
   if (!value) throw new TregError(401, "TREG_TOKEN is not set");
   return value;
 }
 
 function orgId() {
-  const value = process.env.TREG_ORG_ID;
+  const value = trimmedEnv("TREG_ORG_ID");
   if (!value) throw new TregError(401, "TREG_ORG_ID is not set");
   return value;
+}
+
+function budgetPutFailureMessage(
+  response: Response,
+  json: Record<string, unknown>,
+  code: string | undefined,
+): string {
+  const fromBody =
+    (typeof json.error === "string" && json.error.trim()) ||
+    (typeof json.message === "string" && json.message.trim()) ||
+    response.statusText.trim();
+  const detail =
+    fromBody.length > 0
+      ? fromBody
+      : `HTTP ${response.status}${code ? ` code=${code}` : ""}`;
+  return redactProvisioningError(`Treg PUT budget: ${detail}`);
 }
 
 async function readJson(response: Response): Promise<Record<string, unknown>> {
@@ -100,12 +123,8 @@ export async function putCustomerBudget(customerTag: string, body: TregBudgetBod
   });
   const json = await readJson(response);
   if (!response.ok) {
-    const code = typeof json.code === "string" ? json.code : typeof json.error === "string" ? json.error : undefined;
-    throw new TregError(
-      response.status,
-      redactProvisioningError(`Treg PUT budget: ${json.error ?? json.message ?? response.statusText}`),
-      code,
-    );
+    const codeFromJson = typeof json.code === "string" ? json.code : undefined;
+    throw new TregError(response.status, budgetPutFailureMessage(response, json, codeFromJson), codeFromJson);
   }
   return json;
 }
