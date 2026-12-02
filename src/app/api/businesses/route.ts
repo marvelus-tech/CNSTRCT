@@ -50,7 +50,11 @@ export async function GET() {
     });
     const orgoLabel = orgoDeskLabel(business.orgoComputerId, orgoConfigured());
     const jobs = await getProvisioningJobsForBusiness(business.id);
-    const jobChips = jobs.map((job) => ({
+    const jobsByProvider = new Map<string, (typeof jobs)[number]>();
+    for (const job of jobs) {
+      if (!jobsByProvider.has(job.provider)) jobsByProvider.set(job.provider, job);
+    }
+    const jobChips = [...jobsByProvider.values()].map((job) => ({
       provider: job.provider,
       status: job.status,
       label: provisioningJobLabel(job.provider, job.status),
