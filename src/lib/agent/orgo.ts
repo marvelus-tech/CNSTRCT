@@ -130,7 +130,7 @@ export const orgo = {
         name: input.name,
         os: "linux",
         ...size,
-        ...(input.template ? { template: input.template } : {}),
+        ...(input.template ? { template_ref: input.template, template: input.template } : {}),
       },
       { "Idempotency-Key": input.idempotencyKey },
     );

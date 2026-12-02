@@ -14,23 +14,28 @@ function CommandCenterInner() {
   const [businesses, setBusinesses] = useState<BusinessRow[] | null>(null);
   const [bizLoading, setBizLoading] = useState(true);
   const [error, setError] = useState("");
+
+  async function loadBusinesses() {
+    const response = await fetch("/api/businesses");
+    if (response.status === 401) {
+      setError("Sign in to open your command center.");
+      setBusinesses([]);
+      setBizLoading(false);
+      return;
+    }
+    const json = (await response.json()) as { businesses?: BusinessRow[]; error?: string };
+    if (!response.ok) {
+      setError(json.error || "Could not load businesses.");
+      setBusinesses([]);
+    } else {
+      setBusinesses(json.businesses ?? []);
+    }
+    setBizLoading(false);
+  }
+
   useEffect(() => {
     void (async () => {
-      const response = await fetch("/api/businesses");
-      if (response.status === 401) {
-        setError("Sign in to open your command center.");
-        setBusinesses([]);
-        setBizLoading(false);
-        return;
-      }
-      const json = (await response.json()) as { businesses?: BusinessRow[]; error?: string };
-      if (!response.ok) {
-        setError(json.error || "Could not load businesses.");
-        setBusinesses([]);
-      } else {
-        setBusinesses(json.businesses ?? []);
-      }
-      setBizLoading(false);
+      await loadBusinesses();
     })();
   }, []);
 
@@ -52,6 +57,7 @@ function CommandCenterInner() {
           error={error}
           highlightRef={highlightRef}
           onBusinessDestroyed={(id) => setBusinesses((prev) => (prev ? prev.filter((row) => row.id !== id) : prev))}
+          onBusinessesRefresh={() => void loadBusinesses()}
         />
       }
       accountPanel={<AccountTab onGoToBusinesses={() => setActiveTab("businesses")} />}

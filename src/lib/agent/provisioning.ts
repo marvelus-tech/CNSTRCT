@@ -10,6 +10,7 @@ import {
   getBusiness,
   getProvisioningJobsForBusiness,
   listDueProvisioningJobs,
+  reclaimExpiredProvisioningJobLeases,
   setBusinessProvisionFields,
   updateProvisioningJobResult,
 } from "../store";
@@ -85,6 +86,7 @@ export function kickProvisioningAfterBusinessCreate() {
 }
 
 export async function runProvisioningWorkerPass(now = Date.now()) {
+  await reclaimExpiredProvisioningJobLeases(now);
   const due = await listDueProvisioningJobs(now);
   const claimed: ProvisioningJob[] = [];
   for (const job of due) {
@@ -207,13 +209,19 @@ async function applyProviderOutcome(job: ProvisioningJob, business: Business, ou
     await refreshBusinessProvisionStatus(business.id);
     return;
   }
+  const terminal = attempts >= MAX_ATTEMPTS;
   await updateProvisioningJobResult(job.id, {
-    status: "failed",
-    nextAttemptAt: now + RETRY_MS,
+    status: terminal ? "failed" : "pending",
+    nextAttemptAt: terminal ? job.nextAttemptAt : now + RETRY_MS,
     leasedUntil: null,
     lastError: redactProvisioningError(outcome.reason),
     attempts,
   });
+  if (terminal) {
+    await setBusinessProvisionFields(business.id, {
+      provisionError: redactProvisioningError(outcome.reason),
+    });
+  }
   await refreshBusinessProvisionStatus(business.id);
 }
 

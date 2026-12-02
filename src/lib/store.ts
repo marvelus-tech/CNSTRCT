@@ -358,6 +358,20 @@ export async function getProvisioningJobsForBusiness(businessId: string): Promis
     .map((row) => mapProvisioningJob(asRecord(row)!));
 }
 
+/** Re-queue jobs stuck in `running` after lease expiry (worker crash / serverless timeout). */
+export async function reclaimExpiredProvisioningJobLeases(now: number): Promise<number> {
+  const result = await (await db())
+    .prepare(
+      `UPDATE provisioning_jobs
+       SET status = 'pending', leased_until = NULL, updated_at = ?
+       WHERE status = 'running'
+         AND leased_until IS NOT NULL
+         AND leased_until < ?`,
+    )
+    .run(now, now);
+  return result.changes;
+}
+
 export async function listDueProvisioningJobs(now: number, limit = 10): Promise<ProvisioningJob[]> {
   return await (await (await db())
     .prepare(
