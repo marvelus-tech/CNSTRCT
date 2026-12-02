@@ -39,7 +39,7 @@ export function WorkspaceAgentTabs({
       <div
         id={tablistId}
         role="tablist"
-        aria-label="Desk agents"
+        aria-label="Business agents"
         className="workspace-agent-tabs__list inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-md border border-border bg-muted/40 p-0.5"
       >
         {desk.agents.map((item) => {

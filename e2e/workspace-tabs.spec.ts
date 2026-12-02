@@ -119,9 +119,9 @@ test.describe("workspace SI tabs", () => {
     const { businessId } = await provisionWorkspace(page);
     await page.addInitScript(() => localStorage.removeItem("cnstrct.workspace.topic-hint.v2"));
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("One thread on this desk")).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("button", { name: /Dismiss desk hint/i }).click();
-    await expect(page.getByText("One thread on this desk")).toHaveCount(0);
+    await expect(page.getByText("One thread for this business")).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: /Dismiss workspace hint/i }).click();
+    await expect(page.getByText("One thread for this business")).toHaveCount(0);
     const stored = await page.evaluate(() => localStorage.getItem("cnstrct.workspace.topic-hint.v2"));
     expect(stored).toBe("1");
   });

@@ -20,7 +20,7 @@ Run this after a production deploy (or against local `pnpm start` with productio
 7. **`/command-center`** Lists your businesses with team names, Gmail and Orgo status, workspace and public site links. Below `lg` (1024px), use the bottom tab bar (Businesses, Profile, Settings); from `lg` up, the 240px left rail returns.
 8. **`/workspace/[businessId]`** Chat is Bizzie only. Team, connections, and computers show real statuses (`not configured` with no keys). Routines say planned. Message Bizzie, then approve or reject the specialist card. No timer fires a routine.
 9. **`/b/[slug]`** Public site and lead form for your business slug.
-10. **`/b/harbor-tradie-desk`** Seeded sample desk always available (no prior session). Lead form saves to the database.
+10. **`/b/harbor-tradie-desk`** Seeded sample business always available (no prior session). Lead form saves to the database.
 
 ## API session check
 

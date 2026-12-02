@@ -201,7 +201,7 @@ export function ChatPanel({
           </button>
         </form>
         <p className="mt-2 text-center text-[0.6875rem] text-muted">
-          Messages go to {agent.name} only. They delegate to your specialists and the shared desk computer.
+          Messages go to {agent.name} only. They delegate to your specialists and the shared business computer.
         </p>
       </div>
     </section>
@@ -231,7 +231,7 @@ function ApprovalCard({
       <p className="font-medium">{String(row.body.title ?? "Approval")}</p>
       {sendTool ? (
         <p className="mt-2 text-xs leading-5 text-muted">
-          Approve records a draft in the desk outbox folder only. Nothing is emailed until Gmail send is enabled in a future
+          Approve records a draft in the business outbox folder only. Nothing is emailed until Gmail send is enabled in a future
           release.
         </p>
       ) : null}

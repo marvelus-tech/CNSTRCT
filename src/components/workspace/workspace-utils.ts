@@ -101,7 +101,7 @@ export function buildTeamActivityItems(desk: DeskPayload): TeamActivityItem[] {
     const summary =
       event.summary.trim() ||
       [event.kind, event.tool, event.decision].filter(Boolean).join(" · ") ||
-      "Desk event";
+      "Business event";
     items.push({
       id: `audit-${event.id}`,
       sortAt: event.createdAt,

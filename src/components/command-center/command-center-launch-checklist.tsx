@@ -68,7 +68,7 @@ export function CommandCenterLaunchChecklist() {
       </p>
       <p className="mt-1 text-sm text-muted">
         {openCount === 0
-          ? "All tracked integrations are configured. Retry provisioning on a business if a desk chip still shows skipped."
+          ? "All tracked integrations are configured. Retry provisioning on a business if a provisioning chip still shows skipped."
           : `${openCount} item${openCount === 1 ? "" : "s"} still open on this deployment.`}
       </p>
       <ol className="mt-4 space-y-3">

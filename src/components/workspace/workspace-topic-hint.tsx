@@ -40,11 +40,11 @@ export function WorkspaceTopicHint({ orchestratorName }: WorkspaceTopicHintProps
       <TriangleAlert className="workspace-topic-hint__icon" aria-hidden />
       <div className="min-w-0 flex-1">
         <p id={titleId} className="text-sm font-semibold text-foreground">
-          One thread on this desk
+          One thread for this business
         </p>
         <p className="mt-1 text-sm leading-6 text-muted">
           You message <span className="font-medium text-foreground">{orchestratorName}</span> only. A new message closes
-          open approvals on this desk.
+          open approvals for this business.
         </p>
       </div>
       <Button
@@ -53,7 +53,7 @@ export function WorkspaceTopicHint({ orchestratorName }: WorkspaceTopicHintProps
         size="sm"
         className="h-8 w-8 shrink-0 self-start rounded-none p-0 normal-case tracking-normal"
         onClick={dismiss}
-        aria-label="Dismiss desk hint"
+        aria-label="Dismiss workspace hint"
       >
         <X className="size-4" aria-hidden />
       </Button>

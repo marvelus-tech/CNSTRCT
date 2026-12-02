@@ -15,7 +15,7 @@ export function TeamActivityPanel({ desk }: { desk: DeskPayload }) {
       <header className="workspace-team-feed__header border-b border-border px-4 py-3">
         <h2 className="text-sm font-medium">Team activity</h2>
         <p className="mt-1 text-xs text-muted" title="Specialists are reached through your chief of staff">
-          Read-only feed from specialists and the desk. Message {desk.agents.find((a) => a.role === "orchestrator")?.name ?? "your chief of staff"} to delegate.
+          Read-only feed from specialists on this business. Message {desk.agents.find((a) => a.role === "orchestrator")?.name ?? "your chief of staff"} to delegate.
         </p>
       </header>
       <div className="workspace-team-feed__scroll flex-1 space-y-4 overflow-y-auto px-4 py-4">

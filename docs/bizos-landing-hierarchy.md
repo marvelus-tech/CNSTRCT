@@ -61,9 +61,9 @@ Single centered column (`max-w-3xl`): brand stack (single `h1` **BizOS** at `z-i
 | FAQ eyebrow | FAQ |
 | FAQ title | Questions people ask first |
 | FAQ chatbot Q | Why bots instead of a chatbot? |
-| Pricing title | Plans to construct your desk |
-| Pricing intro | Questionnaire free. You pay when BizOS spins up your bots and desk. |
-| Pricing bullets | 3 digital workers on your desk; included work credits / month |
+| Pricing title | Plans to start your business |
+| Pricing intro | Questionnaire free. You pay when BizOS spins up your bots and workspace. |
+| Pricing bullets | 3 digital workers on your business; included work credits / month |
 | Footer tagline | BizOS. Business operating system for work you approve. |
 
 ## Funnel naming

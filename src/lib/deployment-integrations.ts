@@ -22,7 +22,7 @@ export function integrationRows(): IntegrationRow[] {
     },
     {
       id: "orgo",
-      label: "Orgo Linux desk",
+      label: "Orgo Linux workspace",
       configured: orgoConfigured(),
       vercelEnvNames: ["ORGO_API_KEY"],
       capability: "Real cloud sandbox per business",

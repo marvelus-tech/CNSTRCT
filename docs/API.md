@@ -21,7 +21,7 @@ Future native apps may add bearer tokens; not shipped yet (see `docs/ios-readine
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/api/session` | Current user + optional desk snapshot. 401 if unsigned. |
+| GET | `/api/session` | Current user + optional workspace snapshot. 401 if unsigned. |
 | PUT | `/api/profile` | Triage answers for the signed-in user. |
 
 ## Businesses
@@ -29,17 +29,17 @@ Future native apps may add bearer tokens; not shipped yet (see `docs/ios-readine
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/businesses` | Owner-scoped list with provision labels. |
-| POST | `/api/business` | Create desk. Header `Idempotency-Key` supported. |
+| POST | `/api/business` | Create business. Header `Idempotency-Key` supported. |
 | GET | `/api/businesses/{id}/provision` | Provision summary. |
 | POST | `/api/businesses/{id}/provision` | Owner retry worker pass. |
-| POST | `/api/businesses/{id}/desk/wake` | Resume Orgo desk. |
-| GET | `/api/businesses/{id}/desk/screenshot` | Owner-only desk preview (30s cache). |
+| POST | `/api/businesses/{id}/desk/wake` | Resume Orgo workspace computer. |
+| GET | `/api/businesses/{id}/desk/screenshot` | Owner-only workspace preview (30s cache). |
 
 ## Workspace / agents
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/api/desk?businessId=` | Full desk payload for workspace UI. |
+| GET | `/api/desk?businessId=` | Full workspace payload for workspace UI. |
 | POST | `/api/agents/{id}/messages` | Owner message to orchestrator. |
 | POST | `/api/agents/{id}/approvals` | Resolve approval cards. |
 | POST | `/api/agents/{id}/routines` | Queue a routine. |
