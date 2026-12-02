@@ -1578,6 +1578,9 @@ h4 {
 
 /* Workspace Business view — SpaceX SI chrome */
 .workspace-shell {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   --workspace-tab-hairline: var(--border);
   --workspace-icon-squircle: 0.6875rem;
   --workspace-ink: #0a0a0b;
@@ -1844,7 +1847,7 @@ h4 {
 }
 
 .workspace-chat-panel {
-  min-height: min(60vh, 100%);
+  min-height: 0;
 }
 
 /* Grok-style chat stage: rounded exception inside light SI chrome */
