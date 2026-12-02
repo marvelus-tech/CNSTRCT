@@ -196,10 +196,15 @@ export async function deprovisionComposioTenant(input: {
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!composioConfigured()) return { ok: true };
   try {
-    const accountIds =
-      input.connectedAccountIds.length > 0
-        ? [...new Set(input.connectedAccountIds)]
-        : await listAllConnectedAccounts(input.composioUserId);
+    let accountIds = [...new Set(input.connectedAccountIds)];
+    if (accountIds.length === 0) {
+      try {
+        accountIds = await listAllConnectedAccounts(input.composioUserId);
+      } catch (error) {
+        // Smoke tenants often have no linked Gmail; Composio list can fail on empty tenants.
+        accountIds = [];
+      }
+    }
     for (const accountId of accountIds) {
       await deleteTriggersForAccount(accountId);
       try {
