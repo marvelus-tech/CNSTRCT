@@ -24,9 +24,12 @@ export const TREG_ROUTE_MAX_COST_MICRO: Record<string, number> = {
 
 export type TregBudgetBody = {
   daily_cap_micro: number;
-  calls_per_day: number;
+  calls_per_day?: number;
   note?: string;
 };
+
+/** Matches treg `budgets._validate_tag_pair` value charset (integrate.md). */
+export const TREG_TAG_VALUE_RE = /^[A-Za-z0-9._:-]{1,128}$/;
 
 export type TregCallResult = {
   ok: boolean;
@@ -71,20 +74,55 @@ function orgId() {
   return value;
 }
 
+export function tregApiErrorDetail(json: Record<string, unknown>): string | undefined {
+  const raw = json.detail;
+  if (typeof raw === "string" && raw.trim()) return raw.trim();
+  if (Array.isArray(raw)) {
+    const parts = raw
+      .map((entry) => {
+        if (!entry || typeof entry !== "object") return "";
+        const row = entry as Record<string, unknown>;
+        const msg = typeof row.msg === "string" ? row.msg.trim() : "";
+        const loc = Array.isArray(row.loc) ? row.loc.map(String).join(".") : "";
+        return loc && msg ? `${loc}: ${msg}` : msg;
+      })
+      .filter(Boolean);
+    if (parts.length > 0) return parts.join("; ");
+  }
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    const row = raw as Record<string, unknown>;
+    if (typeof row.error === "string" && row.error.trim()) return row.error.trim();
+    if (typeof row.message === "string" && row.message.trim()) return row.message.trim();
+  }
+  if (typeof json.error === "string" && json.error.trim()) return json.error.trim();
+  if (typeof json.message === "string" && json.message.trim()) return json.message.trim();
+  return undefined;
+}
+
 function budgetPutFailureMessage(
   response: Response,
   json: Record<string, unknown>,
   code: string | undefined,
 ): string {
-  const fromBody =
-    (typeof json.error === "string" && json.error.trim()) ||
-    (typeof json.message === "string" && json.message.trim()) ||
-    response.statusText.trim();
+  const fromBody = tregApiErrorDetail(json) ?? response.statusText.trim();
   const detail =
     fromBody.length > 0
       ? fromBody
       : `HTTP ${response.status}${code ? ` code=${code}` : ""}`;
   return redactProvisioningError(`Treg PUT budget: ${detail}`);
+}
+
+export function assertTregCustomerTagValue(customerTag: string): string {
+  const value = customerTag.trim();
+  if (!value || value.includes("@") || !TREG_TAG_VALUE_RE.test(value)) {
+    throw new TregError(
+      422,
+      redactProvisioningError(
+        "Treg PUT budget: customer tag must be 1-128 chars of letters, digits, and . _ - :",
+      ),
+    );
+  }
+  return value;
 }
 
 async function readJson(response: Response): Promise<Record<string, unknown>> {
@@ -101,16 +139,12 @@ export function tregMetaHeader(customerTag: string, feature: string) {
   return `customer=${customerTag},feature=${feature}`;
 }
 
-export function defaultBudgetBody(tag: string): TregBudgetBody {
-  return {
-    daily_cap_micro: TREG_DAILY_CAP_MICRO,
-    calls_per_day: TREG_CALLS_PER_DAY,
-    note: `BizOS customer ${tag}`,
-  };
+/** Documented treg integrate example — extra fields are optional on PUT. */
+export function defaultBudgetBody(_tag?: string): TregBudgetBody {
+  return { daily_cap_micro: TREG_DAILY_CAP_MICRO };
 }
 
-/** Idempotent customer tag budget for one business. */
-export async function putCustomerBudget(customerTag: string, body: TregBudgetBody = defaultBudgetBody(customerTag)) {
+async function putCustomerBudgetRequest(customerTag: string, body: TregBudgetBody) {
   const path = `/orgs/${orgId()}/budgets/customer/${encodeURIComponent(customerTag)}`;
   const response = await fetch(`${BASE}${path}`, {
     method: "PUT",
@@ -123,10 +157,39 @@ export async function putCustomerBudget(customerTag: string, body: TregBudgetBod
   });
   const json = await readJson(response);
   if (!response.ok) {
-    const codeFromJson = typeof json.code === "string" ? json.code : undefined;
+    const codeFromJson =
+      typeof json.code === "string"
+        ? json.code
+        : json.detail && typeof json.detail === "object" && !Array.isArray(json.detail)
+          ? typeof (json.detail as Record<string, unknown>).error === "string"
+            ? String((json.detail as Record<string, unknown>).error)
+            : undefined
+          : undefined;
     throw new TregError(response.status, budgetPutFailureMessage(response, json, codeFromJson), codeFromJson);
   }
   return json;
+}
+
+/** Idempotent customer tag budget for one business. */
+export async function putCustomerBudget(
+  customerTag: string,
+  body: TregBudgetBody = defaultBudgetBody(customerTag),
+) {
+  const tag = assertTregCustomerTagValue(customerTag);
+  const hasExtra = body.calls_per_day != null || body.note != null;
+  try {
+    return await putCustomerBudgetRequest(tag, body);
+  } catch (error) {
+    if (
+      error instanceof TregError
+      && error.status === 422
+      && hasExtra
+      && Object.keys(body).length > 1
+    ) {
+      return await putCustomerBudgetRequest(tag, { daily_cap_micro: body.daily_cap_micro });
+    }
+    throw error;
+  }
 }
 
 export function isRetryableTregError(error: TregError) {

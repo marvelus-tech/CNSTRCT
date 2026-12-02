@@ -1,6 +1,8 @@
 /**
  * Local Treg budget PUT probe — load env from .env.local (vercel env pull) then run:
- *   node scripts/treg-budget-probe.mjs
+ *   node scripts/treg-budget-probe.mjs [customerTag]
+ *   node scripts/treg-budget-probe.mjs --minimal test_probe_biz
+ *   node scripts/treg-budget-probe.mjs --full test_probe_biz
  * Prints HTTP status and JSON field *shapes* only (no secrets).
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -23,11 +25,34 @@ function loadDotEnvLocal() {
   }
 }
 
+function detailSummary(parsed) {
+  const d = parsed.detail;
+  if (typeof d === "string") return { detailKind: "string", detailLength: d.length };
+  if (Array.isArray(d)) {
+    return {
+      detailKind: "array",
+      detailCount: d.length,
+      firstMsgLength: typeof d[0]?.msg === "string" ? d[0].msg.length : 0,
+    };
+  }
+  if (d && typeof d === "object") {
+    return {
+      detailKind: "object",
+      detailError: typeof d.error === "string" ? d.error : null,
+      detailMessageLength: typeof d.message === "string" ? d.message.length : 0,
+    };
+  }
+  return { detailKind: "none" };
+}
+
 loadDotEnvLocal();
+
+const argv = process.argv.slice(2);
+const mode = argv[0] === "--minimal" || argv[0] === "--full" ? argv.shift() : "full";
+const customerTag = argv[0]?.trim() || "test_probe_biz";
 
 const token = process.env.TREG_TOKEN?.trim();
 const orgId = process.env.TREG_ORG_ID?.trim();
-const customerTag = process.argv[2]?.trim() || "test_probe_biz";
 
 if (!token || !orgId) {
   console.log(
@@ -42,11 +67,14 @@ if (!token || !orgId) {
 }
 
 const url = `https://treg.to/orgs/${encodeURIComponent(orgId)}/budgets/customer/${encodeURIComponent(customerTag)}`;
-const body = {
-  daily_cap_micro: 5_000_000,
-  calls_per_day: 200,
-  note: "BizOS probe (safe to delete)",
-};
+const body =
+  mode === "minimal"
+    ? { daily_cap_micro: 5_000_000 }
+    : {
+        daily_cap_micro: 5_000_000,
+        calls_per_day: 200,
+        note: "BizOS probe (safe to delete)",
+      };
 
 const response = await fetch(url, {
   method: "PUT",
@@ -70,16 +98,20 @@ if (text) {
 const report = {
   ok: response.ok,
   status: response.status,
+  mode,
   statusTextLength: (response.statusText ?? "").length,
   orgIdLength: orgId.length,
   tokenLength: token.length,
   customerTag,
+  customerTagLength: customerTag.length,
+  bodyKeys: Object.keys(body),
   bodyFields: {
     hasError: typeof parsed.error === "string",
     errorLength: typeof parsed.error === "string" ? parsed.error.length : 0,
     hasMessage: typeof parsed.message === "string",
     messageLength: typeof parsed.message === "string" ? parsed.message.length : 0,
     code: typeof parsed.code === "string" ? parsed.code : null,
+    ...detailSummary(parsed),
   },
 };
 

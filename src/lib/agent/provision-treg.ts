@@ -26,7 +26,12 @@ export async function provisionTregForBusiness(businessId: string): Promise<Treg
     return { kind: "succeeded" };
   } catch (error) {
     if (error instanceof TregError) {
-      console.warn("[provision-treg] budget PUT failed", { status: error.status, code: error.code ?? null });
+      const detail = error.message.replace(/^Treg PUT budget:\s*/i, "").slice(0, 200);
+      console.warn("[provision-treg] budget PUT failed", {
+        status: error.status,
+        code: error.code ?? null,
+        detail: detail || null,
+      });
       const message = redactProvisioningError(error.message);
       if (isRetryableTregError(error)) {
         await setBusinessTregBudgetStatus(businessId, "failed");

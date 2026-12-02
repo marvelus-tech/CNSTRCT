@@ -144,6 +144,50 @@ test("treg budget PUT surfaces HTTP status when response body is empty", async (
   }
 });
 
+test("treg budget PUT surfaces FastAPI detail string on 422", async () => {
+  const { putCustomerBudget, TregError, tregApiErrorDetail } = await import("./treg");
+  const body = { detail: "tag value for 'customer' may only contain letters, digits and . _ - :" };
+  assert.equal(tregApiErrorDetail(body), body.detail);
+  const mock = mockTregFetch({
+    onBudgetPut: () => ({ status: 422, body }),
+  });
+  process.env.TREG_TOKEN = TOKEN;
+  process.env.TREG_ORG_ID = ORG;
+  try {
+    await assert.rejects(
+      () => putCustomerBudget("biz_probe"),
+      (error: unknown) => {
+        assert.ok(error instanceof TregError);
+        assert.equal(error.status, 422);
+        assert.match(error.message, /letters, digits/);
+        return true;
+      },
+    );
+  } finally {
+    mock.restore();
+    delete process.env.TREG_TOKEN;
+    delete process.env.TREG_ORG_ID;
+  }
+});
+
+test("default budget PUT body matches treg integrate.md (daily_cap_micro only)", async () => {
+  const { putCustomerBudget, defaultBudgetBody } = await import("./treg");
+  assert.deepEqual(defaultBudgetBody("biz_x"), { daily_cap_micro: 5_000_000 });
+  const mock = mockTregFetch();
+  process.env.TREG_TOKEN = TOKEN;
+  process.env.TREG_ORG_ID = ORG;
+  try {
+    await putCustomerBudget("biz_probe");
+    const put = mock.calls.find((c) => c.method === "PUT");
+    assert.ok(put);
+    assert.equal(put.body, JSON.stringify({ daily_cap_micro: 5_000_000 }));
+  } finally {
+    mock.restore();
+    delete process.env.TREG_TOKEN;
+    delete process.env.TREG_ORG_ID;
+  }
+});
+
 test("tregConfigured ignores whitespace-only env", async () => {
   const { tregConfigured } = await import("./treg");
   process.env.TREG_TOKEN = "  ";
