@@ -2,29 +2,26 @@
 
 import { useEffect, useState } from "react";
 import { Check, Circle, Loader2 } from "lucide-react";
+import { customerIntegrationChecklistLabel } from "@/lib/agent/customer-provisioning-copy";
 import type { IntegrationId, IntegrationPublicState } from "@/lib/deployment-integrations-types";
 
 type Step = {
   id: string;
   label: string;
   detail: string;
+  operatorTitle?: string;
   done: boolean;
 };
 
-function configuredDetail(row: IntegrationPublicState["integrations"][number]): string {
-  if (row.id === "treg") {
-    return "Treg credentials configured on this deployment. New businesses still need a successful Treg provisioning job (Retry on partial cards if a step failed).";
-  }
-  return "Configured on this deployment";
-}
-
 function stepFromIntegration(row: IntegrationPublicState["integrations"][number]): Step {
+  const operatorEnvHint = row.configured
+    ? undefined
+    : `Operator: add ${row.vercelEnvNames.join(" + ")} on Vercel Production, then redeploy`;
   return {
     id: row.id,
-    label: row.label,
-    detail: row.configured
-      ? configuredDetail(row)
-      : `Add ${row.vercelEnvNames.join(" + ")} on Vercel Production, then redeploy`,
+    label: customerIntegrationChecklistLabel(row.id as IntegrationId),
+    detail: row.configured ? "Configured on this deployment" : "Not configured on this deployment",
+    operatorTitle: operatorEnvHint,
     done: row.configured,
   };
 }
@@ -77,7 +74,7 @@ export function CommandCenterLaunchChecklist() {
       </p>
       <p className="mt-1 text-sm text-muted">
         {openCount === 0
-          ? "All tracked credentials are on this deployment. Retry provisioning on a business when a step chip still shows failed — env configured does not rewind past job failures."
+          ? "All tracked platform items are configured. Use Try again on a business when setup still shows incomplete."
           : `${openCount} item${openCount === 1 ? "" : "s"} still open on this deployment.`}
       </p>
       <ol className="mt-4 space-y-3">
@@ -86,7 +83,7 @@ export function CommandCenterLaunchChecklist() {
             <span className="mt-0.5 shrink-0 text-muted" aria-hidden>
               {step.done ? <Check className="size-4 text-emerald-600" /> : <Circle className="size-4" />}
             </span>
-            <span>
+            <span title={step.operatorTitle}>
               <span className="font-medium text-foreground">{step.label}</span>
               <span className="mt-0.5 block text-xs leading-5 text-muted">{step.detail}</span>
             </span>
@@ -94,8 +91,8 @@ export function CommandCenterLaunchChecklist() {
         ))}
       </ol>
       <p className="mt-4 text-xs leading-5 text-muted">
-        Approvals still gate shell commands and outbound drafts. Gmail send stays local outbox in this MVP even after Composio
-        connects.
+        Approvals still gate shell commands and outbound drafts. Gmail send stays local outbox in this MVP even after you
+        connect Gmail in Team settings.
       </p>
     </aside>
   );

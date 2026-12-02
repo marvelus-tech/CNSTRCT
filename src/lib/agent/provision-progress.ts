@@ -1,4 +1,5 @@
 import type { ProvisionStatus, ProvisioningJobStatus, ProvisioningProvider } from "../types";
+import { CUSTOMER_STEP_LABELS } from "./customer-provisioning-copy";
 import { customerProvisionError, redactedProvisionErrorTooltip } from "./provision-labels";
 
 export type ProvisionStepState = "done" | "active" | "waiting" | "failed" | "skipped";
@@ -22,11 +23,8 @@ export type ProvisionProgress = {
 
 const UI_STEP_ORDER: ProvisioningProvider[] = ["composio", "treg", "orgo"];
 
-const STEP_LABELS: Record<ProvisioningProvider, string> = {
-  composio: "Composio",
-  treg: "Treg",
-  orgo: "Orgo workspace",
-};
+/** Owner UI step labels — same as customer-provisioning-copy deck. */
+export const STEP_LABELS: Record<ProvisioningProvider, string> = CUSTOMER_STEP_LABELS;
 
 type JobInput = { provider: string; status: string; lastError?: string | null };
 
@@ -48,12 +46,20 @@ function jobState(
 
 function orgoSubstepFor(status: ProvisioningJobStatus | undefined): string | undefined {
   if (!status || terminalOk(status)) {
-    if (status === "succeeded") return "Remote workspace ready";
+    if (status === "succeeded") return "Agent computers ready";
     return undefined;
   }
-  if (status === "running") return "Starting remote workspace (usually 2–5 minutes)";
-  if (status === "pending" || status === "failed") return "Linking Orgo workspace";
+  if (status === "running") return "Agent computers usually take 2–5 minutes";
+  if (status === "pending" || status === "failed") return "Linking agent computers";
   return undefined;
+}
+
+function failedStepNames(steps: ProvisionProgressStep[]): string {
+  const failed = steps.filter((step) => step.state === "failed");
+  if (failed.length === 0) return "setup";
+  if (failed.length === 1) return failed[0]!.label;
+  const labels = failed.map((step) => step.label);
+  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
 }
 
 export function mapProvisionProgress(
@@ -95,10 +101,8 @@ export function mapProvisionProgress(
       headline = "Your business is ready";
       break;
     case "partial":
-      headline = "Almost there";
-      break;
     case "failed":
-      headline = "Needs retry";
+      headline = "Almost there";
       break;
     case "provisioning":
       headline = steps.some((step) => step.state === "done" || step.state === "skipped")
@@ -113,21 +117,19 @@ export function mapProvisionProgress(
 
   let detail: string;
   if (status === "ready") {
-    detail = "Composio, Treg, and Orgo finished (or were skipped when not configured).";
+    detail = "Everything is connected. Open the command center to work with your team.";
   } else if (status === "failed" || status === "partial") {
     const failedSteps = steps.filter((step) => step.state === "failed");
     if (failedSteps.length > 0) {
-      const first = failedSteps[0]!;
-      const reason = first.subtitle ?? customerProvisionError(first.id, null);
-      detail = `We couldn't finish ${first.label}. ${reason}`;
+      detail = `We couldn't finish ${failedStepNames(steps)}. Try again.`;
     } else {
       detail = "Try again to finish background setup for this business.";
     }
   } else if (orgoActive) {
     detail =
-      "Your business is saved. Orgo is starting the remote workspace; this usually takes 2–5 minutes. You can open the command center while this finishes.";
+      "Your business is saved. Agent computers are starting; this usually takes 2–5 minutes. You can open the command center while this finishes.";
   } else {
-    detail = "Background setup is running for your business.";
+    detail = "We're wiring team tools, prospecting, and agent computers.";
   }
 
   return {

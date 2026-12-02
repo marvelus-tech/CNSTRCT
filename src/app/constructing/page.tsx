@@ -49,7 +49,7 @@ function provisionStatusCopy(status: string | undefined, progress?: ProvisionPro
     case "ready":
       return "Your business is ready.";
     case "failed":
-      return "Provisioning needs a retry.";
+      return "Almost there";
     case "partial":
       return "Some steps need attention.";
     case "provisioning":

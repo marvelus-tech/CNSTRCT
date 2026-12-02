@@ -1,11 +1,10 @@
 import type { ProvisionStatus, ProvisioningJobStatus, ProvisioningProvider } from "../types";
+import {
+  CUSTOMER_STEP_LABELS,
+  customerStepLabel,
+  stripVendorNamesFromCustomerCopy,
+} from "./customer-provisioning-copy";
 import { redactProvisioningError } from "./redact";
-
-const PROVIDER_CUSTOMER_NAME: Record<ProvisioningProvider, string> = {
-  composio: "Composio",
-  treg: "Prospecting",
-  orgo: "Orgo",
-};
 
 function matchesOrgIdMisconfig(raw: string): boolean {
   const lower = raw.toLowerCase();
@@ -15,19 +14,16 @@ function matchesOrgIdMisconfig(raw: string): boolean {
   return false;
 }
 
-/** Owner-facing copy from a provisioning job last_error — never echoes secrets. */
+/** Owner-facing copy from a provisioning job last_error — never echoes secrets or vendor names. */
 export function customerProvisionError(
   provider: ProvisioningProvider | string,
   lastError: string | null | undefined,
 ): string {
   const raw = (lastError ?? "").trim();
-  const providerName =
-    provider === "orgo" || provider === "treg" || provider === "composio"
-      ? PROVIDER_CUSTOMER_NAME[provider]
-      : String(provider);
+  const stepName = customerStepLabel(provider);
 
   if (!raw) {
-    return `Something went wrong on the ${providerName} step. Try again.`;
+    return `Something went wrong on the ${stepName} step. Try again.`;
   }
 
   const lower = raw.toLowerCase();
@@ -41,15 +37,16 @@ export function customerProvisionError(
     return "We couldn't set up prospecting limits for this business. Try again.";
   }
 
-  return `Something went wrong on the ${providerName} step. Try again.`;
+  return `Something went wrong on the ${stepName} step. Try again.`;
 }
 
-/** Redacted last_error for optional tooltips (no tokens or org ids). */
+/** Redacted last_error for optional tooltips (no tokens, org ids, or vendor product names). */
 export function redactedProvisionErrorTooltip(lastError: string | null | undefined): string | undefined {
   if (!lastError?.trim()) return undefined;
   let text = redactProvisioningError(lastError);
   text = text.replace(/\b\d{5,}\b/g, "[redacted]");
   text = text.replace(/\b[A-Za-z0-9._:-]{16,}\b/g, "[redacted]");
+  text = stripVendorNamesFromCustomerCopy(text);
   return text.slice(0, 320);
 }
 
@@ -58,11 +55,9 @@ export function provisionStatusLabel(status: ProvisionStatus): string {
     case "ready":
       return "Ready";
     case "failed":
-      return "Needs retry";
     case "partial":
-      return "Needs retry";
+      return "Setup incomplete";
     case "provisioning":
-      return "Setting up business";
     case "pending":
     default:
       return "Setting up business";
@@ -70,10 +65,9 @@ export function provisionStatusLabel(status: ProvisionStatus): string {
 }
 
 export function provisioningJobLabel(provider: ProvisioningProvider, status: ProvisioningJobStatus): string {
-  const prefix =
-    provider === "orgo" ? "Orgo" : provider === "treg" ? "Treg" : provider === "composio" ? "Composio" : provider;
+  const prefix = customerStepLabel(provider);
   if (status === "succeeded" || status === "skipped") return `${prefix} ready`;
-  if (status === "failed") return `${prefix} needs retry`;
+  if (status === "failed") return `${prefix} needs attention`;
   if (status === "running") return `${prefix} connecting`;
   return `${prefix} pending`;
 }
@@ -82,32 +76,35 @@ export function provisioningJobLabel(provider: ProvisioningProvider, status: Pro
 export function provisionStatusTooltip(status: ProvisionStatus): string {
   switch (status) {
     case "ready":
-      return "Your business finished setup. Orgo, Treg, and Composio jobs completed (or were skipped when not configured).";
+      return "Your business finished setup. Team tools, prospecting, and agent computers are connected (or were skipped when not configured).";
     case "failed":
-      return "One or more setup steps failed. Use Retry provisioning from the constructing page or workspace until this shows Ready.";
+      return "One or more setup steps failed. Use Try again from the card or constructing page until this shows Ready.";
     case "partial":
-      return "Some integrations finished but at least one step failed. Per-integration chips below show which need a retry.";
+      return "Some steps finished but at least one failed. The setup stepper shows which capability needs attention.";
     case "provisioning":
-      return "BizOS is still provisioning your business: Composio agent identity, Treg budget token, and Orgo remote workspace.";
+      return "We're still setting up your business: team tools, prospecting, and agent computers.";
     case "pending":
     default:
-      return "Business setup is queued. Cron or your first visit will start Composio, Treg, and Orgo provisioning.";
+      return "Business setup is queued. Your first visit or background jobs will start team tools, prospecting, and agent computers.";
   }
 }
 
-/** Plain-English tooltip for per-provider provisioning job chips. */
+/** Plain-English tooltip for per-provider provisioning job chips (ready-state footnotes only). */
 export function provisioningJobTooltip(provider: ProvisioningProvider, status: ProvisioningJobStatus): string {
   const what =
     provider === "orgo"
-      ? "Orgo remote workspace where specialist agents run tools"
+      ? "Agent computers where specialist agents run tools"
       : provider === "treg"
-        ? "Treg API budget token for prospect research tools"
+        ? "Prospecting tools for research and lead workflows"
         : provider === "composio"
-          ? "Composio tenant so you can connect Gmail and other apps"
+          ? "Team tools so you can connect Gmail and other apps"
           : "Integration setup";
-  if (status === "succeeded") return `${what} is provisioned.`;
+  if (status === "succeeded") return `${what} is ready.`;
   if (status === "skipped") return `${what} was skipped (not configured in this environment).`;
-  if (status === "failed") return `${what} failed. Retry provisioning to run this step again.`;
+  if (status === "failed") return `${what} failed. Use Try again to run this step again.`;
   if (status === "running") return `Working on ${what.toLowerCase()} now.`;
   return `Waiting to start ${what.toLowerCase()}.`;
 }
+
+/** Re-export for tests and legacy imports — prefer customer-provisioning-copy in UI. */
+export { CUSTOMER_STEP_LABELS, customerStepLabel };

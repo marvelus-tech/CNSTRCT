@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { mapSeq } from "@/lib/seq";
 
-import { composioConfigured, connectionState, orgoConfigured, orgoDeskLabel } from "@/lib/agent/adapters";
+import { composioConfigured, connectionState, orgoConfigured } from "@/lib/agent/adapters";
+import { customerAgentComputerFootnote } from "@/lib/agent/customer-provisioning-copy";
 import { mapProvisionProgress } from "@/lib/agent/provision-progress";
 import { provisionStatusLabel, provisioningJobLabel } from "@/lib/agent/provision-labels";
 import { ensureTeamShape } from "@/lib/agent/provision";
@@ -48,7 +49,7 @@ export async function GET() {
       connectedAccountId: gmail?.connectedAccountId ?? null,
       storedStatus: gmail?.status,
     });
-    const orgoLabel = orgoDeskLabel(business.orgoComputerId, orgoConfigured());
+    const orgoLabel = customerAgentComputerFootnote(business.orgoComputerId, orgoConfigured());
     const jobs = await getProvisioningJobsForBusiness(business.id);
     const jobsByProvider = new Map<string, (typeof jobs)[number]>();
     for (const job of jobs) {

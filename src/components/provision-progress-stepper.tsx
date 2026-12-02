@@ -33,7 +33,7 @@ export function ProvisionProgressStepper({
   return (
     <div className={cn("text-left", className)} role="status" aria-label="Background setup progress">
       {!compact ? (
-        <p className="hud-readout text-[11px] uppercase tracking-[0.2em] text-muted">Background setup</p>
+        <p className="hud-readout text-[11px] uppercase tracking-[0.2em] text-muted">Setting up</p>
       ) : null}
       <ul className={cn("space-y-0", compact ? "mt-0" : "mt-3")}>
         {progress.steps.map((step, index) => (

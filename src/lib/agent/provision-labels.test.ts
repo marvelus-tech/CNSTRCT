@@ -13,21 +13,22 @@ import {
 test("provisionStatusLabel maps owner-facing copy", () => {
   assert.equal(provisionStatusLabel("ready"), "Ready");
   assert.equal(provisionStatusLabel("pending"), "Setting up business");
-  assert.equal(provisionStatusLabel("failed"), "Needs retry");
+  assert.equal(provisionStatusLabel("failed"), "Setup incomplete");
 });
 
-test("provisioningJobLabel names providers", () => {
-  assert.equal(provisioningJobLabel("orgo", "succeeded"), "Orgo ready");
-  assert.equal(provisioningJobLabel("composio", "failed"), "Composio needs retry");
+test("provisioningJobLabel uses capability names", () => {
+  assert.equal(provisioningJobLabel("orgo", "succeeded"), "Agent computers ready");
+  assert.equal(provisioningJobLabel("composio", "failed"), "Team tools needs attention");
 });
 
 test("provisionStatusTooltip explains owner-facing states", () => {
   assert.match(provisionStatusTooltip("ready"), /finished setup/i);
+  assert.doesNotMatch(provisionStatusTooltip("ready"), /\b(Orgo|Composio|Treg)\b/i);
   assert.match(provisionStatusTooltip("failed"), /failed/i);
 });
 
-test("provisioningJobTooltip names each integration", () => {
-  assert.match(provisioningJobTooltip("orgo", "succeeded"), /remote workspace/i);
+test("provisioningJobTooltip names each capability", () => {
+  assert.match(provisioningJobTooltip("orgo", "succeeded"), /Agent computers/i);
   assert.match(provisioningJobTooltip("composio", "failed"), /Gmail/i);
 });
 
@@ -39,14 +40,17 @@ test("customerProvisionError maps org id misconfig without leaking secrets", () 
   assert.match(copy, /prospecting/i);
   assert.doesNotMatch(copy, /slug/);
   assert.doesNotMatch(copy, /TREG_TOKEN/);
+  assert.doesNotMatch(copy, /\bTreg\b/);
 });
 
 test("customerProvisionError falls back when lastError empty", () => {
-  assert.match(customerProvisionError("orgo", null), /Orgo/i);
+  assert.match(customerProvisionError("orgo", null), /Agent computers/i);
+  assert.doesNotMatch(customerProvisionError("orgo", null), /\bOrgo\b/);
 });
 
-test("redactedProvisionErrorTooltip strips long tokens", () => {
+test("redactedProvisionErrorTooltip strips long tokens and vendor names", () => {
   const tip = redactedProvisionErrorTooltip("Treg PUT budget: org_id must be integer for 1234567890");
   assert.ok(tip);
   assert.doesNotMatch(tip!, /1234567890/);
+  assert.doesNotMatch(tip!, /\bTreg\b/i);
 });

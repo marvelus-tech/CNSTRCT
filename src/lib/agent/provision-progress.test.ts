@@ -34,9 +34,10 @@ test("failed orgo marks step failed", () => {
     { provider: "treg", status: "succeeded" },
     { provider: "orgo", status: "failed", lastError: "Orgo timeout" },
   ]);
-  assert.equal(progress.headline, "Needs retry");
+  assert.equal(progress.headline, "Almost there");
   assert.equal(progress.steps[2]?.state, "failed");
   assert.ok(progress.steps[2]?.subtitle);
+  assert.doesNotMatch(progress.steps[2]?.subtitle ?? "", /\bOrgo\b/);
 });
 
 test("partial status uses Almost there headline", () => {

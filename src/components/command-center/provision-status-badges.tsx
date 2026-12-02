@@ -1,9 +1,6 @@
-import {
-  provisionStatusTooltip,
-  provisioningJobTooltip,
-} from "@/lib/agent/provision-labels";
+import { provisionStatusTooltip } from "@/lib/agent/provision-labels";
 import type { ProvisionProgress } from "@/lib/agent/provision-progress";
-import type { ProvisionStatus, ProvisioningJobStatus, ProvisioningProvider } from "@/lib/types";
+import type { ProvisionStatus } from "@/lib/types";
 import { ProvisionProgressStepper } from "@/components/provision-progress-stepper";
 import { cn } from "@/lib/utils";
 type BadgeBusiness = {
@@ -30,29 +27,6 @@ function dotClassForProvisionStatus(status: ProvisionStatus | undefined): string
   }
 }
 
-function dotClassForJobStatus(status: ProvisioningJobStatus): string {
-  switch (status) {
-    case "succeeded":
-      return "bg-emerald-500";
-    case "failed":
-      return "bg-red-500";
-    case "skipped":
-      return "bg-muted-foreground/40";
-    case "running":
-      return "bg-amber-500 motion-safe:animate-pulse motion-reduce:animate-none";
-    case "pending":
-    default:
-      return "bg-amber-500";
-  }
-}
-
-function providerShortName(provider: string): string {
-  if (provider === "orgo") return "Orgo";
-  if (provider === "treg") return "Treg";
-  if (provider === "composio") return "Composio";
-  return provider;
-}
-
 function StatusDot({ className }: { className: string }) {
   return <span className={cn("size-1.5 shrink-0 rounded-full", className)} aria-hidden />;
 }
@@ -73,8 +47,6 @@ export function ProvisionStatusBadges({ business }: { business: BadgeBusiness })
   const status = business.provisionStatus as ProvisionStatus | undefined;
   const overallFailed = status === "failed" || status === "partial";
   const showProgressStepper = status !== "ready" && Boolean(business.progress);
-  // Stepper lists Composio → Treg → Orgo; per-provider chips duplicate that row when setup is in flight.
-  const showJobChips = jobs.length > 0 && !showProgressStepper;
 
   return (
     <div className="mt-3 flex flex-col gap-3" role="status" aria-label="Business provisioning status">
@@ -86,24 +58,6 @@ export function ProvisionStatusBadges({ business }: { business: BadgeBusiness })
         >
           <StatusDot className={dotClassForProvisionStatus(status)} />
           {business.provisionLabel}
-        </span>
-      ) : null}
-      {showJobChips ? (
-        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-          {jobs.map((job) => {
-            const provider = job.provider as ProvisioningProvider;
-            const jobStatus = job.status as ProvisioningJobStatus;
-            return (
-              <span
-                key={job.provider}
-                title={provisioningJobTooltip(provider, jobStatus)}
-                className={pillBase}
-              >
-                <StatusDot className={dotClassForJobStatus(jobStatus)} />
-                {providerShortName(job.provider)}
-              </span>
-            );
-          })}
         </span>
       ) : null}
       </div>

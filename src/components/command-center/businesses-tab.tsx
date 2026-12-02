@@ -5,6 +5,7 @@ import { ArrowUpRight, Globe, MessageSquareText, MoreVertical } from "lucide-rea
 import { useEffect, useId, useRef, useState } from "react";
 import { CommandCenterLaunchChecklist } from "@/components/command-center/command-center-launch-checklist";
 import { ProvisionStatusBadges } from "@/components/command-center/provision-status-badges";
+import { customerDestroyBusinessBody } from "@/lib/agent/customer-provisioning-copy";
 import type { ProvisionProgress } from "@/lib/agent/provision-progress";
 import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/types";
@@ -164,10 +165,7 @@ function DestroyBusinessDialog({
         <h2 id="destroy-business-title" className="text-lg font-semibold tracking-tight">
           Destroy {businessName}?
         </h2>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          This permanently removes the business record, founding agents, Composio app connections, Treg budget linkage, and
-          the Orgo sandbox computer. This cannot be undone.
-        </p>
+        <p className="mt-3 text-sm leading-6 text-muted">{customerDestroyBusinessBody()}</p>
         {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
@@ -321,7 +319,7 @@ function BusinessCardMenu({
                   className="w-full px-3 py-2 text-left text-sm hover:bg-muted/40 disabled:opacity-50"
                   onClick={() => void retryProvision()}
                 >
-                  {retryBusy ? "Retrying…" : "Retry provisioning"}
+                  {retryBusy ? "Trying again…" : "Try again"}
                 </button>
               </li>
             ) : null}
@@ -481,6 +479,7 @@ export function BusinessesTab({
   highlightRef,
   onBusinessDestroyed,
   onBusinessesRefresh,
+  showPlatformChecklist = false,
 }: {
   highlightId: string | null;
   businesses: BusinessRow[] | null;
@@ -489,10 +488,11 @@ export function BusinessesTab({
   highlightRef: React.RefObject<HTMLLIElement | null>;
   onBusinessDestroyed: (id: string) => void;
   onBusinessesRefresh?: () => void;
+  showPlatformChecklist?: boolean;
 }) {
   return (
     <>
-      <CommandCenterLaunchChecklist />
+      {showPlatformChecklist ? <CommandCenterLaunchChecklist /> : null}
       <div className="mb-6 flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <p className="max-w-xl text-sm text-muted">
           Every business you construct lives here. Open one to chat with its agents.

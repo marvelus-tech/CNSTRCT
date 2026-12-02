@@ -30,6 +30,7 @@ function CommandCenterInner() {
   const [businesses, setBusinesses] = useState<BusinessRow[] | null>(null);
   const [bizLoading, setBizLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showPlatformChecklist, setShowPlatformChecklist] = useState(false);
 
   const applyBusinessFetch = (result: BusinessesFetchResult, options?: { silent?: boolean }) => {
     if (result.kind === "unauthorized") {
@@ -50,6 +51,21 @@ function CommandCenterInner() {
     void fetchBusinessRows().then((result) => {
       if (!cancelled) applyBusinessFetch(result);
     });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const response = await fetch("/api/deployment/integrations");
+      if (!response.ok || cancelled) return;
+      const json = (await response.json()) as { deployment?: string };
+      const forceShow = process.env.NEXT_PUBLIC_SHOW_PLATFORM_CHECKLIST === "true";
+      const hideOnProd = json.deployment === "production";
+      if (!cancelled) setShowPlatformChecklist(forceShow || !hideOnProd);
+    })();
     return () => {
       cancelled = true;
     };
@@ -103,6 +119,7 @@ function CommandCenterInner() {
           loading={bizLoading}
           error={error}
           highlightRef={highlightRef}
+          showPlatformChecklist={showPlatformChecklist}
           onBusinessDestroyed={(id) => setBusinesses((prev) => (prev ? prev.filter((row) => row.id !== id) : prev))}
           onBusinessesRefresh={() => refreshBusinesses()}
         />
