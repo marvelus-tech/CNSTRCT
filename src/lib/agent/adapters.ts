@@ -49,7 +49,9 @@ export function orgoConfigured() {
 }
 
 export function tregConfigured() {
-  return Boolean(process.env.TREG_TOKEN && process.env.TREG_ORG_ID);
+  const token = process.env.TREG_TOKEN?.trim();
+  const org = process.env.TREG_ORG_ID?.trim();
+  return Boolean(token && org);
 }
 
 export function supabaseConfigured() {
