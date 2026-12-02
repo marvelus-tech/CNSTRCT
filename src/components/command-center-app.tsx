@@ -1,11 +1,27 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AccountTab } from "@/components/command-center/account-tab";
 import { BusinessesTab, type BusinessRow } from "@/components/command-center/businesses-tab";
 import { CommandCenterLayout } from "@/components/command-center/command-center-layout";
 import type { CommandCenterTab } from "@/components/command-center/command-center-tabs";
+
+type BusinessesFetchResult =
+  | { kind: "unauthorized" }
+  | { kind: "error"; message: string }
+  | { kind: "ok"; businesses: BusinessRow[] };
+
+async function fetchBusinessRows(): Promise<BusinessesFetchResult> {
+  const response = await fetch("/api/businesses");
+  if (response.status === 401) return { kind: "unauthorized" };
+  const json = (await response.json()) as { businesses?: BusinessRow[]; error?: string };
+  if (!response.ok) {
+    return { kind: "error", message: json.error || "Could not load businesses." };
+  }
+  return { kind: "ok", businesses: json.businesses ?? [] };
+}
+
 function CommandCenterInner() {
   const params = useSearchParams();
   const highlightId = params.get("new");
@@ -15,35 +31,60 @@ function CommandCenterInner() {
   const [bizLoading, setBizLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadBusinesses() {
-    const response = await fetch("/api/businesses");
-    if (response.status === 401) {
+  const applyBusinessFetch = (result: BusinessesFetchResult, options?: { silent?: boolean }) => {
+    if (result.kind === "unauthorized") {
       setError("Sign in to open your command center.");
       setBusinesses([]);
-      setBizLoading(false);
-      return;
-    }
-    const json = (await response.json()) as { businesses?: BusinessRow[]; error?: string };
-    if (!response.ok) {
-      setError(json.error || "Could not load businesses.");
+    } else if (result.kind === "error") {
+      setError(result.message);
       setBusinesses([]);
     } else {
-      setBusinesses(json.businesses ?? []);
+      setError("");
+      setBusinesses(result.businesses);
     }
-    setBizLoading(false);
-  }
+    if (!options?.silent) setBizLoading(false);
+  };
 
   useEffect(() => {
-    void (async () => {
-      await loadBusinesses();
-    })();
+    let cancelled = false;
+    void fetchBusinessRows().then((result) => {
+      if (!cancelled) applyBusinessFetch(result);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const needsProvisionPoll = useMemo(
+    () =>
+      Boolean(
+        businesses?.some(
+          (row) => row.provisionStatus === "pending" || row.provisionStatus === "provisioning",
+        ),
+      ),
+    [businesses],
+  );
+
+  useEffect(() => {
+    if (!needsProvisionPoll) return undefined;
+    const timer = window.setInterval(() => {
+      void fetchBusinessRows().then((result) => {
+        if (result.kind === "ok") setBusinesses(result.businesses);
+      });
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [needsProvisionPoll]);
 
   useEffect(() => {
     if (highlightId && highlightRef.current) {
       highlightRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [highlightId, businesses]);
+
+  function refreshBusinesses(options?: { silent?: boolean }) {
+    if (!options?.silent) setBizLoading(true);
+    void fetchBusinessRows().then((result) => applyBusinessFetch(result, options));
+  }
 
   return (
     <CommandCenterLayout
@@ -57,7 +98,7 @@ function CommandCenterInner() {
           error={error}
           highlightRef={highlightRef}
           onBusinessDestroyed={(id) => setBusinesses((prev) => (prev ? prev.filter((row) => row.id !== id) : prev))}
-          onBusinessesRefresh={() => void loadBusinesses()}
+          onBusinessesRefresh={() => refreshBusinesses()}
         />
       }
       accountPanel={<AccountTab onGoToBusinesses={() => setActiveTab("businesses")} />}

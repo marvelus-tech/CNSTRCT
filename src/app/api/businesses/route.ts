@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { mapSeq } from "@/lib/seq";
 
 import { composioConfigured, connectionState, orgoConfigured, orgoDeskLabel } from "@/lib/agent/adapters";
+import { mapProvisionProgress } from "@/lib/agent/provision-progress";
 import { provisionStatusLabel, provisioningJobLabel } from "@/lib/agent/provision-labels";
 import { ensureTeamShape } from "@/lib/agent/provision";
 import { getProvisioningJobsForBusiness } from "@/lib/store";
@@ -54,11 +55,13 @@ export async function GET() {
       status: job.status,
       label: provisioningJobLabel(job.provider, job.status),
     }));
+    const progress = mapProvisionProgress(business.provisionStatus, jobChips);
     return {
       id: business.id,
       provisionStatus: business.provisionStatus,
       provisionLabel: provisionStatusLabel(business.provisionStatus),
       provisionJobs: jobChips,
+      progress,
       name: business.name,
       city: business.city,
       templateId: business.templateId,

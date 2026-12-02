@@ -3,6 +3,7 @@ import { provisionComposioForBusiness } from "./provision-composio";
 import { provisionOrgoForBusiness } from "./provision-orgo";
 import { provisionTregForBusiness } from "./provision-treg";
 import { maybeNotifyDeskReady } from "../email";
+import { mapProvisionProgress } from "./provision-progress";
 import { redactProvisioningError } from "./redact";
 import {
   claimProvisioningJob,
@@ -43,21 +44,28 @@ export async function provisionSummary(businessId: string) {
   const business = await getBusiness(businessId);
   if (!business) return null;
   const jobs = await getProvisioningJobsForBusiness(businessId);
+  const jobPayload = jobs.map((job) => ({
+    provider: job.provider,
+    status: job.status,
+    attempts: job.attempts,
+    nextAttemptAt: job.nextAttemptAt,
+    lastError: job.lastError,
+  }));
   return {
     businessId,
     provisionStatus: business.provisionStatus,
     provisionError: business.provisionError ?? null,
-    jobs: jobs.map((job) => ({
-      provider: job.provider,
-      status: job.status,
-      attempts: job.attempts,
-      nextAttemptAt: job.nextAttemptAt,
-      lastError: job.lastError,
-    })),
+    jobs: jobPayload,
+    progress: mapProvisionProgress(business.provisionStatus, jobPayload),
   };
 }
 
-export async function retryProvisioning(businessId: string) {
+export type RetryProvisioningOptions = {
+  /** Owner-initiated retry: reset attempt counters so MAX_ATTEMPTS does not block recovery. */
+  resetAttempts?: boolean;
+};
+
+export async function retryProvisioning(businessId: string, options: RetryProvisioningOptions = {}) {
   const now = Date.now();
   const jobs = await getProvisioningJobsForBusiness(businessId);
   let bumped = 0;
@@ -70,7 +78,7 @@ export async function retryProvisioning(businessId: string) {
       nextAttemptAt: now,
       leasedUntil: null,
       lastError: null,
-      attempts: job.attempts,
+      attempts: options.resetAttempts ? 0 : job.attempts,
     });
     bumped += 1;
   }

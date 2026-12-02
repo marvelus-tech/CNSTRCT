@@ -19,7 +19,21 @@ From [Orgo docs](https://docs.orgo.ai/llms-full.txt):
 | `mobile-detailing` | `cnstrct-mobile-detailing` | Distinct packages/wallpaper in template YAML |
 | `estate-clearance` | TBD | Not live yet |
 
-**Account inventory:** populate name/ID rows in Vercel ops when templates are published to the Orgo team account. Until then, provisioning keeps the current blank Linux workspace computer (`cpu` 2, `ram` 8) and theme apply stays a no-op.
+**Account inventory:** populate name/ID rows in Vercel ops when templates are published to the Orgo team account. Until then, provisioning keeps the current blank Linux workspace computer (defaults `cpu` 2, `ram` 8; override with `ORGO_COMPUTER_CPU` / `ORGO_COMPUTER_RAM`) and theme apply stays a no-op.
+
+### Lean templates (P15 structure)
+
+`src/lib/agent/orgo-themes.ts` keeps `orgoTemplateRef: null` until each vertical's lean template is published. `leanProfile` documents the intended ref name per vertical without enabling create until validated in Orgo.
+
+## Idempotency keys
+
+| Operation | Key scheme | Header |
+| --- | --- | --- |
+| Create business | Client `Idempotency-Key` on `POST /api/business` | `Idempotency-Key` |
+| Create Orgo computer | `cnstrct-orgo-<businessId>-desk` via `orgoComputerIdempotencyKey()` | `Idempotency-Key` on `POST /computers` |
+| Create Orgo workspace | _not wired_ — workspace create is find-or-create by name `cnstrct-<businessId>` | — |
+
+Workspace create does not send `Idempotency-Key` today; duplicate name collisions are avoided by listing workspaces first. Add a header when Orgo documents support on `POST /workspaces`.
 
 ## Apply strategy (P16)
 

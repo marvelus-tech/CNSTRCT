@@ -5,6 +5,7 @@ import { ArrowUpRight, Globe, MessageSquareText, MoreVertical } from "lucide-rea
 import { useEffect, useId, useRef, useState } from "react";
 import { CommandCenterLaunchChecklist } from "@/components/command-center/command-center-launch-checklist";
 import { ProvisionStatusBadges } from "@/components/command-center/provision-status-badges";
+import type { ProvisionProgress } from "@/lib/agent/provision-progress";
 import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/types";
 import { ventureProfileRows } from "@/lib/venture-profile-rows";
@@ -30,6 +31,7 @@ export interface BusinessRow {
   provisionStatus?: string;
   provisionLabel?: string;
   provisionJobs?: ProvisionJobChip[];
+  progress?: ProvisionProgress;
   ventureSummary?: VentureSummary | null;
   ventureProfile?: Profile | null;
   teamLabel?: string;
@@ -384,7 +386,11 @@ function BusinessesPanel({
             ) : null}
             <div className="mt-6 flex flex-row items-stretch gap-2">
               <Link href={`/workspace/${business.id}`} className="min-w-0 flex-1 sm:min-w-[60%]">
-                <Button className="w-full">Open workspace</Button>
+                <Button className="w-full">
+                  {business.provisionStatus && business.provisionStatus !== "ready"
+                    ? "Open workspace (setup in progress)"
+                    : "Open workspace"}
+                </Button>
               </Link>
               <Button variant="ghost" size="sm" className="shrink-0 normal-case tracking-normal" asChild>
                 <Link

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { ConstructingQueueSplash } from "@/components/constructing-queue-splash";
+import { ProvisionProgressStepper } from "@/components/provision-progress-stepper";
 import { Button } from "@/components/ui/button";
+import type { ProvisionProgress } from "@/lib/agent/provision-progress";
 import { Wordmark } from "@/components/wordmark";
 import { syncTriageFromClient } from "@/lib/triage-sync";
 
@@ -30,6 +32,7 @@ const POLL_MS = 2500;
 type ProvisionSummary = {
   provisionStatus?: string;
   jobs?: { provider: string; status: string }[];
+  progress?: ProvisionProgress;
 };
 
 function constructIdempotencyKey(template: string) {
@@ -39,18 +42,19 @@ function constructIdempotencyKey(template: string) {
   return `construct:${template}:${Date.now()}`;
 }
 
-function provisionStatusCopy(status: string | undefined) {
+function provisionStatusCopy(status: string | undefined, progress?: ProvisionProgress) {
+  if (progress?.headline) return progress.headline;
   switch (status) {
     case "ready":
-      return "Your workspace is ready.";
+      return "Your business is ready.";
     case "failed":
       return "Provisioning needs a retry.";
     case "partial":
-      return "Some providers need attention.";
+      return "Some steps need attention.";
     case "provisioning":
-      return "Connecting Orgo, Treg, and Composio.";
+      return "Setting up your business.";
     default:
-      return "Setting up your workspace.";
+      return "Setting up your business.";
   }
 }
 
@@ -63,6 +67,7 @@ function ConstructingInner() {
   const [paywallCode, setPaywallCode] = useState("");
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [provisionStatus, setProvisionStatus] = useState<string | undefined>();
+  const [progress, setProgress] = useState<ProvisionProgress | undefined>();
   const [retrying, setRetrying] = useState(false);
 
   const pollProvision = useCallback(async (id: string) => {
@@ -79,6 +84,7 @@ function ConstructingInner() {
       const summary = await pollProvision(businessId);
       if (cancelled || !summary) return;
       setProvisionStatus(summary.provisionStatus);
+      setProgress(summary.progress);
       if (summary.provisionStatus === "ready") {
         try {
           sessionStorage.removeItem(IDEMPOTENCY_STORAGE);
@@ -109,6 +115,7 @@ function ConstructingInner() {
       await fetch(`/api/businesses/${businessId}/provision`, { method: "POST" });
       const summary = await pollProvision(businessId);
       setProvisionStatus(summary?.provisionStatus);
+      setProgress(summary?.progress);
     } catch {
       setError("Retry failed. Try again in a moment.");
     } finally {
@@ -178,9 +185,16 @@ function ConstructingInner() {
         <p className="text-sm font-medium text-accent">Constructing</p>
         <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight">Your business is taking shape</h1>
         <p className="mt-3 text-sm text-muted">
-          {businessId ? provisionStatusCopy(provisionStatus) : "This usually takes a few seconds. Then you land in your command center."}
+          {businessId
+            ? progress?.detail ?? provisionStatusCopy(provisionStatus, progress)
+            : "This usually takes a few seconds. Then you land in your command center."}
         </p>
         <ConstructingQueueSplash labels={steps} paused={Boolean(error)} />
+        {businessId && progress && provisionStatus !== "ready" ? (
+          <div className="mt-8 text-left" data-testid="constructing-background-setup">
+            <ProvisionProgressStepper progress={progress} className="rounded-none border border-border bg-card/50 p-4" />
+          </div>
+        ) : null}
         {showRetry ? (
           <div className="mt-8 flex flex-col items-center gap-3">
             <Button variant="outline" disabled={retrying} onClick={() => void handleRetry()}>

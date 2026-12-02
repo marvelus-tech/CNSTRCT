@@ -2,12 +2,15 @@ import {
   provisionStatusTooltip,
   provisioningJobTooltip,
 } from "@/lib/agent/provision-labels";
+import type { ProvisionProgress } from "@/lib/agent/provision-progress";
 import type { ProvisionStatus, ProvisioningJobStatus, ProvisioningProvider } from "@/lib/types";
+import { ProvisionProgressStepper } from "@/components/provision-progress-stepper";
 import { cn } from "@/lib/utils";
 type BadgeBusiness = {
   provisionLabel?: string;
   provisionStatus?: string;
   provisionJobs?: { provider: string; status: string; label: string }[];
+  progress?: ProvisionProgress;
 };
 
 const pillBase =
@@ -62,7 +65,8 @@ export function ProvisionStatusBadges({ business }: { business: BadgeBusiness })
   const overallFailed = status === "failed" || status === "partial";
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5" role="status" aria-label="Workspace provisioning status">
+    <div className="mt-3 flex flex-col gap-3" role="status" aria-label="Business provisioning status">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       {business.provisionLabel ? (
         <span
           title={status ? provisionStatusTooltip(status) : business.provisionLabel}
@@ -89,6 +93,10 @@ export function ProvisionStatusBadges({ business }: { business: BadgeBusiness })
             );
           })}
         </span>
+      ) : null}
+      </div>
+      {status !== "ready" && business.progress ? (
+        <ProvisionProgressStepper progress={business.progress} compact className="rounded-none border border-border/60 bg-card/40 p-3" />
       ) : null}
     </div>
   );

@@ -20,6 +20,7 @@ import {
 import { WorkspaceOpsTabPanel, type WorkspaceOpsTab, OPS_TAB_ORDER } from "@/components/workspace/workspace-tabs";
 import { ConnectionsPanel } from "@/components/workspace/panels/connections-panel";
 import { ComputersPanel } from "@/components/workspace/panels/computers-panel";
+import { WorkspaceOrgoGateBanner } from "@/components/workspace/workspace-orgo-gate-banner";
 import { RoutinesPanel } from "@/components/workspace/panels/routines-panel";
 import { AuditPanel } from "@/components/workspace/panels/audit-panel";
 import { LeadsPanel } from "@/components/workspace/panels/leads-panel";
@@ -143,6 +144,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   const sitePath = `/b/${desk.business.slug}`;
   const opsActive = isOpsView(view) ? view : "connections";
+  const showOrgoGate = desk.provisioning != null && !desk.provisioning.orgoToolsReady;
 
   return (
     <div className="workspace-shell flex flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]">
@@ -178,6 +180,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
         <WorkspaceTopicHint orchestratorName={agent.name} />
         <WorkspaceBusinessIdentity businessName={desk.business.name} />
+        {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
         <div
           className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted"
           role="status"

@@ -25,6 +25,25 @@ test.describe("constructing queue splash", () => {
       });
     });
 
+    await page.route("**/api/businesses/*/provision", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          provisionStatus: "provisioning",
+          progress: {
+            headline: "Setting up your business",
+            detail: "Orgo is starting the remote workspace",
+            steps: [
+              { id: "composio", label: "Composio", state: "done" },
+              { id: "treg", label: "Treg", state: "done" },
+              { id: "orgo", label: "Orgo workspace", state: "active" },
+            ],
+          },
+        }),
+      });
+    });
+
     await page.route("**/api/profile", async (route) => {
       if (route.request().method() === "PUT") {
         await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
@@ -50,6 +69,25 @@ test.describe("constructing queue splash", () => {
 
     const later = await slot.innerText();
     expect([SECOND_LABEL_HOME, FIRST_LABEL]).toContain(later.trim());
+  });
+
+  test("shows background setup region while provisioning", async ({ page }) => {
+    await page.route("**/api/business", async (route) => {
+      if (route.request().method() !== "POST") {
+        await route.continue();
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ businessId: "e2e-constructing-business" }),
+      });
+    });
+    await page.goto("/constructing?template=home-services", { waitUntil: "domcontentloaded" });
+    const setup = page.getByTestId("constructing-background-setup");
+    await expect(setup).toBeVisible({ timeout: 15_000 });
+    await expect(setup.getByText("Background setup")).toBeVisible();
+    await expect(setup.getByText("Orgo workspace")).toBeVisible();
   });
 
   test("reduced motion avoids vertical exit animation", async ({ page }) => {
