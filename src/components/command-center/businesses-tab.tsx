@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Globe, MessageSquareText, MoreVertical } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { CommandCenterEmptyState } from "@/components/command-center/command-center-empty-state";
 import { CommandCenterLaunchChecklist } from "@/components/command-center/command-center-launch-checklist";
 import { ProvisionStatusBadges } from "@/components/command-center/provision-status-badges";
 import { customerDestroyBusinessBody, customerSafeOwnerError } from "@/lib/agent/customer-provisioning-copy";
@@ -390,15 +391,7 @@ function BusinessesPanel({
   }
 
   if (businesses?.length === 0) {
-    return (
-      <div className="mx-auto flex w-full max-w-lg flex-col items-center rounded-none border border-border bg-card px-4 py-10 text-center sm:px-8 sm:py-12">
-        <p className="hud-readout text-[11px] uppercase tracking-[0.2em] text-muted">No businesses yet</p>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight">Your command center is ready</h2>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          Start a new business when you want a fresh question set, matched paths, and a live workspace.
-        </p>
-      </div>
-    );
+    return <CommandCenterEmptyState />;
   }
 
   return (
@@ -495,17 +488,21 @@ export function BusinessesTab({
   onBusinessesRefresh?: () => void;
   showPlatformChecklist?: boolean;
 }) {
+  const showEmpty = !loading && !error && businesses?.length === 0;
+
   return (
     <>
       {showPlatformChecklist ? <CommandCenterLaunchChecklist /> : null}
-      <div className="mb-6 flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <p className="max-w-xl text-sm text-muted">
-          Every business you construct lives here. Open one to chat with its agents.
-        </p>
-        <div className="w-full shrink-0 sm:w-auto">
-          <StartNewBusinessButton />
+      {!showEmpty ? (
+        <div className="mb-6 flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <p className="max-w-xl text-sm text-muted">
+            Every business you construct lives here. Open one to chat with its agents.
+          </p>
+          <div className="w-full shrink-0 sm:w-auto">
+            <StartNewBusinessButton />
+          </div>
         </div>
-      </div>
+      ) : null}
       <BusinessesPanel
         highlightId={highlightId}
         businesses={businesses}
