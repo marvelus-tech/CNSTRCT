@@ -17,10 +17,18 @@ interface Card {
   pitch: string;
   name?: string;
   summary?: string;
+  riskLabel?: string;
+  capitalLabel?: string;
 }
 
 const CARD_ICONS: Record<string, string> = {
+  "content-clipping": "clip",
+  "marketplace-local-flip": "flip",
+  "marketplace-ship-flip": "ship",
+  "liquidation-reseller": "liquidation",
+  "amazon-influencer": "amazon",
   "home-services": "homeServices",
+  "gov-contract-broker": "gov",
   "mobile-detailing": "detailing",
   "estate-clearance": "estate",
 };
@@ -42,6 +50,23 @@ function CardIcon({ kind }: { kind: string }) {
         <ellipse cx="24" cy="24" rx="14" ry="5" stroke={stroke} strokeWidth="1" />
         <path d="M24 10V38" stroke={stroke} strokeWidth="1" />
         <path d="M10 24H38" stroke={stroke} strokeWidth="1" />
+      </svg>
+    );
+  }
+  if (kind === "clip") {
+    return (
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden className="text-foreground/80">
+        <rect x="14" y="10" width="20" height="28" rx="3" stroke={stroke} strokeWidth="1.25" />
+        <path d="M19 18H29M19 24H26" stroke={stroke} strokeWidth="1.25" />
+      </svg>
+    );
+  }
+  if (kind === "flip" || kind === "ship") {
+    return (
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden className="text-foreground/80">
+        <path d="M10 30H38L34 18H14L10 30Z" stroke={stroke} strokeWidth="1.25" strokeLinejoin="round" />
+        <circle cx="17" cy="32" r="2" stroke={stroke} strokeWidth="1.25" />
+        <circle cx="31" cy="32" r="2" stroke={stroke} strokeWidth="1.25" />
       </svg>
     );
   }
@@ -160,8 +185,8 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
       <main className="relative mx-auto max-w-6xl px-5 pb-16 pt-8">
         <div className="relative z-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Matched paths</p>
-          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-tight tracking-tight md:text-5xl">Three ways to start. Two are open today.</h1>
-          <p className="mt-3 max-w-xl text-muted">Live paths are personalized from your answers. Estate clearance stays closed until a later template.</p>
+          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-tight tracking-tight md:text-5xl">Six live paths. More on the way.</h1>
+          <p className="mt-3 max-w-xl text-muted">Live paths are personalized from your answers. Government contracting is educational and coming soon.</p>
         </div>
         {error ? (
           <p className="relative z-10 mt-6 text-sm text-danger">
@@ -176,7 +201,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
 
         <div className="relative mt-10 min-h-[420px] md:min-h-[380px]">
           <OpportunitySpaceField />
-          <div className="relative z-10 grid gap-5 md:grid-cols-3">
+          <div className="relative z-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {(cards ?? []).map((card, index) => {
               const iconKey = CARD_ICONS[card.id] ?? "estate";
               const isLive = card.live;
@@ -207,6 +232,20 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                       aria-hidden
                     />
                     <p className="mt-4 flex-1 text-sm leading-6 text-muted">{card.summary || card.pitch}</p>
+                    {card.riskLabel || card.capitalLabel ? (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {card.capitalLabel ? (
+                          <span className="rounded border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted">
+                            Capital: {card.capitalLabel}
+                          </span>
+                        ) : null}
+                        {card.riskLabel ? (
+                          <span className="rounded border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted">
+                            Risk: {card.riskLabel}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="mt-6 flex items-end justify-between gap-3">
                     {isLive ? (
@@ -232,7 +271,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
             })}
           </div>
         </div>
-        {cards === null ? <p className="relative z-10 mt-8 text-muted">Loading your three paths.</p> : null}
+        {cards === null ? <p className="relative z-10 mt-8 text-muted">Loading your paths.</p> : null}
       </main>
     </div>
   );

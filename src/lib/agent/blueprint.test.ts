@@ -39,3 +39,26 @@ test("orchestrator extras are delegate and list_leads", async () => {
   assert.ok(extras.includes("delegate"));
   assert.equal(extras.includes("shell"), false);
 });
+
+test("validateBlueprint passes for every shipped template including gov draft", async () => {
+  const { BLUEPRINTS, validateBlueprint } = await import("./blueprint");
+  const expected = [
+    "content-clipping",
+    "marketplace-local-flip",
+    "marketplace-ship-flip",
+    "liquidation-reseller",
+    "amazon-influencer",
+    "home-services",
+    "gov-contract-broker",
+    "mobile-detailing",
+    "estate-clearance",
+  ];
+  for (const templateId of expected) {
+    const blueprint = BLUEPRINTS[templateId];
+    assert.ok(blueprint, `missing blueprint ${templateId}`);
+    const check = validateBlueprint(blueprint);
+    assert.equal(check.ok, true, `${templateId}: ${!check.ok ? check.reason : ""}`);
+    const bizzie = blueprint.roles.find((role) => role.role === "orchestrator");
+    assert.equal(bizzie?.name, "Bizzie", templateId);
+  }
+});

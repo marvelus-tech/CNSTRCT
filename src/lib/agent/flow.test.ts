@@ -62,7 +62,7 @@ test("mobile detailing desk provisions Riley and Sam", async () => {
   await saveProfile(local);
   const card = detailingCardCopy(local);
   assert.match(card.summary, /Driveway Detail/);
-  assert.equal(TEMPLATES.find((t) => t.id === "mobile-detailing")?.live, true);
+  assert.equal(TEMPLATES.find((t) => t.id === "mobile-detailing")?.live, false);
 
   const desk = await openDesk(user.id, local, "mobile-detailing");
   assert.equal(desk.business.templateId, "mobile-detailing");

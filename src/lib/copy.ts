@@ -1,16 +1,42 @@
 import type { Capital, Profile, Space } from "./types";
+import { TEMPLATES } from "./templates";
 
 export function cityOf(location: string) {
   const city = location.split(",")[0]?.trim() ?? "";
   return city || "your area";
 }
 
-export type TemplateId = "home-services" | "mobile-detailing" | "estate-clearance";
+export const LIVE_TEMPLATE_IDS = [
+  "content-clipping",
+  "marketplace-local-flip",
+  "marketplace-ship-flip",
+  "liquidation-reseller",
+  "amazon-influencer",
+  "home-services",
+] as const;
+
+export type TemplateId = (typeof LIVE_TEMPLATE_IDS)[number] | "gov-contract-broker" | "mobile-detailing" | "estate-clearance";
 
 export function businessName(profile: Profile, templateId: TemplateId = "home-services") {
   const city = cityOf(profile.location);
-  if (templateId === "mobile-detailing") return `${city} Driveway Detail`;
-  return `${city} Home Match`;
+  switch (templateId) {
+    case "mobile-detailing":
+      return `${city} Driveway Detail`;
+    case "content-clipping":
+      return `${city} Clip Studio`;
+    case "marketplace-local-flip":
+      return `${city} Local Flip`;
+    case "marketplace-ship-flip":
+      return `${city} Ship Flip`;
+    case "liquidation-reseller":
+      return `${city} Liquidation Lab`;
+    case "amazon-influencer":
+      return `${city} Creator Reviews`;
+    case "gov-contract-broker":
+      return `${city} Gov Services Broker`;
+    default:
+      return `${city} Home Match`;
+  }
 }
 
 export function capitalPhrase(capital: Capital) {
@@ -54,39 +80,85 @@ function personalizeSuffix(profile: Profile, pitch: string) {
   return summary;
 }
 
-export function liveCardCopy(profile: Profile) {
+function cardForTemplate(profile: Profile, templateId: TemplateId, title: string, pitchCore: string) {
   const city = cityOf(profile.location);
-  const name = businessName(profile, "home-services");
+  const name = businessName(profile, templateId);
   const cash = capitalPhrase(profile.capital);
-  const pitch = `${name} connects homeowners in ${city} with local tradies and keeps a margin when a job is booked. You can start with ${cash}. There is no van and no inventory to buy.`;
+  const pitch = `${pitchCore} You can start with ${cash}. ${name} runs in ${city} with Bizzie as your only agent contact.`;
   return {
-    id: "home-services" as const,
-    live: true,
-    title: "Home services leads",
+    id: templateId,
+    live: true as const,
+    title,
     name,
     city,
     summary: personalizeSuffix(profile, pitch),
   };
+}
+
+export function liveCardCopy(profile: Profile) {
+  return cardForTemplate(
+    profile,
+    "home-services",
+    "Home services leads",
+    `${businessName(profile, "home-services")} connects homeowners with local tradies and keeps a margin when a job is booked.`,
+  );
 }
 
 export function detailingCardCopy(profile: Profile) {
-  const city = cityOf(profile.location);
-  const name = businessName(profile, "mobile-detailing");
-  const cash = capitalPhrase(profile.capital);
-  const pitch = `${name} books driveway details in ${city} and hands the job to mobile detailers who already own the gear. You keep the booking margin and can start with ${cash}. Capital is a hose and a borrowed driveway.`;
-  return {
-    id: "mobile-detailing" as const,
-    live: true,
-    title: "Mobile detailing bookings",
-    name,
-    city,
-    summary: personalizeSuffix(profile, pitch),
-  };
+  return cardForTemplate(
+    profile,
+    "mobile-detailing",
+    "Mobile detailing bookings",
+    `${businessName(profile, "mobile-detailing")} books driveway details and hands jobs to mobile detailers who own the gear. You keep the booking margin.`,
+  );
 }
 
 export function liveCardCopyForTemplate(profile: Profile, templateId: TemplateId) {
-  if (templateId === "mobile-detailing") return detailingCardCopy(profile);
-  return liveCardCopy(profile);
+  const template = TEMPLATES.find((item) => item.id === templateId);
+  const title = template?.title ?? templateId;
+  switch (templateId) {
+    case "mobile-detailing":
+      return detailingCardCopy(profile);
+    case "home-services":
+      return liveCardCopy(profile);
+    case "content-clipping":
+      return cardForTemplate(
+        profile,
+        templateId,
+        title,
+        "Your crew sources short clips, dedupes reposts, and drafts vertical edits for your approval.",
+      );
+    case "marketplace-local-flip":
+      return cardForTemplate(
+        profile,
+        templateId,
+        title,
+        "Scouts run pickup math on local deals; matchers draft relists and negotiation messages.",
+      );
+    case "marketplace-ship-flip":
+      return cardForTemplate(
+        profile,
+        templateId,
+        title,
+        "Scouts model freight on national deals; matchers draft buyer-safe listings.",
+      );
+    case "liquidation-reseller":
+      return cardForTemplate(
+        profile,
+        templateId,
+        title,
+        "Scouts watch pallets and comps; matchers draft live scripts or marketplace posts.",
+      );
+    case "amazon-influencer":
+      return cardForTemplate(
+        profile,
+        templateId,
+        title,
+        "Scouts track Creator Connections; matchers draft disclosed review scripts.",
+      );
+    default:
+      return liveCardCopy(profile);
+  }
 }
 
 export function siteCopy(profile: Profile, businessNameText: string, city: string, templateId: TemplateId = "home-services") {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { loadDesk } from "@/lib/desk";
+import { redactDeskForClient } from "@/lib/desk-redact";
 import { currentUser } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -16,5 +17,5 @@ export async function GET(request: Request) {
 
   const desk = await loadDesk(user.id, businessId);
   if (!desk) return NextResponse.json({ error: "Business not found." }, { status: 404 });
-  return NextResponse.json(desk);
+  return NextResponse.json(redactDeskForClient(desk));
 }

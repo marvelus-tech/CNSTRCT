@@ -108,6 +108,6 @@ test("opportunity recommendations stay available without billing", async () => {
   const parsed = parseProfile("preview", profileBody);
   assert.ok(!("error" in parsed));
   const cards = opportunityCardsForProfile(parsed);
-  assert.equal(cards.length, 3);
-  assert.equal(cards.filter((c) => c.live).length, 2);
+  assert.equal(cards.length, 9);
+  assert.equal(cards.filter((c) => c.live).length, 6);
 });

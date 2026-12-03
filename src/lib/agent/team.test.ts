@@ -56,7 +56,7 @@ test("a new blueprint provisions three roles without a code branch", async () =>
   const blueprint: BusinessBlueprint = {
     templateId: "fixture-desk",
     roles: [
-      role("Ada", "orchestrator", ["delegate", "list_leads"]),
+      role("Bizzie", "orchestrator", ["delegate", "list_leads"]),
       role("Bea", "scout", ["shell", "send_outreach"]),
       role("Cal", "matcher", ["list_leads", "send_match"]),
     ],
