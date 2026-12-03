@@ -88,12 +88,15 @@ The checked-in cron runs once daily (`0 6 * * *` UTC) so deployments pass on **V
 | `POST /api/business` | Fire-and-forget `runProvisioningWorkerPass()` right after create (P09). |
 | `POST /api/businesses/{id}/provision` | Owner retry from the constructing page or workspace. |
 | Vercel Cron `0 6 * * *` | Daily backup sweep in `vercel.json`. |
+| External scheduler (Hobby) | Optional `GET /api/cron/routines` every **15 minutes** with `Authorization: Bearer <CRON_SECRET>` so scheduled agent routines still run. Not in `vercel.json` on Hobby (see below). |
 
 **Optional external cron (recommended on Hobby for production Orgo/Treg/Composio):** Configure [cron-job.org](https://cron-job.org) or similar to `GET https://cnstrct-mu.vercel.app/api/cron/provisioning` every **5 to 15 minutes** with header `Authorization: Bearer <CRON_SECRET>`. This does not change `vercel.json`, so Hobby deploy rules stay satisfied.
 
-**If the project moves to Vercel Pro:** Replace the schedule in `vercel.json` with `*/5 * * * *`, redeploy, and remove or slow the external cron to avoid duplicate work. Worker responses are JSON only (job counts); provisioning metrics are not stored beyond audit rows.
+**Scheduled routines (`/api/cron/routines`):** On **Hobby**, keep **only** the provisioning cron in `vercel.json`. Vercel rejects sub-daily schedules, and a second in-project cron has caused preview **Resource provisioning failed** on the linked `bizos` project. Call routines from the same external scheduler (15-minute cadence) or hit the route manually in preview. On **Vercel Pro**, you may add a second `vercel.json` entry: `{ "path": "/api/cron/routines", "schedule": "*/15 * * * *" }` and drop the external routines job to avoid duplicate runs.
 
-**Do not** set a Hobby cron to `*/5 * * * *`. Vercel will reject the deployment.
+**If the project moves to Vercel Pro:** Replace the provisioning schedule in `vercel.json` with `*/5 * * * *`, add the routines cron above if desired, redeploy, and remove or slow external crons to avoid duplicate work. Worker responses are JSON only (job counts); provisioning metrics are not stored beyond audit rows.
+
+**Do not** set a Hobby cron to `*/5 * * * *` or `*/15 * * * *`. Vercel will reject the deployment.
 
 Epoch columns are `BIGINT`. Postgres `INTEGER` is 32-bit and cannot store `Date.now()`.
 
