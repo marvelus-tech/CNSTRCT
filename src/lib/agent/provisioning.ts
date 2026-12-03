@@ -2,6 +2,7 @@ import { composioUserId, orgoConfigured, tregCustomerTag } from "./adapters";
 import { provisionComposioForBusiness } from "./provision-composio";
 import { provisionOrgoForBusiness } from "./provision-orgo";
 import { provisionTregForBusiness } from "./provision-treg";
+import { maybeBootDesk } from "./desk-boot";
 import { maybeNotifyDeskReady } from "../email";
 import { mapProvisionProgress } from "./provision-progress";
 import { redactProvisioningError } from "./redact";
@@ -250,6 +251,7 @@ export async function refreshBusinessProvisionStatus(businessId: string) {
     provisionStatus: status,
     provisionError: failedJob?.lastError ?? null,
   });
+  await maybeBootDesk(businessId, { previousStatus, newStatus: status });
   await maybeNotifyDeskReady(businessId, { previousStatus, newStatus: status });
 }
 

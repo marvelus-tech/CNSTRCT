@@ -187,7 +187,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
             </Button>
           </div>
         </div>
-        <WorkspaceTopicHint orchestratorName={agent.name} />
+        <WorkspaceTopicHint orchestratorName={agent.name} templateId={desk?.business?.templateId} />
         <WorkspaceBusinessIdentity businessName={desk.business.name} />
         {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
       </header>

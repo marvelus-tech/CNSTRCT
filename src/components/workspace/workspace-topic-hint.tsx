@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 import { TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const STORAGE_KEY = "cnstrct.workspace.topic-hint.v2";
+const STORAGE_KEY = "cnstrct.workspace.topic-hint.v3";
 
 export type WorkspaceTopicHintProps = {
   /** Owner-facing orchestrator display name (e.g. Bizzie). */
   orchestratorName: string;
+  /** Business vertical; drives optional first-steps checklist. */
+  templateId?: string | null;
 };
 
-export function WorkspaceTopicHint({ orchestratorName }: WorkspaceTopicHintProps) {
+export function WorkspaceTopicHint({ orchestratorName, templateId }: WorkspaceTopicHintProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export function WorkspaceTopicHint({ orchestratorName }: WorkspaceTopicHintProps
   if (!visible) return null;
 
   const titleId = "workspace-topic-hint-title";
+  const showFlipChecklist = templateId === "marketplace-local-flip";
 
   return (
     <div className="workspace-topic-hint" role="note" aria-labelledby={titleId}>
@@ -46,6 +49,16 @@ export function WorkspaceTopicHint({ orchestratorName }: WorkspaceTopicHintProps
           You message <span className="font-medium text-foreground">{orchestratorName}</span> only. A new message closes
           open approvals for this business.
         </p>
+        {showFlipChecklist ? (
+          <details className="mt-2 text-sm text-muted">
+            <summary className="cursor-pointer font-medium text-foreground">First 15 minutes (local flip)</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">
+              <li>Connect Gmail under Connections if you plan to approve outreach later.</li>
+              <li>Open Computers and read Cole&apos;s starter notes (saved searches and flip math).</li>
+              <li>Approve cards when they appear; you handle photos and meetups.</li>
+            </ol>
+          </details>
+        ) : null}
       </div>
       <Button
         type="button"

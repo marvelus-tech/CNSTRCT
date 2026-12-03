@@ -93,6 +93,8 @@ Business creation enqueues Orgo, Treg, and Composio jobs in the same transaction
 
 **Scheduled routines (`/api/cron/routines`):** Same external pattern on Hobby. On **Vercel Pro**, restore `vercel.json` crons, for example provisioning `0 6 * * *` or `*/5 * * * *` plus routines `*/15 * * * *`, then remove duplicate external jobs.
 
+**Smoke:** `./scripts/smoke-routines-cron.sh` with `CRON_SECRET` set (paired with `scripts/smoke-pre-key.sh` for provisioning).
+
 **If the project moves to Vercel Pro:** Replace the provisioning schedule in `vercel.json` with `*/5 * * * *`, add the routines cron above if desired, redeploy, and remove or slow external crons to avoid duplicate work. Worker responses are JSON only (job counts); provisioning metrics are not stored beyond audit rows.
 
 **Do not** set a Hobby cron to `*/5 * * * *` or `*/15 * * * *`. Vercel will reject the deployment.

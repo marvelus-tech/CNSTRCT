@@ -42,6 +42,7 @@ export async function maybeNotifyDeskReady(
     businessName: business.name,
     workspaceUrl: `${siteBase}/workspace/${business.id}`,
     commandCenterUrl: `${siteBase}/command-center`,
+    templateId: business.templateId,
   });
 
   const result = await sendTransactional({
