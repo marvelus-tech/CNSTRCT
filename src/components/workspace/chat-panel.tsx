@@ -42,6 +42,7 @@ export function ChatPanel({
   ) => void;
 }) {
   const usage = computeWorkspaceUsage(desk, billing);
+  const businessId = desk.business?.id ?? "";
   const canSend = !busy && text.trim().length > 0;
   const routedTo = specialistNames(desk);
   const [crewOpen, setCrewOpen] = useState(false);
@@ -116,6 +117,7 @@ export function ChatPanel({
               <RowView
                 key={row.id}
                 row={row}
+                businessId={businessId}
                 agentName={item.name}
                 agentRole={item.role}
                 busy={busy}
@@ -129,6 +131,7 @@ export function ChatPanel({
             <RowView
               key={row.id}
               row={row}
+              businessId={businessId}
               agentName={agent.name}
               agentRole={agent.role}
               busy={busy}
@@ -205,6 +208,28 @@ export function ChatPanel({
         </p>
       </div>
     </section>
+  );
+}
+
+function ConnectionNeededCard({
+  row,
+  businessId,
+}: {
+  row: DeskPayload["agents"][number]["rows"][number];
+  businessId: string;
+}) {
+  const href = String(row.body.href ?? `/workspace/${businessId}#connections`);
+  return (
+    <article className="rounded-none border border-border bg-card p-4">
+      <p className="font-medium">{String(row.body.title ?? "Connection needed")}</p>
+      <p className="mt-2 text-sm leading-6 text-muted">{String(row.body.detail ?? "")}</p>
+      <Link
+        href={href}
+        className="mt-4 inline-flex text-sm font-medium text-accent underline-offset-4 hover:underline"
+      >
+        Open Connections
+      </Link>
+    </article>
   );
 }
 
@@ -297,12 +322,14 @@ function ApprovalCard({
 
 function RowView({
   row,
+  businessId,
   agentName,
   agentRole,
   busy,
   onDecide,
 }: {
   row: DeskPayload["agents"][number]["rows"][number];
+  businessId: string;
   agentName: string;
   agentRole: string;
   busy: boolean;
@@ -340,6 +367,9 @@ function RowView({
     return <p className="hud-readout text-center text-xs text-muted">{label}</p>;
   }
   if (row.kind === "card") {
+    if (row.body.card === "connection_needed") {
+      return <ConnectionNeededCard row={row} businessId={businessId} />;
+    }
     return <ApprovalCard row={row} busy={busy} onDecide={onDecide} />;
   }
   return null;

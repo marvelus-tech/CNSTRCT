@@ -61,6 +61,11 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
     return () => clearInterval(timer);
   }, [businessId, reload]);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.hash === "#connections") setView("connections");
+  }, []);
+
   const agent = desk?.agents.find((item) => item.role === "orchestrator") ?? desk?.agents[0];
 
   async function send() {

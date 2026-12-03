@@ -1,4 +1,5 @@
 import { getActionPolicy } from "../store";
+import { isPlatformTool, platformPolicyTitle } from "./platform-tools";
 
 /**
  * Adapted from grokbot-clone server/src/agent/tools.ts policyFor (MIT).
@@ -21,6 +22,10 @@ const GATED = new Set([
   "screenshot",
 ]);
 
+function gatedTool(toolName: string) {
+  return GATED.has(toolName) || isPlatformTool(toolName);
+}
+
 const TITLES: Record<string, string> = {
   send_outreach: "send a partnership email",
   send_match: "send a match introduction",
@@ -35,6 +40,7 @@ const TITLES: Record<string, string> = {
 };
 
 export function toolTitle(name: string) {
+  if (isPlatformTool(name)) return platformPolicyTitle(name);
   return TITLES[name] ?? name.replaceAll("_", " ");
 }
 
@@ -44,7 +50,7 @@ export async function policyFor(
   scope?: { businessId: string; agentId: string },
 ): Promise<{ decision: Decision; key: string; title: string }> {
   const title = toolTitle(toolName);
-  if (!GATED.has(toolName)) return { decision: "allow", key: toolName, title };
+  if (!gatedTool(toolName)) return { decision: "allow", key: toolName, title };
   const mode = scope ? await getActionPolicy(scope.businessId, scope.agentId, toolName) : null;
   if (mode === "blocked") return { decision: "block", key: toolName, title };
   if (mode === "always_allow") return { decision: "allow", key: toolName, title };

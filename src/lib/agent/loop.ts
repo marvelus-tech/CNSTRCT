@@ -229,6 +229,28 @@ async function processCalls(agentId: string, state: PendingState, trigger: Trigg
 
     // allow and always_allow both land here. Shell still goes through planCommand.
     const outcome = await runTool(call.name, args, { agent, business, city: business.city });
+    if (outcome.status === "connection_required" && outcome.connection) {
+      await appendRow(agentId, "card", {
+        card: "connection_needed",
+        title: outcome.connection.cardTitle,
+        detail: outcome.connection.cardDetail,
+        connectionKey: outcome.connection.connectionKey,
+        toolkitId: outcome.connection.toolkitId,
+        href: outcome.connection.connectionsHref,
+        status: "open",
+      });
+      await appendRow(agentId, "tool-result", {
+        tool: call.name,
+        callId: call.callId,
+        output: outcome.output,
+        status: "connection_required",
+        summary: outcome.summary,
+        args,
+      });
+      await markTool(agentId, call.rowId, "connection_required");
+      state.calls.shift();
+      continue;
+    }
     if (outcome.handoff && agent.role === "orchestrator") {
       const target = (await listAgents(business.id)).find((item) => item.role === outcome.handoff?.role);
       if (!target) {
