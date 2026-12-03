@@ -96,11 +96,42 @@ test.describe("workspace SI tabs", () => {
     await expect(page.getByText("Hello from e2e")).toBeVisible();
   });
 
+  test("connections tab scrolls the page, not an inner ops panel", async ({ page }) => {
+    const { businessId } = await provisionWorkspace(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
+
+    await page.getByRole("tab", { name: "Connections" }).click();
+    await expect(page.locator(".workspace-shell")).toHaveAttribute("data-workspace-scroll-mode", "page");
+
+    const opsRoot = page.getByTestId("workspace-ops-panel");
+    const connectionsPanel = page.locator("#workspace-ops-connections-panel");
+    await expect(connectionsPanel).toBeVisible();
+
+    await connectionsPanel.evaluate((el) => {
+      const spacer = document.createElement("div");
+      spacer.setAttribute("data-testid", "connections-scroll-spacer");
+      spacer.style.height = "2400px";
+      el.appendChild(spacer);
+    });
+
+    const opsOverflowY = await opsRoot.evaluate((el) => getComputedStyle(el).overflowY);
+    expect(opsOverflowY).toBe("visible");
+
+    const scrollYBefore = await page.evaluate(() => window.scrollY);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForFunction(() => window.scrollY > 0);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollYBefore);
+    expect(await opsRoot.evaluate((el) => el.scrollTop)).toBe(0);
+  });
+
   test("chat transcript scroll does not move shell header", async ({ page }) => {
     const { businessId } = await provisionWorkspace(page);
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".workspace-shell")).toHaveAttribute("data-workspace-scroll-mode", "chat");
 
     const shellHeader = page.locator(".workspace-shell > header");
     await expect(shellHeader).toBeVisible();

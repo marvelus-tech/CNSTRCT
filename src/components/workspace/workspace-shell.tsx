@@ -144,9 +144,13 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   const sitePath = `/b/${desk.business.slug}`;
   const opsActive = isOpsView(view) ? view : "connections";
   const showOrgoGate = desk.provisioning != null && !desk.provisioning.orgoToolsReady;
+  const scrollMode = view === "chat" ? "chat" : "page";
 
   return (
-    <div className="workspace-shell flex flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]">
+    <div
+      className="workspace-shell flex flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]"
+      data-workspace-scroll-mode={scrollMode}
+    >
       <header className="z-10 shrink-0 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
@@ -182,11 +186,20 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
       </header>
 
-      <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
+      <div
+        className={scrollMode === "chat" ? "workspace-stage min-h-0 flex-1" : "workspace-stage"}
+        data-testid="workspace-stage"
+      >
         <div className="workspace-stage__bezel">
           <WorkspaceIconRail view={view} onChange={setView} desk={desk} />
           <div className="workspace-stage__surface">
-            <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
+            <main
+              className={
+                scrollMode === "chat"
+                  ? "workspace-icon-frame__body flex min-h-0 flex-1 flex-col"
+                  : "workspace-icon-frame__body flex flex-col"
+              }
+            >
               {view === "chat" ? (
                 <div
                   role="tabpanel"
@@ -207,7 +220,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                   />
                 </div>
               ) : (
-                <div className="workspace-icon-frame__ops">
+                <div className="workspace-icon-frame__ops" data-testid="workspace-ops-panel">
                   {OPS_TAB_ORDER.map((tab) => (
                     <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={opsActive}>
                       {tab === "connections" ? (
