@@ -1,0 +1,230 @@
+import type { Business } from "../types";
+import { tregConfigured } from "./adapters";
+import { TREG_ROUTE_MAX_COST_MICRO } from "./treg";
+import type { ProspectFeature } from "./treg-prospect";
+
+/** Workspace ops tab deep link fragment for Connections setup copy. */
+export const CONNECTIONS_DEEP_LINK_FRAGMENT = "#connections";
+
+export type PlatformConnectionKey = "none" | "treg_platform" | "treg_budget";
+
+export type PlatformPolicyClass = "ask" | "allow";
+
+export interface PlatformToolDef {
+  id: string;
+  title: string;
+  description: string;
+  prospectFeature: ProspectFeature;
+  endpointId: string;
+  connection: PlatformConnectionKey;
+  policy: PlatformPolicyClass;
+  costHintMicro: number;
+  /** Connections catalog row id for owner setup hints. */
+  toolkitId: string;
+}
+
+const COMPANY_SEARCH_PROPS = {
+  q: { type: "string", description: "Search query." },
+  name: { type: "string" },
+  industry: { type: "string" },
+  technology: { type: "string" },
+  domain: { type: "string" },
+  country: { type: "string" },
+  limit: { type: "number" },
+};
+
+const COMPANY_ENRICH_PROPS = {
+  domain: { type: "string" },
+  website: { type: "string" },
+  name: { type: "string" },
+  linkedin_url: { type: "string" },
+  linkedin_handle: { type: "string" },
+  email: { type: "string" },
+};
+
+const PEOPLE_SEARCH_PROPS = {
+  q: { type: "string" },
+  company_domain: { type: "string" },
+  title: { type: "string" },
+  full_name: { type: "string" },
+  country: { type: "string" },
+  location: { type: "string" },
+  limit: { type: "number" },
+  keywords: { type: "string" },
+  cursor: { type: "string" },
+};
+
+const EMAIL_FIND_PROPS = {
+  domain: { type: "string" },
+  full_name: { type: "string" },
+  first_name: { type: "string" },
+  last_name: { type: "string" },
+  linkedin_url: { type: "string" },
+  linkedin_handle: { type: "string" },
+};
+
+const EMAIL_VERIFY_PROPS = {
+  email: { type: "string", description: "Address to verify." },
+};
+
+export const PLATFORM_TOOLS: Record<string, PlatformToolDef> = {
+  prospect_companies_search: {
+    id: "prospect_companies_search",
+    title: "search companies",
+    description: "Find companies via the prospecting API (costs credits). Owner approval required.",
+    prospectFeature: "companies-search",
+    endpointId: "treg.companies.search",
+    connection: "treg_budget",
+    policy: "ask",
+    costHintMicro: TREG_ROUTE_MAX_COST_MICRO["treg.companies.search"] ?? 300_000,
+    toolkitId: "prospecting",
+  },
+  prospect_companies_enrich: {
+    id: "prospect_companies_enrich",
+    title: "enrich a company",
+    description: "Firmographics for one company via the prospecting API. Owner approval required.",
+    prospectFeature: "companies-enrich",
+    endpointId: "treg.companies.enrich",
+    connection: "treg_budget",
+    policy: "ask",
+    costHintMicro: TREG_ROUTE_MAX_COST_MICRO["treg.companies.enrich"] ?? 250_000,
+    toolkitId: "prospecting",
+  },
+  prospect_people_search: {
+    id: "prospect_people_search",
+    title: "search people",
+    description: "Find people at a company via the prospecting API. Owner approval required.",
+    prospectFeature: "people-search",
+    endpointId: "treg.people.search",
+    connection: "treg_budget",
+    policy: "ask",
+    costHintMicro: TREG_ROUTE_MAX_COST_MICRO["treg.people.search"] ?? 100_000,
+    toolkitId: "prospecting",
+  },
+  prospect_email_find: {
+    id: "prospect_email_find",
+    title: "find a work email",
+    description: "Look up a work email via the prospecting API. Owner approval required.",
+    prospectFeature: "email-find",
+    endpointId: "treg.people.email.find",
+    connection: "treg_budget",
+    policy: "ask",
+    costHintMicro: TREG_ROUTE_MAX_COST_MICRO["treg.people.email.find"] ?? 150_000,
+    toolkitId: "prospecting",
+  },
+  prospect_email_verify: {
+    id: "prospect_email_verify",
+    title: "verify an email",
+    description: "Check deliverability via the prospecting API. Owner approval required.",
+    prospectFeature: "email-verify",
+    endpointId: "treg.people.email.verify",
+    connection: "treg_budget",
+    policy: "ask",
+    costHintMicro: TREG_ROUTE_MAX_COST_MICRO["treg.people.email.verify"] ?? 34_000,
+    toolkitId: "prospecting",
+  },
+};
+
+export const PLATFORM_TOOL_IDS = Object.keys(PLATFORM_TOOLS);
+
+/** Platform tools specialists may call (orchestrator stays delegate-only). */
+export const SPECIALIST_PLATFORM_TOOL_IDS = [...PLATFORM_TOOL_IDS];
+
+const SCHEMA_PROPS: Record<string, Record<string, { type: string; description?: string }>> = {
+  prospect_companies_search: COMPANY_SEARCH_PROPS,
+  prospect_companies_enrich: COMPANY_ENRICH_PROPS,
+  prospect_people_search: PEOPLE_SEARCH_PROPS,
+  prospect_email_find: EMAIL_FIND_PROPS,
+  prospect_email_verify: EMAIL_VERIFY_PROPS,
+};
+
+export function isPlatformTool(name: string) {
+  return name in PLATFORM_TOOLS;
+}
+
+export function platformToolDef(name: string): PlatformToolDef | null {
+  return PLATFORM_TOOLS[name] ?? null;
+}
+
+export function platformPolicyTitle(name: string) {
+  const def = PLATFORM_TOOLS[name];
+  if (!def) return name.replaceAll("_", " ");
+  const dollars = (def.costHintMicro / 1_000_000).toFixed(2);
+  return `${def.title} (up to about $${dollars} per call)`;
+}
+
+export function platformToolSchemas() {
+  return PLATFORM_TOOL_IDS.map((id) => {
+    const def = PLATFORM_TOOLS[id]!;
+    const properties = SCHEMA_PROPS[id] ?? {};
+    return {
+      type: "function" as const,
+      function: {
+        name: id,
+        description: def.description,
+        parameters: {
+          type: "object",
+          properties,
+          additionalProperties: false,
+        },
+      },
+    };
+  });
+}
+
+export type ConnectionRequiredPayload = {
+  connectionKey: PlatformConnectionKey;
+  toolkitId: string;
+  connectionsHref: string;
+  cardTitle: string;
+  cardDetail: string;
+  ownerMessage: string;
+};
+
+export type PlatformConnectionCheck =
+  | { ok: true }
+  | { ok: false; payload: ConnectionRequiredPayload };
+
+function connectionsPath(businessId: string) {
+  return `/workspace/${encodeURIComponent(businessId)}${CONNECTIONS_DEEP_LINK_FRAGMENT}`;
+}
+
+/** Resolve whether this business can run a platform tool (no throw). */
+export function checkPlatformConnection(business: Business, toolId: string): PlatformConnectionCheck {
+  const def = PLATFORM_TOOLS[toolId];
+  if (!def) return { ok: true };
+  const href = connectionsPath(business.id);
+  if (def.connection === "treg_budget" || def.connection === "treg_platform") {
+    if (!tregConfigured()) {
+      return {
+        ok: false,
+        payload: {
+          connectionKey: "treg_platform",
+          toolkitId: "prospecting",
+          connectionsHref: href,
+          cardTitle: "Prospecting needs platform setup",
+          cardDetail:
+            "Server keys for prospecting are missing on this deployment. Open Connections to see status, or ask your operator to finish platform setup.",
+          ownerMessage:
+            "I cannot run prospecting yet. Prospecting is not configured on this deployment. Open Connections in the workspace sidebar.",
+        },
+      };
+    }
+    if (business.tregBudgetStatus !== "set") {
+      return {
+        ok: false,
+        payload: {
+          connectionKey: "treg_budget",
+          toolkitId: "prospecting",
+          connectionsHref: href,
+          cardTitle: "Finish prospecting setup",
+          cardDetail:
+            "This business does not have a prospecting budget yet. Open Connections and wait for prospecting setup to complete, then try again.",
+          ownerMessage:
+            "I cannot run prospecting yet. Open Connections and finish prospecting setup for this business.",
+        },
+      };
+    }
+  }
+  return { ok: true };
+}

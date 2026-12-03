@@ -4,6 +4,9 @@ import { COMPUTER_LIMIT_SECONDS, SECONDS_PER_COMPUTER_CALL } from "./limits";
 import { addUsage, getAgent, listLeads } from "../store";
 import { deliverComposioSend } from "./adapters";
 import type { ToolContext } from "./contracts";
+import { checkPlatformConnection, isPlatformTool, platformToolDef, platformToolSchemas } from "./platform-tools";
+import { newId } from "../ids";
+import { runProspectCall } from "./treg-prospect";
 import {
   ensureWorkspace,
   execInSandbox,
@@ -16,9 +19,10 @@ import {
 export interface ToolOutcome {
   output: string;
   summary: string;
-  status: "done" | "error";
+  status: "done" | "error" | "connection_required";
   computer: boolean;
   handoff?: { role: string; task: string };
+  connection?: import("./platform-tools").ConnectionRequiredPayload;
 }
 
 const SCHEMAS = [
@@ -35,12 +39,12 @@ const SCHEMAS = [
 ];
 
 export function toolSchemas() {
-  return SCHEMAS;
+  return [...SCHEMAS, ...platformToolSchemas()];
 }
 
 export function toolSchemasFor(tools: string[]) {
   const allow = new Set(tools);
-  return SCHEMAS.filter((schema) => allow.has(schema.function.name));
+  return toolSchemas().filter((schema) => allow.has(schema.function.name));
 }
 
 async function charge(agentId: string) {
@@ -166,8 +170,52 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
           computer: true,
         };
       }
-      default:
-        return { output: `Unknown tool ${name}`, summary: "Unknown tool", status: "error", computer: false };
+      default: {
+        if (!isPlatformTool(name)) {
+          return { output: `Unknown tool ${name}`, summary: "Unknown tool", status: "error", computer: false };
+        }
+        const gate = checkPlatformConnection(ctx.business, name);
+        if (!gate.ok) {
+          return {
+            output: gate.payload.ownerMessage,
+            summary: "Connection required",
+            status: "connection_required",
+            computer: false,
+            connection: gate.payload,
+          };
+        }
+        const platformDef = platformToolDef(name);
+        if (!platformDef) {
+          return { output: `Unknown platform tool ${name}`, summary: "Unknown tool", status: "error", computer: false };
+        }
+        const result = await runProspectCall({
+          businessId: ctx.business.id,
+          userId: ctx.agent.userId,
+          feature: platformDef.prospectFeature,
+          body: { ...args },
+          idempotencyKey: newId("treg"),
+        });
+        if (!result.ok) {
+          const err = result.error ?? `HTTP ${result.status}`;
+          return {
+            output: `Prospecting call failed: ${err}`,
+            summary: "Prospecting failed",
+            status: "error",
+            computer: false,
+          };
+        }
+        const micro = result.costMicro ?? 0;
+        const text =
+          typeof result.output === "string"
+            ? result.output
+            : JSON.stringify(result.output, null, 2).slice(0, 8000);
+        return {
+          output: text,
+          summary: `Prospecting ok (${micro} micro)`,
+          status: "done",
+          computer: false,
+        };
+      }
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Tool failed";

@@ -1,4 +1,5 @@
 import type { AgentRole } from "../types";
+import { SPECIALIST_PLATFORM_TOOL_IDS } from "./platform-tools";
 
 /**
  * A business type is data: three roles, their tools, and their routines.
@@ -38,8 +39,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const COMPUTER = ["shell", "write_file", "read_file", "list_files", "screenshot"];
 
 export const ORCHESTRATOR_TOOLS = ["delegate", "list_leads"];
-export const SCOUT_TOOLS = [...COMPUTER, "send_outreach"];
-export const MATCHER_TOOLS = ["list_leads", ...COMPUTER, "send_match"];
+export const SCOUT_TOOLS = [...COMPUTER, "send_outreach", ...SPECIALIST_PLATFORM_TOOL_IDS];
+export const MATCHER_TOOLS = ["list_leads", ...COMPUTER, "send_match", ...SPECIALIST_PLATFORM_TOOL_IDS];
 
 const COMPUTER_OR_SEND = new Set([...COMPUTER, "send_outreach", "send_match", "spend"]);
 
