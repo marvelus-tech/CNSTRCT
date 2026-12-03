@@ -110,39 +110,39 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   if (!desk) {
     return (
-      <div className="workspace-shell flex flex-col bg-background">
+      <div className="workspace-shell flex min-h-dvh flex-col bg-background">
         <div className="grid min-h-0 flex-1 place-items-center text-muted">
           {error || "Loading your workspace."}
         </div>
-        <SiteFooter />
+        <SiteFooter className="shrink-0" />
       </div>
     );
   }
 
   if (!desk.profile) {
     return (
-      <div className="workspace-shell flex flex-col bg-background">
+      <div className="workspace-shell flex min-h-dvh flex-col bg-background">
         <WorkspaceEmpty
           title="No answers yet"
           body="The triage is how BizOS learns what fits you."
           href="/triage"
           label="Start the questions"
         />
-        <SiteFooter />
+        <SiteFooter className="shrink-0" />
       </div>
     );
   }
 
   if (!desk.business || !agent) {
     return (
-      <div className="workspace-shell flex flex-col bg-background">
+      <div className="workspace-shell flex min-h-dvh flex-col bg-background">
         <WorkspaceEmpty
           title="No business yet"
           body="Pick the live home-services path to generate a site and wake the agents."
           href="/opportunities"
           label="See the three paths"
         />
-        <SiteFooter />
+        <SiteFooter className="shrink-0" />
       </div>
     );
   }
@@ -192,20 +192,11 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
       </header>
 
-      <div
-        className={scrollMode === "chat" ? "workspace-stage min-h-0 flex-1" : "workspace-stage"}
-        data-testid="workspace-stage"
-      >
+      <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
         <div className="workspace-stage__bezel">
           <WorkspaceIconRail view={view} onChange={setView} desk={desk} />
           <div className="workspace-stage__surface">
-            <main
-              className={
-                scrollMode === "chat"
-                  ? "workspace-icon-frame__body flex min-h-0 flex-1 flex-col"
-                  : "workspace-icon-frame__body flex flex-col"
-              }
-            >
+            <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
               {view === "chat" ? (
                 <div
                   role="tabpanel"
