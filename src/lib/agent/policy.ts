@@ -1,5 +1,5 @@
 import { getActionPolicy } from "../store";
-import { isPlatformTool, platformPolicyTitle } from "./platform-tools";
+import { isPlatformTool, isResearchTool, platformPolicyTitle, researchPolicyDecision } from "./platform-tools";
 
 /**
  * Adapted from grokbot-clone server/src/agent/tools.ts policyFor (MIT).
@@ -47,13 +47,19 @@ export function toolTitle(name: string) {
 export async function policyFor(
   _userId: string,
   toolName: string,
-  scope?: { businessId: string; agentId: string },
+  scope?: { businessId?: string; agentId?: string; args?: Record<string, unknown> },
 ): Promise<{ decision: Decision; key: string; title: string }> {
   const title = toolTitle(toolName);
   if (!gatedTool(toolName)) return { decision: "allow", key: toolName, title };
-  const mode = scope ? await getActionPolicy(scope.businessId, scope.agentId, toolName) : null;
+  const mode =
+    scope?.businessId && scope?.agentId
+      ? await getActionPolicy(scope.businessId, scope.agentId, toolName)
+      : null;
   if (mode === "blocked") return { decision: "block", key: toolName, title };
   if (mode === "always_allow") return { decision: "allow", key: toolName, title };
+  if (isResearchTool(toolName)) {
+    return { decision: researchPolicyDecision(toolName, scope?.args), key: toolName, title };
+  }
   return { decision: "ask", key: toolName, title };
 }
 

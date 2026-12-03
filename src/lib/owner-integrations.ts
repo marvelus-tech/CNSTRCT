@@ -1,6 +1,6 @@
-import { composioConfigured, tregConfigured, type ConnectionState } from "@/lib/agent/adapters";
+import { composioConfigured, orgoConfigured, tregConfigured, type ConnectionState } from "@/lib/agent/adapters";
 import type { Business } from "@/lib/types";
-export type OwnerIntegrationCatalogId = "gmail" | "prospecting" | "meta_facebook";
+export type OwnerIntegrationCatalogId = "gmail" | "prospecting" | "web_research" | "meta_facebook";
 
 export type CapabilityRowState = ConnectionState | "coming_soon";
 
@@ -19,6 +19,7 @@ export type OwnerIntegrationRow = {
 type OwnerIntegrationsContext = {
   business: Business | null;
   composioConfigured: boolean;
+  orgoConfigured?: boolean;
   gmailApps: Array<{
     toolkit: string;
     state: ConnectionState;
@@ -26,7 +27,7 @@ type OwnerIntegrationsContext = {
   }>;
 };
 
-const OWNER_INTEGRATION_CATALOG: Array<
+export const OWNER_INTEGRATION_CATALOG: Array<
   Omit<OwnerIntegrationRow, "state" | "summary">
 > = [
   {
@@ -48,11 +49,21 @@ const OWNER_INTEGRATION_CATALOG: Array<
     phase: "live",
   },
   {
+    id: "web_research",
+    toolkit: "web_research",
+    title: "Web research",
+    kicker: "Public pages",
+    mission:
+      "Read public pages when agent computers are ready. This is not Marketplace posting and not a shell command.",
+    connectable: false,
+    phase: "live",
+  },
+  {
     id: "meta_facebook",
     toolkit: "meta_facebook",
     title: "Meta / Facebook",
-    kicker: "Research",
-    mission: "Page and ads APIs for market research, not Marketplace purchases yet.",
+    kicker: "Research APIs",
+    mission: "Page and ads APIs for market research. This does not automate Marketplace.",
     connectable: false,
     phase: "coming_soon",
   },
@@ -87,6 +98,30 @@ function prospectingStateAndSummary(business: Business | null): { state: Capabil
   };
 }
 
+function webResearchStateAndSummary(
+  business: Business | null,
+  orgoKey: boolean,
+): { state: CapabilityRowState; summary: string } {
+  if (!orgoKey) {
+    return {
+      state: "not_configured",
+      summary: "Agent computers are not configured on this deployment. Web research stays off until they are.",
+    };
+  }
+  if (!business?.orgoComputerId) {
+    return {
+      state: "not_connected",
+      summary:
+        "Web research unlocks when agent computers finish setup. This reads public pages only; it does not post to Marketplace.",
+    };
+  }
+  return {
+    state: "connected",
+    summary:
+      "Web research can read public pages. Off-allowlist URLs still wait for your approval. This is not Marketplace automation.",
+  };
+}
+
 function gmailSummary(state: CapabilityRowState): string {
   if (!composioConfigured()) {
     return "Gmail send is not configured on this deployment.";
@@ -104,12 +139,16 @@ export function buildOwnerIntegrationRows(ctx: OwnerIntegrationsContext): OwnerI
   const gmail = gmailRow(ctx);
   const gmailState = gmail?.state ?? (ctx.composioConfigured ? "not_connected" : "not_configured");
   const prospect = prospectingStateAndSummary(ctx.business);
+  const research = webResearchStateAndSummary(ctx.business, ctx.orgoConfigured ?? orgoConfigured());
   return OWNER_INTEGRATION_CATALOG.map((row) => {
     if (row.id === "gmail") {
       return { ...row, state: gmailState, summary: gmailSummary(gmailState) };
     }
     if (row.id === "prospecting") {
       return { ...row, state: prospect.state, summary: prospect.summary };
+    }
+    if (row.id === "web_research") {
+      return { ...row, state: research.state, summary: research.summary };
     }
     return { ...row, state: "coming_soon" as const, summary: row.mission };
   });

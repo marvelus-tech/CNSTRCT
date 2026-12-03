@@ -14,6 +14,7 @@ import {
 } from "./platform-tools";
 import { newId } from "../ids";
 import { runProspectCall } from "./treg-prospect";
+import { runWebResearch } from "./web-research";
 import {
   ensureWorkspace,
   execInSandbox,
@@ -223,6 +224,24 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
         }
         const platformDef = platformToolDef(name);
         if (!platformDef) {
+          return { output: `Unknown platform tool ${name}`, summary: "Unknown tool", status: "error", computer: false };
+        }
+        if (platformDef.kind === "research") {
+          const result = await runWebResearch({
+            url: String(args.url ?? ""),
+            query: args.query != null ? String(args.query) : undefined,
+          });
+          if (!result.ok) {
+            return { output: result.error, summary: "Research failed", status: "error", computer: false };
+          }
+          return {
+            output: result.output,
+            summary: result.allowlisted ? "Page read (allowlisted)" : "Page read (approved)",
+            status: "done",
+            computer: false,
+          };
+        }
+        if (!platformDef.prospectFeature) {
           return { output: `Unknown platform tool ${name}`, summary: "Unknown tool", status: "error", computer: false };
         }
         const result = await runProspectCall({
