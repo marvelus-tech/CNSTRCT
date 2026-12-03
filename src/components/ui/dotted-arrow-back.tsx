@@ -1,31 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const DOT_MATRIX_ACTION_HEIGHT_CLASS = "h-11";
 
-/** Thin line chevron — same 1px crosshair language as the landing hero void. */
-function HudLineChevron({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn("relative inline-block h-[0.875rem] w-[0.875rem] shrink-0 sm:h-4 sm:w-4", className)}
-      aria-hidden
-    >
-      <span
-        className="absolute right-[8%] top-[22%] h-px w-[88%] origin-right -rotate-[54deg] bg-current opacity-[0.72]"
-        aria-hidden
-      />
-      <span
-        className="absolute right-[8%] bottom-[22%] h-px w-[88%] origin-right rotate-[54deg] bg-current opacity-[0.72]"
-        aria-hidden
-      />
-    </span>
-  );
-}
-
 /**
- * Back control: HUD tabular type (triage “3 of 7” readout) + crosshair line arrow.
+ * Back control: HUD tabular type (triage “3 of 7” readout) + Lucide chevron.
  */
 export function DottedArrowBack({
   className,
@@ -50,7 +32,11 @@ export function DottedArrowBack({
       )}
       {...props}
     >
-      <HudLineChevron className="text-foreground/70 transition-[transform,color] duration-200 group-hover:-translate-x-0.5 group-hover:text-foreground" />
+      <ChevronLeft
+        className="h-5 w-5 shrink-0 text-foreground/70 transition-[transform,color] duration-200 group-hover:-translate-x-0.5 group-hover:text-foreground"
+        strokeWidth={1.5}
+        aria-hidden
+      />
       {showLabel ? <span>{label}</span> : null}
     </button>
   );

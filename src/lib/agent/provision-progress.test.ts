@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import {
+  CUSTOMER_PROVISION_HEADLINE_READY,
+  CUSTOMER_PROVISION_HEADLINE_SETTING_UP,
+} from "./customer-provisioning-copy";
 import { mapProvisionProgress, orgoSpecialistToolsReady } from "./provision-progress";
 
 test("mapProvisionProgress orders composio, treg, orgo", () => {
@@ -48,6 +52,22 @@ test("partial status uses Almost there headline", () => {
   ]);
   assert.equal(progress.headline, "Almost there");
   assert.match(progress.steps[1]?.subtitle ?? "", /prospecting/i);
+});
+
+test("ready and provisioning headlines use biz voice", () => {
+  const ready = mapProvisionProgress("ready", [
+    { provider: "composio", status: "succeeded" },
+    { provider: "treg", status: "succeeded" },
+    { provider: "orgo", status: "succeeded" },
+  ]);
+  assert.equal(ready.headline, CUSTOMER_PROVISION_HEADLINE_READY);
+
+  const fresh = mapProvisionProgress("provisioning", [
+    { provider: "composio", status: "pending" },
+    { provider: "treg", status: "pending" },
+    { provider: "orgo", status: "pending" },
+  ]);
+  assert.equal(fresh.headline, CUSTOMER_PROVISION_HEADLINE_SETTING_UP);
 });
 
 test("orgoSpecialistToolsReady requires succeeded", () => {

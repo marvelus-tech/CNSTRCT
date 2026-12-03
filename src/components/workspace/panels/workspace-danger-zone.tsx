@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { customerSafeOwnerError } from "@/lib/agent/customer-provisioning-copy";
+import { customerDestroyError, customerSafeOwnerError } from "@/lib/agent/customer-provisioning-copy";
 import { Button } from "@/components/ui/button";
 
 export function WorkspaceDangerZone({
@@ -29,10 +29,7 @@ export function WorkspaceDangerZone({
     if (!response.ok) {
       const json = (await response.json().catch(() => null)) as { error?: string } | null;
       onError(
-        customerSafeOwnerError(
-          json?.error || "",
-          "We couldn't remove this business right now. It was kept so you can try again.",
-        ),
+        customerSafeOwnerError(json?.error || "", customerDestroyError("generic")),
       );
       setBusy(false);
       return;
@@ -50,7 +47,7 @@ export function WorkspaceDangerZone({
         </p>
         {confirming ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <p className="text-xs text-foreground">Remove this business permanently?</p>
+            <p className="text-xs text-foreground">Remove this biz permanently?</p>
             <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row">
               <Button
                 type="button"
@@ -70,7 +67,7 @@ export function WorkspaceDangerZone({
                 disabled={busy}
                 onClick={() => void deleteBusiness()}
               >
-                {busy ? "Deleting…" : "Yes, delete this business"}
+                {busy ? "Deleting…" : "Yes, delete this biz"}
               </Button>
             </div>
           </div>
@@ -82,7 +79,7 @@ export function WorkspaceDangerZone({
             className="rounded-none"
             onClick={() => setConfirming(true)}
           >
-            Delete this business
+            Delete this biz
           </Button>
         )}
       </div>

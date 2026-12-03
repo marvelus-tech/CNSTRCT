@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CUSTOMER_CTA_BUILD_BIZ } from "@/lib/agent/customer-provisioning-copy";
 import { Wordmark } from "@/components/wordmark";
 import { OpportunitySpaceField } from "@/components/opportunity-space-field";
 import { draftToProfileBody, isTriageDraftComplete, loadTriageDraft } from "@/lib/triage-draft";
@@ -218,7 +219,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                             ? "Starting up…"
                             : signedIn === false
                               ? "Sign in to start"
-                              : "Start this business"}
+                              : CUSTOMER_CTA_BUILD_BIZ}
                         </Button>
                       </div>
                     ) : (

@@ -1,6 +1,14 @@
 import type { IntegrationId } from "@/lib/deployment-integrations-types";
 import type { ProvisioningJobStatus, ProvisioningProvider } from "../types";
 
+/** Primary CTA for starting / building a venture from owner UI. */
+export const CUSTOMER_CTA_BUILD_BIZ = "Build biz";
+
+export const CUSTOMER_PROVISION_HEADLINE_SETTING_UP = "Setting up your biz";
+export const CUSTOMER_PROVISION_HEADLINE_READY = "Your biz is ready";
+export const CUSTOMER_CONSTRUCT_ERROR = "Could not build this biz.";
+export const CUSTOMER_PRE_BUSINESS_QUEUE_LABEL = "Saving your biz…";
+
 /** Canonical owner-facing step labels (never vendor product names). */
 export const CUSTOMER_STEP_LABELS: Record<ProvisioningProvider, string> = {
   composio: "Team tools",
@@ -11,7 +19,7 @@ export const CUSTOMER_STEP_LABELS: Record<ProvisioningProvider, string> = {
 const VENDOR_WORD_RE = /\b(Orgo|Composio|Treg)\b/gi;
 
 const DESTROY_GENERIC =
-  "We couldn't remove this business right now. It was kept so you can try again.";
+  "We couldn't remove this biz right now. It was kept so you can try again.";
 
 export type CustomerDestroyFailure =
   | "not_found"
@@ -25,15 +33,15 @@ export type CustomerDestroyFailure =
 export function customerDestroyError(code: CustomerDestroyFailure): string {
   switch (code) {
     case "not_found":
-      return "Business not found.";
+      return "Biz not found.";
     case "composio":
-      return "We couldn't disconnect team tools. This business was kept. Try again.";
+      return "We couldn't disconnect team tools. This biz was kept. Try again.";
     case "legacy_orgo":
-      return "We couldn't release agent computers. This business was kept. Try again.";
+      return "We couldn't release agent computers. This biz was kept. Try again.";
     case "unsafe_computer_id":
-      return "We couldn't verify agent computer ids. This business was kept.";
+      return "We couldn't verify agent computer ids. This biz was kept.";
     case "missing_orgo_key":
-      return "Agent computers are still on file and couldn't be removed. This business was kept.";
+      return "Agent computers are still on file and couldn't be removed. This biz was kept.";
     case "generic":
     default:
       return DESTROY_GENERIC;
@@ -45,7 +53,7 @@ export function looksLikeVendorOrApiLeak(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return false;
   const allowlisted = new Set([
-    "Business not found.",
+    "Biz not found.",
     "The sample business stays.",
     "Sign in first.",
     customerDestroyError("composio"),
@@ -58,7 +66,7 @@ export function looksLikeVendorOrApiLeak(text: string): boolean {
   if (VENDOR_WORD_RE.test(trimmed)) return true;
   if (/\b(GET|POST|PUT|DELETE|PATCH)\s+\//i.test(trimmed)) return true;
   if (/\/api\/|connected_accounts|tool_router/i.test(trimmed)) return true;
-  if (/This business was kept|could not be removed/i.test(trimmed)) return true;
+  if (/This (business|biz) was kept|could not be removed/i.test(trimmed)) return true;
   return false;
 }
 
@@ -84,7 +92,7 @@ export function customerStepBlurb(
     case "composio":
       return "Connecting apps your agents can use (e.g. Gmail).";
     case "treg":
-      return "Turning on research and lead tools for this business.";
+      return "Turning on research and lead tools for this biz.";
     case "orgo":
       return "Starting secure computers where your agents work.";
     default:
@@ -93,7 +101,7 @@ export function customerStepBlurb(
 }
 
 export function customerDestroyBusinessBody(): string {
-  return "This permanently removes this business, its agents, connected apps, prospecting limits, and agent computers. This cannot be undone.";
+  return "This permanently removes this biz, its agents, connected apps, prospecting limits, and agent computers. This cannot be undone.";
 }
 
 /** Strip vendor names from strings that may appear in owner UI (errors, tooltips). */

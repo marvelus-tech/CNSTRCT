@@ -2,28 +2,18 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ConstructingQueueSplash } from "@/components/constructing-queue-splash";
-import { ProvisionProgressStepper } from "@/components/provision-progress-stepper";
 import { Button } from "@/components/ui/button";
-import type { ProvisionProgress } from "@/lib/agent/provision-progress";
+import {
+  CUSTOMER_CONSTRUCT_ERROR,
+  CUSTOMER_PRE_BUSINESS_QUEUE_LABEL,
+  CUSTOMER_PROVISION_HEADLINE_READY,
+  CUSTOMER_PROVISION_HEADLINE_SETTING_UP,
+} from "@/lib/agent/customer-provisioning-copy";
+import type { ProvisionProgress, ProvisionProgressStep } from "@/lib/agent/provision-progress";
 import { Wordmark } from "@/components/wordmark";
 import { syncTriageFromClient } from "@/lib/triage-sync";
-
-const STEPS_BY_TEMPLATE: Record<string, readonly string[]> = {
-  "home-services": [
-    "Blueprint from your answers",
-    "Public site and lead form",
-    "Your founding bots",
-    "Routines and approval cards",
-  ],
-  "mobile-detailing": [
-    "Blueprint from your answers",
-    "Public booking page and lead form",
-    "Your founding bots",
-    "Routines and approval cards",
-  ],
-};
 
 const MIN_MS = 5000;
 const IDEMPOTENCY_STORAGE = "cnstrct.construct.idempotency.v1";
@@ -43,19 +33,31 @@ function constructIdempotencyKey(template: string) {
   return `construct:${template}:${Date.now()}`;
 }
 
+function activeProvisionStepIndex(steps: ProvisionProgressStep[]): number {
+  const active = steps.findIndex((step) => step.state === "active");
+  if (active >= 0) return active;
+  const waiting = steps.findIndex((step) => step.state === "waiting");
+  if (waiting >= 0) return waiting;
+  for (let i = steps.length - 1; i >= 0; i -= 1) {
+    const step = steps[i];
+    if (step?.state === "done" || step?.state === "skipped") return i;
+  }
+  return 0;
+}
+
 function provisionStatusCopy(status: string | undefined, progress?: ProvisionProgress) {
   if (progress?.headline) return progress.headline;
   switch (status) {
     case "ready":
-      return "Your business is ready.";
+      return `${CUSTOMER_PROVISION_HEADLINE_READY}.`;
     case "failed":
       return "Almost there";
     case "partial":
       return "Some steps need attention.";
     case "provisioning":
-      return "Setting up your business.";
+      return `${CUSTOMER_PROVISION_HEADLINE_SETTING_UP}.`;
     default:
-      return "Setting up your business.";
+      return `${CUSTOMER_PROVISION_HEADLINE_SETTING_UP}.`;
   }
 }
 
@@ -63,7 +65,6 @@ function ConstructingInner() {
   const router = useRouter();
   const params = useSearchParams();
   const template = params.get("template") || "home-services";
-  const steps = STEPS_BY_TEMPLATE[template] ?? STEPS_BY_TEMPLATE["home-services"]!;
   const [error, setError] = useState("");
   const [paywallCode, setPaywallCode] = useState("");
   const [businessId, setBusinessId] = useState<string | null>(null);
@@ -161,10 +162,10 @@ function ConstructingInner() {
       const json = (await response.json()) as { businessId?: string; error?: string; code?: string };
       const elapsed = Date.now() - started;
       const wait = Math.max(0, MIN_MS - elapsed);
-      await new Promise((resolve) => window.setTimeout(resolve, wait));
+      await new Promise((resolve) => setTimeout(resolve, wait));
       if (cancelled) return;
       if (!response.ok || !json.businessId) {
-        setError(json.error || "Could not construct this business.");
+        setError(json.error || CUSTOMER_CONSTRUCT_ERROR);
         setPaywallCode(json.code || "");
         return;
       }
@@ -177,6 +178,18 @@ function ConstructingInner() {
       cancelled = true;
     };
   }, [template]);
+
+  const queueLabels = useMemo(() => {
+    if (businessId && progress?.steps?.length) {
+      return progress.steps.map((step) => step.label);
+    }
+    return [CUSTOMER_PRE_BUSINESS_QUEUE_LABEL];
+  }, [businessId, progress?.steps]);
+
+  const queueActiveIndex = useMemo(() => {
+    if (!businessId || !progress?.steps?.length) return undefined;
+    return activeProvisionStepIndex(progress.steps);
+  }, [businessId, progress?.steps]);
 
   const showRetry =
     businessId && (provisionStatus === "failed" || provisionStatus === "partial" || provisionStatus === "provisioning");
@@ -194,15 +207,15 @@ function ConstructingInner() {
         <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight">Your business is taking shape</h1>
         <p className="mt-3 text-sm text-muted">
           {businessId
-            ? progress?.detail ?? provisionStatusCopy(provisionStatus, progress)
+            ? provisionStatusCopy(provisionStatus, progress)
             : "This usually takes a few seconds. Then you land in your command center."}
         </p>
-        <ConstructingQueueSplash labels={steps} paused={Boolean(error)} />
-        {businessId && progress && provisionStatus !== "ready" ? (
-          <div className="mt-8 text-left" data-testid="constructing-background-setup">
-            <ProvisionProgressStepper progress={progress} className="rounded-none border border-border bg-card/50 p-4" />
-          </div>
-        ) : null}
+        <ConstructingQueueSplash
+          labels={queueLabels}
+          paused={Boolean(error)}
+          activeIndex={queueActiveIndex}
+          orgoSubstep={businessId ? progress?.orgoSubstep : undefined}
+        />
         {showFailedPanel ? (
           <div
             className="mt-6 rounded-none border border-danger/30 bg-danger/5 p-4 text-left"

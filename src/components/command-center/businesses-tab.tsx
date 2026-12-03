@@ -6,7 +6,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CommandCenterEmptyState } from "@/components/command-center/command-center-empty-state";
 import { CommandCenterLaunchChecklist } from "@/components/command-center/command-center-launch-checklist";
 import { ProvisionStatusBadges } from "@/components/command-center/provision-status-badges";
-import { customerDestroyBusinessBody, customerSafeOwnerError } from "@/lib/agent/customer-provisioning-copy";
+import {
+  CUSTOMER_CTA_BUILD_BIZ,
+  customerDestroyBusinessBody,
+  customerDestroyError,
+  customerSafeOwnerError,
+} from "@/lib/agent/customer-provisioning-copy";
 import type { ProvisionProgress } from "@/lib/agent/provision-progress";
 import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/types";
@@ -61,7 +66,7 @@ function BusinessSkeleton() {
 export function StartNewBusinessButton({ size = "default" }: { size?: "default" | "lg" }) {
   return (
     <Button size={size} className="w-full sm:w-auto" asChild>
-      <Link href={START_NEW_HREF}>Start new business</Link>
+      <Link href={START_NEW_HREF}>{CUSTOMER_CTA_BUILD_BIZ}</Link>
     </Button>
   );
 }
@@ -179,7 +184,7 @@ function DestroyBusinessDialog({
             className="border-danger text-danger hover:bg-danger/10"
             onClick={onConfirm}
           >
-            {busy ? "Destroying…" : "Destroy business"}
+            {busy ? "Destroying…" : "Destroy biz"}
           </Button>
         </div>
       </dialog>
@@ -286,10 +291,7 @@ function BusinessCardMenu({
     setBusy(false);
     if (!response.ok) {
       setError(
-        customerSafeOwnerError(
-          json.error || "",
-          "We couldn't remove this business right now. It was kept so you can try again.",
-        ),
+        customerSafeOwnerError(json.error || "", customerDestroyError("generic")),
       );
       return;
     }
@@ -340,7 +342,7 @@ function BusinessCardMenu({
                   setError("");
                 }}
               >
-                Destroy business
+                Destroy biz
               </button>
             </li>
           </ul>

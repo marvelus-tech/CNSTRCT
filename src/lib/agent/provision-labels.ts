@@ -34,7 +34,7 @@ export function customerProvisionError(
     return "Prospecting isn't enabled for this environment.";
   }
   if (/empty.*budget|daily_cap|budget.*required/i.test(lower)) {
-    return "We couldn't set up prospecting limits for this business. Try again.";
+    return "We couldn't set up prospecting limits for this biz. Try again.";
   }
   if (
     provider === "orgo" ||
@@ -73,7 +73,7 @@ export function provisionStatusLabel(status: ProvisionStatus): string {
     case "provisioning":
     case "pending":
     default:
-      return "Setting up business";
+      return "Setting up biz";
   }
 }
 
@@ -89,13 +89,13 @@ export function provisioningJobLabel(provider: ProvisioningProvider, status: Pro
 export function provisionStatusTooltip(status: ProvisionStatus): string {
   switch (status) {
     case "ready":
-      return "Your business finished setup. Team tools, prospecting, and agent computers are connected (or were skipped when not configured).";
+      return "Your biz finished setup. Team tools, prospecting, and agent computers are connected (or were skipped when not configured).";
     case "failed":
       return "One or more setup steps failed. Use Try again from the card or constructing page until this shows Ready.";
     case "partial":
       return "Some steps finished but at least one failed. The setup stepper shows which capability needs attention.";
     case "provisioning":
-      return "We're still setting up your business: team tools, prospecting, and agent computers.";
+      return "We're still setting up your biz: team tools, prospecting, and agent computers.";
     case "pending":
     default:
       return "Business setup is queued. Your first visit or background jobs will start team tools, prospecting, and agent computers.";
