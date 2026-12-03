@@ -13,7 +13,7 @@ export function deskReadyEmailContent(input: DeskReadyEmailInput) {
   const subject = `Your ${input.businessName} workspace is ready`;
   const pinLine =
     input.templateId === "marketplace-local-flip"
-      ? "Cole left starter notes (saved searches and flip math) in your workspace."
+      ? "Cole left starter notes (saved searches and flip math) in Pins."
       : "";
   const text = [
     `Your BizOS workspace for ${input.businessName} is ready.`,

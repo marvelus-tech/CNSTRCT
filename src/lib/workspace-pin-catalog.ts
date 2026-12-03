@@ -1,0 +1,43 @@
+import { LIVE_TEMPLATE_IDS } from "@/lib/copy";
+
+export type PinOwnerRole = "scout" | "matcher";
+
+export type WorkspacePinCatalogEntry = {
+  rel: string;
+  title: string;
+  description: string;
+  ownerRole: PinOwnerRole;
+};
+
+const CATALOG: Record<string, WorkspacePinCatalogEntry[]> = {
+  "content-clipping": [
+    { rel: "notes/niche.md", title: "Clip niche", description: "Angles and credit rules for your city.", ownerRole: "scout" },
+    { rel: "notes/clips-queue.md", title: "Clip queue", description: "Source ideas waiting for edit QA.", ownerRole: "scout" },
+  ],
+  "marketplace-local-flip": [
+    { rel: "notes/saved-searches.md", title: "Saved searches", description: "Keywords and radius around your city.", ownerRole: "scout" },
+    { rel: "notes/flip-math.md", title: "Flip math", description: "Ask, resale, pickup, and margin table.", ownerRole: "scout" },
+    { rel: "notes/photo-shot-list.md", title: "Photo shot list", description: "What you shoot before anything goes live.", ownerRole: "scout" },
+    { rel: "notes/relist-drafts.md", title: "Relist drafts", description: "Listing copy waiting on your approval.", ownerRole: "matcher" },
+  ],
+  "marketplace-ship-flip": [
+    { rel: "notes/ship-flip.md", title: "Ship flip worksheet", description: "Freight, fees, and landed cost rows.", ownerRole: "scout" },
+  ],
+  "liquidation-reseller": [
+    { rel: "notes/pallets.md", title: "Pallet watch", description: "Lots, max bids, and channels.", ownerRole: "scout" },
+  ],
+  "amazon-influencer": [
+    { rel: "notes/creator-watch.md", title: "Creator watch", description: "Products, gaps, and disclosure status.", ownerRole: "scout" },
+  ],
+  "home-services": [
+    { rel: "notes/tradies.md", title: "Tradie partners", description: "Partnership drafts for your city.", ownerRole: "scout" },
+  ],
+};
+
+export function pinCatalogForTemplate(templateId: string): WorkspacePinCatalogEntry[] {
+  return CATALOG[templateId] ?? [];
+}
+
+export function allTemplatesHavePinCatalog() {
+  return LIVE_TEMPLATE_IDS.every((id) => pinCatalogForTemplate(id).length > 0);
+}

@@ -1,10 +1,19 @@
 import type { Agent } from "../types";
+import {
+  DEFAULT_FLIP_MIN_MARGIN_PCT,
+  DEFAULT_FLIP_RADIUS_KM,
+  FLIP_PACK_REL,
+  FLIP_PHOTO_CHECKLIST,
+  flipPackJson,
+  type FlipPackSettings,
+} from "../flip-pack";
 import { writeSandboxFile } from "./sandbox";
 
 export type WorkspaceSeedContext = {
   templateId: string;
   city: string;
   businessName: string;
+  flipPack?: FlipPackSettings;
 };
 
 type SeedWriter = (ctx: WorkspaceSeedContext) => { rel: string; content: string }[];
@@ -34,24 +43,36 @@ const SEEDS: Record<string, (ctx: WorkspaceSeedContext) => { rel: string; conten
       content: `# Clip queue\n\n| Source | Dedupe | Hook idea |\n| --- | --- | --- |\n| (add candidate) | pending | |\n`,
     },
   ],
-  "marketplace-local-flip": (ctx) => [
+  "marketplace-local-flip": (ctx) => {
+    const pack = ctx.flipPack ?? {
+      city: ctx.city,
+      radiusKm: DEFAULT_FLIP_RADIUS_KM,
+      minMarginPct: DEFAULT_FLIP_MIN_MARGIN_PCT,
+    };
+    const photoLines = FLIP_PHOTO_CHECKLIST.map((line) => `- ${line}`).join("\n");
+    return [
+    {
+      rel: FLIP_PACK_REL,
+      content: flipPackJson(pack),
+    },
     {
       rel: "notes/saved-searches.md",
-      content: `# Saved search ideas near ${ctx.city}\n\n- Radius: start 15–25 km\n- Keywords: couch, dresser, tools, "must go", moving sale\n- Filter: under comps by at least 25%\n`,
+      content: `# Saved search ideas near ${pack.city}\n\n- Radius: ${pack.radiusKm} km max\n- Minimum margin: ${pack.minMarginPct}%\n- Keywords: couch, dresser, tools, "must go", moving sale\n`,
     },
     {
       rel: "notes/flip-math.md",
-      content: `# Flip math (owner approves every buy)\n\n| Item | Ask | Resale est. | Pickup cost | Margin |\n| --- | --- | --- | --- | --- |\n| | | | fuel + time | |\n`,
+      content: `# Flip math (owner approves every buy)\n\n| Item | Ask | Resale est. | Pickup cost | Margin |\n| --- | --- | --- | --- | --- |\n| | | | fuel + time | target ${pack.minMarginPct}%+ |\n`,
     },
     {
       rel: "notes/photo-shot-list.md",
-      content: `# Photo shot list (you take these)\n\n- Wide shot in good light\n- Close-up of defects\n- Label or brand plate\n- Honest condition line for the listing\n`,
+      content: `# Photo shot list (you take these)\n\n${photoLines}\n`,
     },
     {
       rel: "notes/relist-drafts.md",
       content: `# Relist drafts\n\n${ctx.businessName} — matcher drafts land here for approval.\n`,
     },
-  ],
+  ];
+  },
   "marketplace-ship-flip": (ctx) => [
     {
       rel: "notes/ship-flip.md",

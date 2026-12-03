@@ -51,7 +51,7 @@ test.describe("workspace SI tabs", () => {
     await expect(stage.locator(".workspace-icon-rail")).toBeVisible();
     const iconRail = stage.getByRole("tablist", { name: "Workspace" });
     await expect(iconRail).toHaveAttribute("aria-orientation", "horizontal");
-    await expect(iconRail.getByRole("tab")).toHaveCount(7);
+    await expect(iconRail.getByRole("tab")).toHaveCount(8);
 
     const chatTab = page.locator("#workspace-icon-chat-tab");
     await expect(chatTab).toHaveAttribute("aria-selected", "true");
@@ -76,6 +76,10 @@ test.describe("workspace SI tabs", () => {
     await composer.fill("Hello from e2e");
     await page.locator(".workspace-chat-composer__send").click();
     await expect(page.getByText("Hello from e2e")).toBeVisible({ timeout: 15_000 });
+
+    await page.getByRole("tab", { name: "Pins", exact: true }).click();
+    await expect(page.getByText("Pins your crew maintains")).toBeVisible();
+    await expect(page.locator("#workspace-ops-pins-tab")).toHaveAttribute("aria-selected", "true");
 
     await page.getByRole("tab", { name: "Connections" }).click();
     const connectionsTab = page.locator("#workspace-ops-connections-tab");

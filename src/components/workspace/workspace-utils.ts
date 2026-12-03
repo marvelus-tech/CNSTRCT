@@ -1,5 +1,6 @@
 import { countActionableConnections } from "@/components/workspace/workspace-connections-catalog";
 import type { DeskPayload } from "@/lib/desk";
+import { pinsUnseenCount } from "@/lib/workspace-pin-visit";
 
 export type WorkspaceBillingStatus = {
   configured?: boolean;
@@ -124,10 +125,12 @@ export function specialistNames(desk: DeskPayload): string {
 }
 
 export function opsTabBadge(
-  tab: "connections" | "computers" | "routines" | "tasks" | "audit" | "leads",
+  tab: "connections" | "pins" | "computers" | "routines" | "tasks" | "audit" | "leads",
   desk: DeskPayload,
 ): number | null {
   switch (tab) {
+    case "pins":
+      return desk.business ? pinsUnseenCount(desk.business.id, desk.pins) : null;
     case "connections": {
       const pending = countActionableConnections(desk);
       return pending > 0 ? pending : null;

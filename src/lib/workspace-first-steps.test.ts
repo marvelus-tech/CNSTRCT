@@ -24,7 +24,7 @@ test("every live template has a first-15-minutes checklist", () => {
     const blob = [checklist.summaryTitle, ...checklist.steps].join("\n");
     assert.doesNotMatch(blob, EM_DASH, `em dash in ${templateId}`);
     assert.doesNotMatch(blob, DESK, `"desk" in ${templateId}`);
-    assert.match(blob, /Connections|Computers|Routines|Approve/i);
+    assert.match(blob, /Connections|Pins|Routines|Approve/i);
     assert.ok(blob.includes(scout), `scout name in ${templateId}`);
     assert.ok(blob.includes(matcher), `matcher name in ${templateId}`);
   }

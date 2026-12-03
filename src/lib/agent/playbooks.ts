@@ -89,11 +89,11 @@ export function contentClippingMatcherRoutinePrompt(): string {
 // --- marketplace-local-flip ---
 
 export function marketplaceLocalFlipScoutInstructions(ctx: PlaybookContext): string {
-  return `Hunt underpriced local marketplace listings near ${ctx.city}. Run pickup math: resale estimate minus pickup time and fuel must clear a margin. Sell with emotion in notes; buy with math in numbers. Save comps on your computer. Owner approves every message and purchase.`;
+  return `Hunt underpriced local marketplace listings near ${ctx.city}. Read notes/flip-pack.json for radius and minimum margin. Run pickup math: resale estimate minus ask minus pickup must clear the margin. When recommending a buy, call spend with itemLabel, askUsd, resaleUsd, pickupUsd, distanceKm, and amountUsd equal to askUsd. Sell with emotion in notes; buy with math in numbers. Save comps on your computer. Owner approves every message and purchase.`;
 }
 
 export function marketplaceLocalFlipScoutRoutinePrompt(ctx: PlaybookContext): string {
-  return `Scan saved local search ideas around ${ctx.city}, pick one listing, and save landed-cost math in notes/flip-math.md. Do not message sellers yet.`;
+  return `Scan saved local search ideas around ${ctx.city}, pick one listing within flip-pack radius, save landed-cost math in notes/flip-math.md, and if you would recommend a buy use spend with full flip fields. Do not message sellers yet.`;
 }
 
 export function marketplaceLocalFlipMatcherInstructions(ctx: PlaybookContext): string {
