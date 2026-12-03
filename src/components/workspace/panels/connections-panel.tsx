@@ -2,6 +2,7 @@
 
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceCapabilityRow } from "@/components/workspace/workspace-capability-row";
+import { WorkspaceModelProviderRow } from "@/components/workspace/workspace-model-provider-row";
 import {
   AGENT_CAPABILITY_META,
   capabilityPrimaryCta,
@@ -56,6 +57,17 @@ export function ConnectionsPanel({
 
   return (
     <div className="space-y-4 text-sm">
+      <section aria-labelledby="workspace-connections-ai-model">
+        <p id="workspace-connections-ai-model" className="hud-readout text-muted">
+          AI model
+        </p>
+        <ul className="mt-2 space-y-2">
+          <WorkspaceModelProviderRow provider={desk.modelProvider} />
+        </ul>
+      </section>
+
+      <hr className="workspace-connections-hairline border-0 border-t border-border" />
+
       <section aria-labelledby="workspace-connections-agent-capabilities">
         <p id="workspace-connections-agent-capabilities" className="hud-readout text-muted">
           Agent capabilities

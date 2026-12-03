@@ -7,7 +7,7 @@ export type AgentCapabilityConnection = {
 };
 import { mapSeq } from "./seq";
 import { COMPUTER_LIMIT_SECONDS, TOKEN_LIMIT } from "./agent/limits";
-import { modelMode } from "./agent/model";
+import { getModelProviderSummary, modelMode } from "./agent/model";
 import { mapProvisionProgress, orgoSpecialistToolsReady } from "./agent/provision-progress";
 import { ensureTeamShape } from "./agent/provision";
 import { computerSnapshot } from "./agent/sandbox";
@@ -127,6 +127,7 @@ export async function loadDesk(userId: string, businessId?: string) {
       tokensUsed: agent.tokensUsed,
     })),
     modelMode: modelMode(),
+    modelProvider: getModelProviderSummary(),
     composioConfigured: keySet,
     limits: { tokens: TOKEN_LIMIT, computerSeconds: COMPUTER_LIMIT_SECONDS },
     provisioning: business

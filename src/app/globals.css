@@ -1996,6 +1996,12 @@ h4 {
   pointer-events: none;
 }
 
+.workspace-model-provider__wordmark {
+  height: 1rem;
+  max-width: 100%;
+  color: var(--foreground);
+}
+
 .workspace-capability-state {
   display: inline-flex;
   align-items: center;

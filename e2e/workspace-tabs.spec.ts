@@ -40,6 +40,7 @@ test.describe("workspace SI tabs", () => {
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
 
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("status", { name: "Active model provider" })).toHaveCount(0);
 
     const businessIdentity = page.getByTestId("workspace-business-identity");
     await expect(businessIdentity).toBeVisible();
@@ -79,6 +80,8 @@ test.describe("workspace SI tabs", () => {
     await page.getByRole("tab", { name: "Connections" }).click();
     const connectionsTab = page.locator("#workspace-ops-connections-tab");
     await expect(connectionsTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("AI model", { exact: true })).toBeVisible();
+    await expect(page.getByText("Scripted demo replies on this environment.")).toBeVisible();
     await expect(page.getByText("Agent capabilities")).toBeVisible();
     await expect(page.getByText("Agent Mail")).toBeVisible();
     await expect(page.getByText("Agent Pay")).toBeVisible();

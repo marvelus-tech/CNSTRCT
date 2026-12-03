@@ -92,3 +92,47 @@ export function countActionableConnections(desk: DeskPayload): number {
 export function ownerGmailRow(desk: DeskPayload) {
   return desk.connections.apps.find((item) => item.toolkit === "gmail") ?? null;
 }
+
+export type ModelProviderPayload = DeskPayload["modelProvider"];
+
+const MOCK_MODEL_SETUP_HINT =
+  "Set XAI_API_KEY (preferred) or OPENAI_API_KEY on Vercel Production and redeploy for live agents.";
+
+export function modelProviderStateLabel(provider: ModelProviderPayload): string {
+  if (!provider.live) return "Demo";
+  return "Live";
+}
+
+export function modelProviderStatePillClass(provider: ModelProviderPayload): string {
+  const base = "workspace-capability-state";
+  if (!provider.live) return `${base} workspace-capability-state--muted`;
+  return `${base} workspace-capability-state--connected`;
+}
+
+export function modelProviderCopy(provider: ModelProviderPayload): {
+  kicker: string;
+  title: string;
+  summary: string;
+  setupHint?: string;
+} {
+  if (provider.vendor === "xai") {
+    return {
+      kicker: "AI model",
+      title: "Grok",
+      summary: "Powers Bizzie and your crew.",
+    };
+  }
+  if (provider.vendor === "openai") {
+    return {
+      kicker: "AI model",
+      title: "OpenAI",
+      summary: "Powers Bizzie and your crew via OpenAI.",
+    };
+  }
+  return {
+    kicker: "AI model",
+    title: "Demo model",
+    summary: "Scripted demo replies on this environment.",
+    setupHint: MOCK_MODEL_SETUP_HINT,
+  };
+}

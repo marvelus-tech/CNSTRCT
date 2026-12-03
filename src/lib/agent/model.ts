@@ -270,8 +270,29 @@ function liveConfigured() {
   return null;
 }
 
+export type ModelProviderSummary = {
+  mode: "mock" | "xai" | "openai";
+  vendor: "mock" | "xai" | "openai";
+  modelId: string | null;
+  live: boolean;
+};
+
+/** Server-side model status for workspace Connections (no client env reads). */
+export function getModelProviderSummary(): ModelProviderSummary {
+  const live = liveConfigured();
+  if (!live) {
+    return { mode: "mock", vendor: "mock", modelId: null, live: false };
+  }
+  return {
+    mode: live.vendor,
+    vendor: live.vendor,
+    modelId: live.model,
+    live: true,
+  };
+}
+
 export function modelMode(): "mock" | "xai" | "openai" {
-  return liveConfigured()?.vendor ?? "mock";
+  return getModelProviderSummary().mode;
 }
 
 export async function callModel(input: ModelInput, schemas: unknown[]): Promise<ModelResult> {
