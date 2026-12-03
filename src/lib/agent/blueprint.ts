@@ -1,9 +1,12 @@
 import type { AgentRole } from "../types";
-import { SPECIALIST_PLATFORM_TOOL_IDS } from "./platform-tools";
+import { PLATFORM_TOOL_IDS } from "./platform-tools";
 
 /**
  * A business type is data: three roles, their tools, and their routines.
  * openDesk looks up a blueprint. It does not grow a new branch per template.
+ *
+ * Runtime tool lists = PLATFORM_TOOLS (all specialists) + per-role extras.
+ * Orchestrator extras are delegate and list_leads only.
  */
 
 export interface BlueprintContext {
@@ -38,11 +41,34 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const COMPUTER = ["shell", "write_file", "read_file", "list_files", "screenshot"];
 
-export const ORCHESTRATOR_TOOLS = ["delegate", "list_leads"];
-export const SCOUT_TOOLS = [...COMPUTER, "send_outreach", ...SPECIALIST_PLATFORM_TOOL_IDS];
-export const MATCHER_TOOLS = ["list_leads", ...COMPUTER, "send_match", ...SPECIALIST_PLATFORM_TOOL_IDS];
+/** Per-role tools beyond the shared platform registry. */
+export const ORCHESTRATOR_TOOL_EXTRAS = ["delegate", "list_leads"];
+export const SCOUT_TOOL_EXTRAS = [...COMPUTER, "send_outreach"];
+export const MATCHER_TOOL_EXTRAS = ["list_leads", ...COMPUTER, "send_match"];
+
+const ROLE_TOOL_EXTRAS: Record<AgentRole, readonly string[]> = {
+  orchestrator: ORCHESTRATOR_TOOL_EXTRAS,
+  scout: SCOUT_TOOL_EXTRAS,
+  matcher: MATCHER_TOOL_EXTRAS,
+};
 
 const COMPUTER_OR_SEND = new Set([...COMPUTER, "send_outreach", "send_match", "spend"]);
+const PLATFORM_TOOL_SET = new Set(PLATFORM_TOOL_IDS);
+
+function dedupeTools(tools: readonly string[]) {
+  return [...new Set(tools)];
+}
+
+/** Merge role extras with platform tools for specialists. */
+export function toolsForRole(role: AgentRole): string[] {
+  const extras = ROLE_TOOL_EXTRAS[role];
+  if (role === "orchestrator") return dedupeTools(extras);
+  return dedupeTools([...extras, ...PLATFORM_TOOL_IDS]);
+}
+
+export function roleToolExtras(role: AgentRole): readonly string[] {
+  return ROLE_TOOL_EXTRAS[role];
+}
 
 export function validateBlueprint(blueprint: BusinessBlueprint): { ok: true } | { ok: false; reason: string } {
   if (blueprint.roles.length !== 3) return { ok: false, reason: "A blueprint needs exactly three roles." };
@@ -51,6 +77,9 @@ export function validateBlueprint(blueprint: BusinessBlueprint): { ok: true } | 
   const orchestrator = orchestrators[0]!;
   if (orchestrator.tools.some((tool) => COMPUTER_OR_SEND.has(tool))) {
     return { ok: false, reason: "The orchestrator cannot send, spend, or use a computer." };
+  }
+  if (orchestrator.tools.some((tool) => PLATFORM_TOOL_SET.has(tool))) {
+    return { ok: false, reason: "The orchestrator cannot call platform tools." };
   }
   for (const role of blueprint.roles) {
     if (!role.name.trim() || !role.specialty.trim()) return { ok: false, reason: `${role.role} needs a name and specialty.` };
@@ -70,7 +99,7 @@ function orchestratorRole(scoutName: string, matcherName: string): RoleBlueprint
     specialty: "Routes the owner's requests to the specialists",
     instructions: ({ businessName, city }) =>
       `You are Bizzie, the only agent the owner talks to at ${businessName} in ${city}. Delegate partner research to ${scoutName} and lead matching to ${matcherName}. You cannot send email, spend money, or touch a computer. Bring their drafts back and wait for the owner.`,
-    tools: ORCHESTRATOR_TOOLS,
+    tools: toolsForRole("orchestrator"),
     routines: [
       {
         name: "Morning owner brief",
@@ -95,7 +124,7 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         specialty: "Finds local tradies and drafts partnership email",
         instructions: (ctx) =>
           `Find tradies who work in ${ctx.city}. Save notes on your computer. Draft one partnership email. The owner approves every command and every send. Never spend money.`,
-        tools: SCOUT_TOOLS,
+        tools: toolsForRole("scout"),
         routines: [
           {
             name: "Weekday tradie sweep",
@@ -113,7 +142,7 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         specialty: "Reads homeowner leads and drafts introductions",
         instructions: (ctx) =>
           `Read homeowner leads for ${ctx.city}. Save a short match note. Draft one introduction. The owner approves every command and every send. Example leads are not real customers.`,
-        tools: MATCHER_TOOLS,
+        tools: toolsForRole("matcher"),
         routines: [
           {
             name: "New lead check",
@@ -142,7 +171,7 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         specialty: "Finds mobile detailers and drafts shop email",
         instructions: (ctx) =>
           `Find mobile detailers who serve ${ctx.city}. Save notes on your computer. Draft one shop partnership email. The owner approves every command and every send. Never spend money.`,
-        tools: SCOUT_TOOLS,
+        tools: toolsForRole("scout"),
         routines: [
           {
             name: "Weekday detailer sweep",
@@ -160,7 +189,7 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         specialty: "Reads driveway bookings and drafts introductions",
         instructions: (ctx) =>
           `Read driveway booking leads for ${ctx.city}. Save a short match note. Draft one introduction. The owner approves every command and every send. Example leads are not real customers.`,
-        tools: MATCHER_TOOLS,
+        tools: toolsForRole("matcher"),
         routines: [
           {
             name: "New booking check",
@@ -189,7 +218,7 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         specialty: "Drafts pickup-partner notes for house clearances",
         instructions: (ctx) =>
           `Draft pickup-partner notes for house clearances in ${ctx.city}. The owner approves every command and every send.`,
-        tools: SCOUT_TOOLS,
+        tools: toolsForRole("scout"),
         routines: [
           {
             name: "Pickup partner sweep",
@@ -206,7 +235,7 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         specialty: "Drafts marketplace listings after the owner approves",
         instructions: (ctx) =>
           `Read clearance leads for ${ctx.city} and draft a listing. Do not post it. The owner approves every command and every send.`,
-        tools: MATCHER_TOOLS,
+        tools: toolsForRole("matcher"),
         routines: [
           {
             name: "Listing draft check",
@@ -228,10 +257,4 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
 
 export function blueprintFor(templateId: string): BusinessBlueprint | null {
   return BLUEPRINTS[templateId] ?? null;
-}
-
-export function toolsForRole(role: AgentRole): string[] {
-  if (role === "orchestrator") return ORCHESTRATOR_TOOLS;
-  if (role === "scout") return SCOUT_TOOLS;
-  return MATCHER_TOOLS;
 }
