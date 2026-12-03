@@ -1702,14 +1702,6 @@ h4 {
   overflow: hidden;
 }
 
-.workspace-agent-tabs__tab:disabled {
-  cursor: default;
-}
-
-.workspace-agent-tabs__tab--active:disabled {
-  opacity: 1;
-}
-
 .workspace-icon-frame__body {
   display: flex;
   flex: 1;

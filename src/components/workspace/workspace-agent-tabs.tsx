@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { ChevronDown } from "lucide-react";
 import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
 import type { DeskPayload } from "@/lib/desk";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,7 @@ function modelStatusDot(modelMode: DeskPayload["modelMode"]): { label: string; c
   return null;
 }
 
-/** Light segmented row for desk agents; orchestrator is the active command thread. */
+/** Single orchestrator control; toggles the crew roster tray. */
 export function WorkspaceAgentTabs({
   desk,
   orchestratorId,
@@ -31,58 +31,38 @@ export function WorkspaceAgentTabs({
   crewOpen: boolean;
   onCrewToggle: () => void;
 }) {
-  const tablistId = useId();
+  const orchestrator = desk.agents.find((item) => item.id === orchestratorId) ?? desk.agents[0];
   const status = modelStatusDot(modelMode);
+  const trayId = `${crewToggleId}-tray`;
+  const crewLabel = crewOpen ? `Hide crew for ${orchestrator.name}` : `Show crew for ${orchestrator.name}`;
 
   return (
-    <div className="workspace-agent-tabs mt-3 flex flex-wrap items-center gap-2">
-      <div
-        id={tablistId}
-        role="tablist"
-        aria-label="Business agents"
-        className="workspace-agent-tabs__list inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-md border border-border bg-muted/40 p-0.5"
-      >
-        {desk.agents.map((item) => {
-          const selected = item.id === orchestratorId;
-          const disabled = !selected;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              id={`workspace-agent-tab-${item.id}`}
-              aria-selected={selected}
-              disabled={disabled}
-              title={disabled ? "Messages go to your chief of staff only" : undefined}
-              className={cn(
-                "workspace-agent-tabs__tab inline-flex min-h-9 items-center gap-1.5 rounded-[calc(var(--workspace-icon-squircle)-2px)] px-2.5 py-1.5 text-sm font-medium transition-colors motion-reduce:transition-none",
-                selected
-                  ? "workspace-agent-tabs__tab--active border border-border bg-card text-foreground shadow-sm"
-                  : "border border-transparent text-muted opacity-70",
-              )}
-            >
-              <WorkspaceBotHex role={item.role} mini />
-              <span className="truncate">{item.name}</span>
-              {selected && status ? (
-                <span
-                  className={cn("size-1.5 shrink-0 rounded-full", status.className)}
-                  title={status.label}
-                  aria-label={status.label}
-                />
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+    <div className="workspace-agent-tabs mt-3">
       <button
         type="button"
         id={crewToggleId}
         aria-expanded={crewOpen}
-        aria-controls={`${crewToggleId}-tray`}
+        aria-controls={trayId}
+        aria-label={crewLabel}
         onClick={onCrewToggle}
-        className="workspace-chat-capsule__pill workspace-agent-tabs__crew min-h-9 shrink-0 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-sm hover:bg-muted/30"
+        className="workspace-chat-capsule__pill inline-flex min-h-9 w-full max-w-full items-center gap-2 border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground shadow-sm hover:bg-muted/30 motion-reduce:transition-none sm:w-auto"
       >
-        Crew
+        <WorkspaceBotHex role={orchestrator.role} mini />
+        <span className="truncate">{orchestrator.name}</span>
+        {status ? (
+          <span
+            className={cn("size-1.5 shrink-0 rounded-full", status.className)}
+            title={status.label}
+            aria-label={status.label}
+          />
+        ) : null}
+        <ChevronDown
+          className={cn(
+            "ml-auto size-4 shrink-0 text-muted transition-transform motion-reduce:transition-none sm:ml-0",
+            crewOpen && "rotate-180",
+          )}
+          aria-hidden
+        />
       </button>
     </div>
   );
