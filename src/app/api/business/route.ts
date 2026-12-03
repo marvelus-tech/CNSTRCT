@@ -5,6 +5,7 @@ import { openDesk } from "@/lib/agent/provision";
 import { kickProvisioningAfterBusinessCreate, provisionSummary } from "@/lib/agent/provisioning";
 import { currentUser } from "@/lib/session";
 import { getBusinessByCreateIdempotencyKey, getProfile, listAgents } from "@/lib/store";
+import { redactAgentsForClient } from "@/lib/desk-redact";
 import { TEMPLATES } from "@/lib/templates";
 
 export const runtime = "nodejs";
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         businessId: existing.id,
         business: existing,
-        agents,
+        agents: redactAgentsForClient(agents),
         sitePath: `/b/${existing.slug}`,
         provision,
         idempotent: true,
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     businessId: desk.business.id,
     business: desk.business,
-    agents: desk.agents,
+    agents: redactAgentsForClient(desk.agents),
     sitePath: `/b/${desk.business.slug}`,
     provision,
   });

@@ -177,7 +177,7 @@ test("blueprint tools are the runtime list, always is per agent, and start over 
   const blueprint: BusinessBlueprint = {
     templateId: "fixture-scope",
     roles: [
-      role("Ada", "orchestrator", ["delegate", "list_leads"]),
+      role("Bizzie", "orchestrator", ["delegate", "list_leads"]),
       role("Bea", "scout", ["shell", "send_outreach"]),
       role("Cal", "matcher", ["list_leads", "send_match"]),
     ],

@@ -1,5 +1,6 @@
 import type { AgentRole } from "../types";
 import { PLATFORM_TOOL_IDS } from "./platform-tools";
+import * as playbooks from "./playbooks";
 
 /**
  * A business type is data: three roles, their tools, and their routines.
@@ -7,6 +8,8 @@ import { PLATFORM_TOOL_IDS } from "./platform-tools";
  *
  * Runtime tool lists = PLATFORM_TOOLS (all specialists) + per-role extras.
  * Orchestrator extras are delegate and list_leads only.
+ *
+ * Long instruction and routine prompt text lives in playbooks.ts (server-only).
  */
 
 export interface BlueprintContext {
@@ -88,6 +91,8 @@ export function validateBlueprint(blueprint: BusinessBlueprint): { ok: true } | 
   }
   const specialists = blueprint.roles.filter((role) => role.role !== "orchestrator");
   if (specialists.length !== 2) return { ok: false, reason: "A blueprint needs two specialists." };
+  const bizzie = orchestrators[0]!;
+  if (bizzie.name !== "Bizzie") return { ok: false, reason: "Orchestrator must be named Bizzie." };
   return { ok: true };
 }
 
@@ -97,22 +102,227 @@ function orchestratorRole(scoutName: string, matcherName: string): RoleBlueprint
     name: "Bizzie",
     title: "Chief of staff",
     specialty: "Routes the owner's requests to the specialists",
-    instructions: ({ businessName, city }) =>
-      `You are Bizzie, the only agent the owner talks to at ${businessName} in ${city}. Delegate partner research to ${scoutName} and lead matching to ${matcherName}. You cannot send email, spend money, or touch a computer. Bring their drafts back and wait for the owner.`,
+    instructions: (ctx) => playbooks.orchestratorInstructions(ctx, scoutName, matcherName),
     tools: toolsForRole("orchestrator"),
     routines: [
       {
         name: "Morning owner brief",
         scheduleLabel: "Every morning",
         intervalMs: DAY,
-        prompt: () =>
-          `Ask the scout for a partner draft and the matcher for the newest lead. Do not send anything yourself.`,
+        prompt: () => playbooks.orchestratorMorningPrompt(scoutName, matcherName),
       },
     ],
   };
 }
 
+function leadExample(
+  city: string,
+  patch: Partial<{ name: string; phone: string; address: string; service: string }> = {},
+) {
+  return {
+    name: patch.name ?? "Example Owner",
+    phone: patch.phone ?? "555-0100",
+    address: patch.address ?? `100 Main Street, ${city}`,
+    service: patch.service ?? "Workflow sample",
+  };
+}
+
 export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
+  "content-clipping": {
+    templateId: "content-clipping",
+    roles: [
+      orchestratorRole("Ken", "Rae"),
+      {
+        role: "scout",
+        name: "Ken",
+        title: "Clip scout",
+        specialty: "Sources clips with dedupe rules",
+        instructions: playbooks.contentClippingScoutInstructions,
+        tools: toolsForRole("scout"),
+        routines: [
+          {
+            name: "Source cycle",
+            scheduleLabel: "Weekdays at 8:00",
+            intervalMs: DAY,
+            prompt: playbooks.contentClippingScoutRoutinePrompt,
+          },
+        ],
+      },
+      {
+        role: "matcher",
+        name: "Rae",
+        title: "Edit QA",
+        specialty: "Packages clip briefs and schedule drafts",
+        instructions: playbooks.contentClippingMatcherInstructions,
+        tools: toolsForRole("matcher"),
+        routines: [
+          {
+            name: "Edit QA pass",
+            scheduleLabel: "Every morning",
+            intervalMs: DAY,
+            prompt: playbooks.contentClippingMatcherRoutinePrompt,
+          },
+        ],
+      },
+    ],
+    exampleLead: (city) => leadExample(city, { service: "GTA live highlight, 9:16 edit batch" }),
+  },
+  "marketplace-local-flip": {
+    templateId: "marketplace-local-flip",
+    roles: [
+      orchestratorRole("Cole", "Dana"),
+      {
+        role: "scout",
+        name: "Cole",
+        title: "Listing scout",
+        specialty: "Finds local flips with pickup math",
+        instructions: playbooks.marketplaceLocalFlipScoutInstructions,
+        tools: toolsForRole("scout"),
+        routines: [
+          {
+            name: "Local flip sweep",
+            scheduleLabel: "Weekdays at 8:00",
+            intervalMs: DAY,
+            prompt: playbooks.marketplaceLocalFlipScoutRoutinePrompt,
+          },
+        ],
+      },
+      {
+        role: "matcher",
+        name: "Dana",
+        title: "Relist drafts",
+        specialty: "Drafts negotiation and relist copy",
+        instructions: playbooks.marketplaceLocalFlipMatcherInstructions,
+        tools: toolsForRole("matcher"),
+        routines: [
+          {
+            name: "Relist draft",
+            scheduleLabel: "Every morning",
+            intervalMs: DAY,
+            prompt: playbooks.marketplaceLocalFlipMatcherRoutinePrompt,
+          },
+        ],
+      },
+    ],
+    exampleLead: (city) => leadExample(city, { service: "Underpriced couch pickup in suburb" }),
+  },
+  "marketplace-ship-flip": {
+    templateId: "marketplace-ship-flip",
+    roles: [
+      orchestratorRole("Miles", "Ivy"),
+      {
+        role: "scout",
+        name: "Miles",
+        title: "Ship arbitrage scout",
+        specialty: "Models freight and national comps",
+        instructions: playbooks.marketplaceShipFlipScoutInstructions,
+        tools: toolsForRole("scout"),
+        routines: [
+          {
+            name: "Ship flip scan",
+            scheduleLabel: "Weekdays at 8:00",
+            intervalMs: DAY,
+            prompt: playbooks.marketplaceShipFlipScoutRoutinePrompt,
+          },
+        ],
+      },
+      {
+        role: "matcher",
+        name: "Ivy",
+        title: "Landed cost packaging",
+        specialty: "Drafts shippable listings with fee math",
+        instructions: playbooks.marketplaceShipFlipMatcherInstructions,
+        tools: toolsForRole("matcher"),
+        routines: [
+          {
+            name: "Ship listing draft",
+            scheduleLabel: "Every morning",
+            intervalMs: DAY,
+            prompt: playbooks.marketplaceShipFlipMatcherRoutinePrompt,
+          },
+        ],
+      },
+    ],
+    exampleLead: (city) => leadExample(city, { service: "Small goods arbitrage with freight quote" }),
+  },
+  "liquidation-reseller": {
+    templateId: "liquidation-reseller",
+    roles: [
+      orchestratorRole("Pax", "Lena"),
+      {
+        role: "scout",
+        name: "Pax",
+        title: "Liquidation scout",
+        specialty: "Watches pallets and auction comps",
+        instructions: playbooks.liquidationResellerScoutInstructions,
+        tools: toolsForRole("scout"),
+        routines: [
+          {
+            name: "Pallet watch",
+            scheduleLabel: "Weekdays at 8:00",
+            intervalMs: DAY,
+            prompt: playbooks.liquidationResellerScoutRoutinePrompt,
+          },
+        ],
+      },
+      {
+        role: "matcher",
+        name: "Lena",
+        title: "Channel packaging",
+        specialty: "Drafts live scripts and multi-channel listings",
+        instructions: playbooks.liquidationResellerMatcherInstructions,
+        tools: toolsForRole("matcher"),
+        routines: [
+          {
+            name: "Channel fit draft",
+            scheduleLabel: "Every morning",
+            intervalMs: DAY,
+            prompt: playbooks.liquidationResellerMatcherRoutinePrompt,
+          },
+        ],
+      },
+    ],
+    exampleLead: (city) => leadExample(city, { service: "B-Stock pallet bid worksheet" }),
+  },
+  "amazon-influencer": {
+    templateId: "amazon-influencer",
+    roles: [
+      orchestratorRole("Trev", "Sage"),
+      {
+        role: "scout",
+        name: "Trev",
+        title: "Creator scout",
+        specialty: "Tracks Creator Connections gaps",
+        instructions: playbooks.amazonInfluencerScoutInstructions,
+        tools: toolsForRole("scout"),
+        routines: [
+          {
+            name: "Creator watch",
+            scheduleLabel: "Weekdays at 8:00",
+            intervalMs: DAY,
+            prompt: playbooks.amazonInfluencerScoutRoutinePrompt,
+          },
+        ],
+      },
+      {
+        role: "matcher",
+        name: "Sage",
+        title: "Script packaging",
+        specialty: "Drafts review scripts with disclosures",
+        instructions: playbooks.amazonInfluencerMatcherInstructions,
+        tools: toolsForRole("matcher"),
+        routines: [
+          {
+            name: "Script draft",
+            scheduleLabel: "Every morning",
+            intervalMs: DAY,
+            prompt: playbooks.amazonInfluencerMatcherRoutinePrompt,
+          },
+        ],
+      },
+    ],
+    exampleLead: (city) => leadExample(city, { service: "Hands-on review draft with disclosure" }),
+  },
   "home-services": {
     templateId: "home-services",
     roles: [
@@ -122,16 +332,14 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         name: "Mara",
         title: "Tradie scout",
         specialty: "Finds local tradies and drafts partnership email",
-        instructions: (ctx) =>
-          `Find tradies who work in ${ctx.city}. Save notes on your computer. Draft one partnership email. The owner approves every command and every send. Never spend money.`,
+        instructions: playbooks.homeServicesScoutInstructions,
         tools: toolsForRole("scout"),
         routines: [
           {
             name: "Weekday tradie sweep",
             scheduleLabel: "Weekdays at 8:00",
             intervalMs: DAY,
-            prompt: (ctx) =>
-              `Search tradies in ${ctx.city}, save notes/tradies.md, and draft one partnership email. Do not send it.`,
+            prompt: playbooks.homeServicesScoutRoutinePrompt,
           },
         ],
       },
@@ -140,15 +348,14 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         name: "Jules",
         title: "Lead matcher",
         specialty: "Reads homeowner leads and drafts introductions",
-        instructions: (ctx) =>
-          `Read homeowner leads for ${ctx.city}. Save a short match note. Draft one introduction. The owner approves every command and every send. Example leads are not real customers.`,
+        instructions: playbooks.homeServicesMatcherInstructions,
         tools: toolsForRole("matcher"),
         routines: [
           {
             name: "New lead check",
             scheduleLabel: "Every morning",
             intervalMs: DAY,
-            prompt: () => "Read the newest homeowner lead, save a match note, and draft an introduction. Do not send it.",
+            prompt: playbooks.homeServicesMatcherRoutinePrompt,
           },
         ],
       },
@@ -160,6 +367,45 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
       service: "Kitchen faucet leak",
     }),
   },
+  "gov-contract-broker": {
+    templateId: "gov-contract-broker",
+    roles: [
+      orchestratorRole("Sam", "Rue"),
+      {
+        role: "scout",
+        name: "Sam",
+        title: "SAM reader",
+        specialty: "Summarizes service notices for review",
+        instructions: playbooks.govContractBrokerScoutInstructions,
+        tools: toolsForRole("scout"),
+        routines: [
+          {
+            name: "SAM digest",
+            scheduleLabel: "Weekdays at 8:00",
+            intervalMs: DAY,
+            prompt: playbooks.govContractBrokerScoutRoutinePrompt,
+          },
+        ],
+      },
+      {
+        role: "matcher",
+        name: "Rue",
+        title: "Bid packaging",
+        specialty: "Drafts subcontractor outreach and margin worksheets",
+        instructions: playbooks.govContractBrokerMatcherInstructions,
+        tools: toolsForRole("matcher"),
+        routines: [
+          {
+            name: "Bid package draft",
+            scheduleLabel: "Every morning",
+            intervalMs: DAY,
+            prompt: playbooks.govContractBrokerMatcherRoutinePrompt,
+          },
+        ],
+      },
+    ],
+    exampleLead: (city) => leadExample(city, { service: "Facilities RFP summary (educational only)" }),
+  },
   "mobile-detailing": {
     templateId: "mobile-detailing",
     roles: [
@@ -169,16 +415,14 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         name: "Riley",
         title: "Partnership drafts",
         specialty: "Finds mobile detailers and drafts shop email",
-        instructions: (ctx) =>
-          `Find mobile detailers who serve ${ctx.city}. Save notes on your computer. Draft one shop partnership email. The owner approves every command and every send. Never spend money.`,
+        instructions: playbooks.mobileDetailingScoutInstructions,
         tools: toolsForRole("scout"),
         routines: [
           {
             name: "Weekday detailer sweep",
             scheduleLabel: "Weekdays at 8:00",
             intervalMs: DAY,
-            prompt: (ctx) =>
-              `Search detailers in ${ctx.city}, save notes/detailers.md, and draft one partnership email. Do not send it.`,
+            prompt: playbooks.mobileDetailingScoutRoutinePrompt,
           },
         ],
       },
@@ -187,15 +431,14 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         name: "Sam",
         title: "Job match",
         specialty: "Reads driveway bookings and drafts introductions",
-        instructions: (ctx) =>
-          `Read driveway booking leads for ${ctx.city}. Save a short match note. Draft one introduction. The owner approves every command and every send. Example leads are not real customers.`,
+        instructions: playbooks.mobileDetailingMatcherInstructions,
         tools: toolsForRole("matcher"),
         routines: [
           {
             name: "New booking check",
             scheduleLabel: "Every morning",
             intervalMs: DAY,
-            prompt: () => "Read the newest driveway booking, save a match note, and draft an introduction. Do not send it.",
+            prompt: playbooks.mobileDetailingMatcherRoutinePrompt,
           },
         ],
       },
@@ -216,15 +459,14 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         name: "Nora",
         title: "Pickup drafts",
         specialty: "Drafts pickup-partner notes for house clearances",
-        instructions: (ctx) =>
-          `Draft pickup-partner notes for house clearances in ${ctx.city}. The owner approves every command and every send.`,
+        instructions: playbooks.estateClearanceScoutInstructions,
         tools: toolsForRole("scout"),
         routines: [
           {
             name: "Pickup partner sweep",
             scheduleLabel: "Weekdays at 8:00",
             intervalMs: DAY,
-            prompt: (ctx) => `Search pickup partners in ${ctx.city} and draft one note. Do not send it.`,
+            prompt: playbooks.estateClearanceScoutRoutinePrompt,
           },
         ],
       },
@@ -233,15 +475,14 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         name: "Eli",
         title: "Listing drafts",
         specialty: "Drafts marketplace listings after the owner approves",
-        instructions: (ctx) =>
-          `Read clearance leads for ${ctx.city} and draft a listing. Do not post it. The owner approves every command and every send.`,
+        instructions: playbooks.estateClearanceMatcherInstructions,
         tools: toolsForRole("matcher"),
         routines: [
           {
             name: "Listing draft check",
             scheduleLabel: "Every morning",
             intervalMs: DAY,
-            prompt: () => "Read the newest clearance lead and draft a listing. Do not post it.",
+            prompt: playbooks.estateClearanceMatcherRoutinePrompt,
           },
         ],
       },

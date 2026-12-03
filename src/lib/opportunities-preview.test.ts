@@ -23,13 +23,18 @@ test("parseProfile accepts preview user id for opportunity preview", () => {
   assert.equal(parsed.location, "Austin, TX");
 });
 
-test("opportunityCardsForProfile returns three cards with two live", () => {
+test("opportunityCardsForProfile returns all templates with six live paths", () => {
   const parsed = parseProfile("preview", body);
   assert.ok(!("error" in parsed));
   const cards = opportunityCardsForProfile(parsed as Profile);
-  assert.equal(cards.length, 3);
-  assert.equal(cards.filter((c) => c.live).length, 2);
+  assert.equal(cards.length, 9);
+  assert.equal(cards.filter((c) => c.live).length, 6);
   const home = cards.find((c) => c.id === "home-services");
   assert.ok(home?.live);
-  assert.match(String(home?.summary), /Austin/i);
+  assert.match(String(home && "summary" in home ? home.summary : ""), /Austin/i);
+  const clip = cards.find((c) => c.id === "content-clipping");
+  assert.ok(clip?.live);
+  assert.ok(clip && "riskLabel" in clip && clip.riskLabel);
+  const gov = cards.find((c) => c.id === "gov-contract-broker");
+  assert.equal(gov?.live, false);
 });
