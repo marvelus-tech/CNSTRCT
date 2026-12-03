@@ -91,7 +91,7 @@ test("looksLikeVendorOrApiLeak flags raw destroy failures", () => {
 test("customerSafeOwnerError replaces leaky API errors", () => {
   const safe = customerSafeOwnerError(
     "Composio GET /connected_accounts/abc: 503",
-    "We couldn't remove this business right now. It was kept so you can try again.",
+    "We couldn't remove this biz right now. It was kept so you can try again.",
   );
   assert.doesNotMatch(safe, /Composio|GET|connected_accounts/i);
 });

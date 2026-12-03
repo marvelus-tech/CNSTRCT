@@ -15,11 +15,15 @@ type QueuePhase = "enter" | "hold" | "exit";
 function ConstructingQueueCarousel({
   labels,
   paused,
+  activeIndex,
 }: {
   labels: readonly string[];
   paused?: boolean;
+  /** When set, follow provision step index instead of timed carousel. */
+  activeIndex?: number;
 }) {
-  const [index, setIndex] = useState(0);
+  const followProgress = activeIndex !== undefined;
+  const [index, setIndex] = useState(activeIndex ?? 0);
   const [phase, setPhase] = useState<QueuePhase>("enter");
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== "undefined" ? readPrefersReducedMotion() : false,
@@ -34,7 +38,42 @@ function ConstructingQueueCarousel({
   }, []);
 
   useEffect(() => {
-    if (paused || labels.length === 0) return undefined;
+    if (!followProgress || activeIndex === undefined) return;
+    if (activeIndex === index) return;
+
+    let cancelled = false;
+    const transitionMs = constructingQueueTransitionMs(reducedMotion);
+    const timeouts: number[] = [];
+
+    if (reducedMotion) {
+      setIndex(activeIndex);
+      setPhase("hold");
+      return;
+    }
+
+    setPhase("exit");
+    timeouts.push(
+      window.setTimeout(() => {
+        if (cancelled) return;
+        setIndex(activeIndex);
+        setPhase("enter");
+        timeouts.push(
+          window.setTimeout(() => {
+            if (cancelled) return;
+            setPhase("hold");
+          }, transitionMs),
+        );
+      }, transitionMs),
+    );
+
+    return () => {
+      cancelled = true;
+      for (const id of timeouts) window.clearTimeout(id);
+    };
+  }, [activeIndex, followProgress, index, reducedMotion]);
+
+  useEffect(() => {
+    if (followProgress || paused || labels.length === 0) return undefined;
 
     let cancelled = false;
     const timeouts: number[] = [];
@@ -76,11 +115,12 @@ function ConstructingQueueCarousel({
       cancelled = true;
       for (const id of timeouts) window.clearTimeout(id);
     };
-  }, [paused, labels.length, reducedMotion]);
+  }, [followProgress, paused, labels.length, reducedMotion]);
 
   if (labels.length === 0) return null;
 
-  const label = labels[index] ?? labels[0]!;
+  const resolvedIndex = followProgress ? index : index;
+  const label = labels[resolvedIndex] ?? labels[0]!;
 
   const phaseClass =
     phase === "enter"
@@ -93,7 +133,7 @@ function ConstructingQueueCarousel({
 
   return (
     <div className="constructing-queue-slot" aria-live="polite">
-      <p key={reducedMotion ? `${index}-${phase}` : undefined} className={cn("constructing-queue-label", phaseClass)}>
+      <p key={reducedMotion ? `${resolvedIndex}-${phase}` : undefined} className={cn("constructing-queue-label", phaseClass)}>
         {label}
       </p>
     </div>
@@ -103,17 +143,22 @@ function ConstructingQueueCarousel({
 export function ConstructingQueueSplash({
   labels,
   paused,
+  activeIndex,
+  orgoSubstep,
 }: {
   labels: readonly string[];
   paused?: boolean;
+  activeIndex?: number;
+  orgoSubstep?: string;
 }) {
   return (
     <div
       role="status"
-      className="constructing-queue-lockup mx-auto mt-12 flex w-full max-w-xl flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-5"
+      className="constructing-queue-lockup mx-auto mt-12 flex w-full max-w-xl flex-col items-center gap-4"
     >
       <GradientHexMark gradientIdPrefix="constructing-hex-gradient" />
-      <ConstructingQueueCarousel labels={labels} paused={paused} />
+      <ConstructingQueueCarousel labels={labels} paused={paused} activeIndex={activeIndex} />
+      {orgoSubstep ? <p className="text-sm text-muted">{orgoSubstep}</p> : null}
     </div>
   );
 }

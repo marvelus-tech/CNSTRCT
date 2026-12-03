@@ -12,7 +12,7 @@ import {
 
 test("provisionStatusLabel maps owner-facing copy", () => {
   assert.equal(provisionStatusLabel("ready"), "Ready");
-  assert.equal(provisionStatusLabel("pending"), "Setting up business");
+  assert.equal(provisionStatusLabel("pending"), "Setting up biz");
   assert.equal(provisionStatusLabel("failed"), "Setup incomplete");
 });
 

@@ -259,15 +259,9 @@ body {
   }
 }
 
-/* Constructing page — rotating queue label beside gradient hex */
+/* Constructing page — queue label under gradient hex (always centered) */
 .constructing-queue-lockup {
   text-align: center;
-}
-
-@media (min-width: 640px) {
-  .constructing-queue-lockup {
-    text-align: left;
-  }
 }
 
 .constructing-queue-slot {
@@ -291,13 +285,6 @@ body {
   letter-spacing: -0.025em;
   color: var(--foreground);
   text-align: center;
-}
-
-@media (min-width: 640px) {
-  .constructing-queue-label {
-    justify-content: flex-start;
-    text-align: left;
-  }
 }
 
 .constructing-queue-label--active {

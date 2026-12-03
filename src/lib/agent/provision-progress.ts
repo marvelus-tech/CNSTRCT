@@ -1,5 +1,9 @@
 import type { ProvisionStatus, ProvisioningJobStatus, ProvisioningProvider } from "../types";
-import { CUSTOMER_STEP_LABELS } from "./customer-provisioning-copy";
+import {
+  CUSTOMER_PROVISION_HEADLINE_READY,
+  CUSTOMER_PROVISION_HEADLINE_SETTING_UP,
+  CUSTOMER_STEP_LABELS,
+} from "./customer-provisioning-copy";
 import { customerProvisionError, redactedProvisionErrorTooltip } from "./provision-labels";
 
 export type ProvisionStepState = "done" | "active" | "waiting" | "failed" | "skipped";
@@ -98,7 +102,7 @@ export function mapProvisionProgress(
   let headline: string;
   switch (status) {
     case "ready":
-      headline = "Your business is ready";
+      headline = CUSTOMER_PROVISION_HEADLINE_READY;
       break;
     case "partial":
     case "failed":
@@ -107,11 +111,11 @@ export function mapProvisionProgress(
     case "provisioning":
       headline = steps.some((step) => step.state === "done" || step.state === "skipped")
         ? "Almost ready"
-        : "Setting up your business";
+        : CUSTOMER_PROVISION_HEADLINE_SETTING_UP;
       break;
     case "pending":
     default:
-      headline = "Setting up your business";
+      headline = CUSTOMER_PROVISION_HEADLINE_SETTING_UP;
       break;
   }
 
@@ -123,11 +127,11 @@ export function mapProvisionProgress(
     if (failedSteps.length > 0) {
       detail = `We couldn't finish ${failedStepNames(steps)}. Try again.`;
     } else {
-      detail = "Try again to finish background setup for this business.";
+      detail = "Try again to finish background setup for this biz.";
     }
   } else if (orgoActive) {
     detail =
-      "Your business is saved. Agent computers are starting; this usually takes 2–5 minutes. You can open the command center while this finishes.";
+      "Agent computers are starting; this usually takes 2–5 minutes. You can open the command center while this finishes.";
   } else {
     detail = "We're wiring team tools, prospecting, and agent computers.";
   }

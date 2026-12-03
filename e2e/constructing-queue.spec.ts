@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const FIRST_LABEL = "Blueprint from your answers";
-const SECOND_LABEL_HOME = "Public site and lead form";
+const PRE_BUSINESS_LABEL = "Saving your biz…";
 
 async function demoSignIn(page: import("@playwright/test").Page) {
   const response = await page.request.post("/api/auth/demo");
@@ -32,13 +31,14 @@ test.describe("constructing queue splash", () => {
         body: JSON.stringify({
           provisionStatus: "provisioning",
           progress: {
-            headline: "Setting up your business",
-            detail: "Orgo is starting the remote workspace",
+            headline: "Setting up your biz",
+            detail: "Agent computers are starting; this usually takes 2–5 minutes. You can open the command center while this finishes.",
             steps: [
-              { id: "composio", label: "Composio", state: "done" },
-              { id: "treg", label: "Treg", state: "done" },
-              { id: "orgo", label: "Orgo workspace", state: "active" },
+              { id: "composio", label: "Team tools", state: "done" },
+              { id: "treg", label: "Prospecting", state: "done" },
+              { id: "orgo", label: "Agent computers", state: "active" },
             ],
+            orgoSubstep: "Agent computers usually take 2–5 minutes",
           },
         }),
       });
@@ -53,25 +53,22 @@ test.describe("constructing queue splash", () => {
     });
   });
 
-  test("shows gradient hex and rotates queue labels", async ({ page }) => {
+  test("shows gradient hex and static pre-business queue label", async ({ page }) => {
     await page.goto("/constructing?template=home-services", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator(".matching-splash-hex")).toBeVisible();
     const slot = page.locator(".constructing-queue-slot");
-    await expect(slot).toContainText(FIRST_LABEL);
+    await expect(slot).toContainText(PRE_BUSINESS_LABEL);
 
     await expect
       .poll(
         async () => slot.innerText(),
-        { timeout: 8_000, message: "queue label should advance within one carousel cycle" },
+        { timeout: 4_000, message: "pre-business label should stay fixed until businessId exists" },
       )
-      .not.toBe(FIRST_LABEL);
-
-    const later = await slot.innerText();
-    expect([SECOND_LABEL_HOME, FIRST_LABEL]).toContain(later.trim());
+      .toBe(PRE_BUSINESS_LABEL);
   });
 
-  test("shows background setup region while provisioning", async ({ page }) => {
+  test("shows provision step label in queue slot while provisioning", async ({ page }) => {
     await page.route("**/api/business", async (route) => {
       if (route.request().method() !== "POST") {
         await route.continue();
@@ -84,10 +81,10 @@ test.describe("constructing queue splash", () => {
       });
     });
     await page.goto("/constructing?template=home-services", { waitUntil: "domcontentloaded" });
-    const setup = page.getByTestId("constructing-background-setup");
-    await expect(setup).toBeVisible({ timeout: 15_000 });
-    await expect(setup.getByText("Background setup")).toBeVisible();
-    await expect(setup.getByText("Orgo workspace")).toBeVisible();
+    await expect(page.getByTestId("constructing-background-setup")).toHaveCount(0);
+    const slot = page.locator(".constructing-queue-slot");
+    await expect(slot).toContainText("Agent computers", { timeout: 15_000 });
+    await expect(slot).not.toContainText("Orgo");
   });
 
   test("reduced motion avoids vertical exit animation", async ({ page }) => {
