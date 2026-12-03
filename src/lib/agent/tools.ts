@@ -172,7 +172,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
         if (delivery.delivered) {
           recordOutbox(ctx.agent.id, file, { ...args, network: true, mocked: false, composioLogId: delivery.logId });
           return {
-            output: `Sent through Composio (${delivery.logId}).`,
+            output: `Sent from your connected Gmail (id: ${delivery.logId}).`,
             summary: "Sent",
             status: "done",
             computer: false,

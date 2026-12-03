@@ -28,7 +28,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "Business not found." }, { status: 404 });
   }
   if (!composioConfigured()) {
-    return NextResponse.json({ error: "Composio is not configured on this host." }, { status: 503 });
+    return NextResponse.json({ error: "Gmail connection is not available on this host." }, { status: 503 });
   }
   const jobs = await getProvisioningJobsForBusiness(id);
   const composioJob = jobs.find((job) => job.provider === "composio");
