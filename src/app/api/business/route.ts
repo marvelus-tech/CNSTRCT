@@ -6,6 +6,7 @@ import { kickProvisioningAfterBusinessCreate, provisionSummary } from "@/lib/age
 import { currentUser } from "@/lib/session";
 import { getBusinessByCreateIdempotencyKey, getProfile, listAgents } from "@/lib/store";
 import { redactAgentsForClient } from "@/lib/desk-redact";
+import { constructAllowedForTemplate } from "@/lib/template-fit";
 import { TEMPLATES } from "@/lib/templates";
 
 export const runtime = "nodejs";
@@ -32,6 +33,11 @@ export async function POST(request: Request) {
   const template = TEMPLATES.find((item) => item.id === templateId);
   if (!template?.live) {
     return NextResponse.json({ error: "That template is not live yet." }, { status: 400 });
+  }
+
+  const fit = constructAllowedForTemplate(profile, templateId);
+  if (!fit.ok) {
+    return NextResponse.json({ error: fit.reason }, { status: 400 });
   }
 
   const idempotencyKey =

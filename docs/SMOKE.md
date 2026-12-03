@@ -14,9 +14,9 @@ Run this after a production deploy (or against local `pnpm start` with productio
 1. **`/`** Landing loads. **Start** explores triage without login. **Log in** lands on **`/command-center`** (no triage).
 2. **`/command-center`** **Start new business** → fresh **`/triage?intent=new`** → **`/opportunities`** → construct.
 3. **`/triage`** Eight questions save; then redirect to opportunities.
-4. **`/opportunities`** Three cards; **home-services** and **mobile-detailing** are **Live** and start constructing. **estate-clearance** is **Soon**.
-5. **`/constructing?template=home-services`** Finishes and lands on command center with a new business.
-6. Repeat **Start new business** to try **`/constructing?template=mobile-detailing`**. Team is Bizzie, Riley, and Sam.
+4. **`/opportunities`** Shows live paths that fit triage answers (up to six) plus **Soon** cards. Excluded live paths appear in **Didn't fit your answers**. Try **`content-clipping`** or **`home-services`** if shown.
+5. **`/constructing?template=home-services`** (or another eligible live id) finishes and lands on command center with a new business.
+6. Repeat **Start new business** with a different eligible **`templateId`**. Orchestrator is always **Bizzie**.
 7. **`/command-center`** Lists your businesses with team names, Gmail and Orgo status, workspace and public site links. Below `lg` (1024px), use the bottom tab bar (Businesses, Profile, Settings); from `lg` up, the 240px left rail returns.
 8. **`/workspace/[businessId]`** Chat is Bizzie only. Team, connections, and computers show real statuses (`not configured` with no keys). Routines say planned. Message Bizzie, then approve or reject the specialist card. No timer fires a routine.
 9. **`/b/[slug]`** Public site and lead form for your business slug.

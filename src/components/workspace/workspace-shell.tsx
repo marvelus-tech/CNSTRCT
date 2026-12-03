@@ -138,9 +138,9 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
       <div className="workspace-shell flex min-h-dvh flex-col bg-background">
         <WorkspaceEmpty
           title="No business yet"
-          body="Pick the live home-services path to generate a site and wake the agents."
+          body="Finish triage, then pick one of the live paths that fit your space and budget."
           href="/opportunities"
-          label="See the three paths"
+          label="See matched paths"
         />
         <SiteFooter className="shrink-0" />
       </div>

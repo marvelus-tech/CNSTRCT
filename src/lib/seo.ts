@@ -8,12 +8,12 @@ export const HOME_DESCRIPTION =
 export const TRIAGE_TITLE = "BizOS onboarding | Your skills, cash, space, and city";
 
 export const TRIAGE_DESCRIPTION =
-  "Answer eight short BizOS questions, one at a time. Share skills, cash, space, and city so the business we suggest matches what you already have right now.";
+  "Answer eight BizOS questions, one at a time. Share skills, cash, space, and city so live paths that fit your answers are ranked for you on the next screen.";
 
-export const OPPORTUNITIES_TITLE = "BizOS opportunity paths | Two paths are live for you";
+export const OPPORTUNITIES_TITLE = "BizOS opportunity paths | Paths that fit your answers";
 
 export const OPPORTUNITIES_DESCRIPTION =
-  "Review three BizOS business paths after triage. Home services and mobile detailing are open today. Estate clearance stays marked coming soon for you now.";
+  "Review live BizOS paths matched to your space, capital, and interests. Paths that did not fit stay in a short list with reasons. More verticals are coming soon.";
 
 export const DASHBOARD_TITLE = "BizOS workspace | Agent chat, computer, and approvals";
 

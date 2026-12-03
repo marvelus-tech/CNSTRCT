@@ -19,6 +19,13 @@ interface Card {
   summary?: string;
   riskLabel?: string;
   capitalLabel?: string;
+  bestFit?: boolean;
+}
+
+interface ExcludedPath {
+  id: string;
+  title: string;
+  reason: string;
 }
 
 const CARD_ICONS: Record<string, string> = {
@@ -93,9 +100,11 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
     searchParams.get("from") === "command-center" ||
     (typeof document !== "undefined" && document.referrer.includes("/command-center"));
   const [cards, setCards] = useState<Card[] | null>(null);
+  const [excluded, setExcluded] = useState<ExcludedPath[]>([]);
   const [error, setError] = useState("");
   const [opening, setOpening] = useState(false);
   const signedIn = useAuthStatus(initialSignedIn);
+  const fitBlocked = searchParams.get("fit") === "blocked";
 
   useEffect(() => {
     void (async () => {
@@ -108,21 +117,28 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(draftToProfileBody(draft)),
         });
-        const json = (await response.json()) as { cards?: Card[]; error?: string };
+        const json = (await response.json()) as {
+          cards?: Card[];
+          excluded?: ExcludedPath[];
+          error?: string;
+        };
         if (!response.ok) {
           setError(json.error || "Could not load paths.");
           setCards([]);
+          setExcluded([]);
           return;
         }
         setCards(json.cards ?? []);
+        setExcluded(json.excluded ?? []);
         return;
       }
 
       if (sessionRes.ok) {
         const response = await fetch("/api/opportunities");
         if (response.ok) {
-          const json = (await response.json()) as { cards?: Card[]; error?: string };
+          const json = (await response.json()) as { cards?: Card[]; excluded?: ExcludedPath[]; error?: string };
           setCards(json.cards ?? []);
+          setExcluded(json.excluded ?? []);
           return;
         }
       }
@@ -185,9 +201,18 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
       <main className="relative mx-auto max-w-6xl px-5 pb-16 pt-8">
         <div className="relative z-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Matched paths</p>
-          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-tight tracking-tight md:text-5xl">Six live paths. More on the way.</h1>
-          <p className="mt-3 max-w-xl text-muted">Live paths are personalized from your answers. Government contracting is educational and coming soon.</p>
+          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
+            Paths that fit your space and budget
+          </h1>
+          <p className="mt-3 max-w-xl text-muted">
+            Live options are ranked from your triage answers. Government contracting and other drafts stay marked coming soon.
+          </p>
         </div>
+        {fitBlocked ? (
+          <p className="relative z-10 mt-6 text-sm text-danger" role="status">
+            That path did not fit your triage answers. Pick one of the live options below.
+          </p>
+        ) : null}
         {error ? (
           <p className="relative z-10 mt-6 text-sm text-danger">
             {error}{" "}
@@ -215,13 +240,18 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                 >
                   <div className="flex items-start justify-between gap-4">
                     <CardIcon kind={iconKey} />
-                    <span
-                      className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${
-                        isLive ? "text-accent" : "text-muted"
-                      }`}
-                    >
-                      {isLive ? "Live" : "Soon"}
-                    </span>
+                    <div className="flex flex-col items-end gap-1">
+                      {card.bestFit ? (
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">Best fit</span>
+                      ) : null}
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${
+                          isLive ? "text-accent" : "text-muted"
+                        }`}
+                      >
+                        {isLive ? "Live" : "Soon"}
+                      </span>
+                    </div>
                   </div>
                   <div className="mt-8 flex flex-1 flex-col">
                     <h2 className="text-sm font-semibold uppercase leading-snug tracking-[0.12em] text-foreground">
@@ -271,6 +301,21 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
             })}
           </div>
         </div>
+        {excluded.length > 0 ? (
+          <details className="relative z-10 mt-12 border border-border p-5">
+            <summary className="cursor-pointer text-sm font-medium text-foreground">
+              Didn&apos;t fit your answers ({excluded.length})
+            </summary>
+            <ul className="mt-4 grid gap-3 text-sm text-muted">
+              {excluded.map((path) => (
+                <li key={path.id}>
+                  <span className="font-medium text-foreground">{path.title}</span>
+                  <span className="text-muted">. {path.reason}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
         {cards === null ? <p className="relative z-10 mt-8 text-muted">Loading your paths.</p> : null}
       </main>
     </div>

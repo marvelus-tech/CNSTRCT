@@ -65,14 +65,18 @@ export function spacePhrase(space: Space) {
   }
 }
 
-function personalizeSuffix(profile: Profile, pitch: string) {
+function personalizeSuffix(profile: Profile, pitch: string, templateId: TemplateId) {
   let summary = pitch;
-  if (profile.trades === "no") {
-    summary += ` You said trades are not your first choice. This path can sit beside ${profile.interests || "what you already like"}.`;
-  } else if (profile.trades === "maybe") {
-    summary += ` You were unsure about trades. The day to day is matching and follow-up, which lines up with ${profile.skills || "talking to people"}.`;
-  } else {
-    summary += ` You are open to local services work. Customers will feel your skill with ${profile.skills || "practical work"}.`;
+  const tradesSuffix =
+    templateId === "home-services" || templateId === "mobile-detailing";
+  if (tradesSuffix) {
+    if (profile.trades === "no") {
+      summary += ` You said trades are not your first choice. This path can sit beside ${profile.interests || "what you already like"}.`;
+    } else if (profile.trades === "maybe") {
+      summary += ` You were unsure about trades. The day to day is matching and follow-up, which lines up with ${profile.skills || "talking to people"}.`;
+    } else {
+      summary += ` You are open to local services work. Customers will feel your skill with ${profile.skills || "practical work"}.`;
+    }
   }
   if (profile.hasIdea && profile.ideaText.trim()) {
     summary += ` You also mentioned "${profile.ideaText.trim()}". This path does not replace that idea. It is a way to earn while it stays on the shelf.`;
@@ -91,7 +95,7 @@ function cardForTemplate(profile: Profile, templateId: TemplateId, title: string
     title,
     name,
     city,
-    summary: personalizeSuffix(profile, pitch),
+    summary: personalizeSuffix(profile, pitch, templateId),
   };
 }
 
