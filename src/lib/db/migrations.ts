@@ -280,6 +280,12 @@ CREATE TABLE IF NOT EXISTS billing_usage (
 );
 `,
   },
+  {
+    version: "008_routines_paused",
+    sql: `
+ALTER TABLE businesses ADD COLUMN routines_paused INTEGER NOT NULL DEFAULT 0;
+`,
+  },
 ] as const;
 
 export const SCHEMA_MIGRATIONS_SQL = `

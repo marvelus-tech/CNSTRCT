@@ -52,6 +52,7 @@ export interface Business {
   createIdempotencyKey?: string | null;
   orgoThemeKey?: string | null;
   orgoThemeAppliedAt?: number | null;
+  routinesPaused?: boolean;
 }
 
 export interface ProvisioningJob {

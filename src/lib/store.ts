@@ -286,7 +286,14 @@ function mapBusiness(row: Record<string, unknown>): Business {
     createIdempotencyKey: row.create_idempotency_key == null ? null : String(row.create_idempotency_key),
     orgoThemeKey: row.orgo_theme_key == null ? null : String(row.orgo_theme_key),
     orgoThemeAppliedAt: row.orgo_theme_applied_at == null ? null : Number(row.orgo_theme_applied_at),
+    routinesPaused: Number(row.routines_paused ?? 0) === 1,
   };
+}
+
+export async function setBusinessRoutinesPaused(businessId: string, paused: boolean) {
+  await (await db())
+    .prepare("UPDATE businesses SET routines_paused = ? WHERE id = ?")
+    .run(paused ? 1 : 0, businessId);
 }
 
 export async function markOrgoThemeApplied(businessId: string, themeKey: string) {
@@ -659,6 +666,18 @@ export async function listRoutines(agentId: string): Promise<Routine[]> {
 
 export async function markRoutineRan(id: string, nextRunAt: number) {
   await (await db()).prepare("UPDATE routines SET last_run_at = ?, next_run_at = ? WHERE id = ?").run(Date.now(), nextRunAt, id);
+}
+
+export async function updateRoutineSchedule(
+  id: string,
+  patch: { nextRunAt?: number; enabled?: boolean },
+) {
+  if (patch.enabled != null) {
+    await (await db()).prepare("UPDATE routines SET enabled = ? WHERE id = ?").run(patch.enabled ? 1 : 0, id);
+  }
+  if (patch.nextRunAt != null) {
+    await (await db()).prepare("UPDATE routines SET next_run_at = ? WHERE id = ?").run(patch.nextRunAt, id);
+  }
 }
 
 export async function dueRoutines(now = Date.now()): Promise<Routine[]> {

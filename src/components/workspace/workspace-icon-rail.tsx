@@ -3,6 +3,7 @@
 import { useCallback, useRef } from "react";
 import {
   CalendarClock,
+  ClipboardList,
   MessageCircle,
   Monitor,
   Plug2,
@@ -31,6 +32,7 @@ const OPS_ICONS: Record<WorkspaceOpsTab, LucideIcon> = {
   connections: Plug2,
   computers: Monitor,
   routines: CalendarClock,
+  tasks: ClipboardList,
   audit: ScrollText,
   leads: UserRound,
 };
@@ -39,6 +41,7 @@ const OPS_LABELS: Record<WorkspaceOpsTab, string> = {
   connections: "Connections",
   computers: "Computers",
   routines: "Routines",
+  tasks: "Tasks",
   audit: "Audit",
   leads: "Leads",
 };
