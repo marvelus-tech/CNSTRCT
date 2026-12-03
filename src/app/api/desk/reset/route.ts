@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { customerSafeOwnerError } from "@/lib/agent/customer-provisioning-copy";
 import { resetBusiness } from "@/lib/agent/reset";
 import { removeWorkspace } from "@/lib/agent/sandbox";
 import { currentUser } from "@/lib/session";
@@ -14,7 +15,11 @@ export async function POST(request: Request) {
   const result = await resetBusiness(user.id, body.businessId);
   if (!result.ok) {
     const status = result.error === "Business not found." ? 404 : 409;
-    return NextResponse.json({ error: result.error, computerIds: result.computerIds }, { status });
+    const error = customerSafeOwnerError(
+      result.error,
+      "We couldn't remove this business right now. It was kept so you can try again.",
+    );
+    return NextResponse.json({ error, computerIds: result.computerIds }, { status });
   }
   for (const id of result.agentIds) removeWorkspace(id);
   return NextResponse.json({ ok: true });

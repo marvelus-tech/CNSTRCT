@@ -36,6 +36,19 @@ export function customerProvisionError(
   if (/empty.*budget|daily_cap|budget.*required/i.test(lower)) {
     return "We couldn't set up prospecting limits for this business. Try again.";
   }
+  if (
+    provider === "orgo" ||
+    /\borgo\b/i.test(raw) ||
+    /free includes 1 computer|fleet_capacity|fleet capacity|hourly_busy|region_unavailable/i.test(lower)
+  ) {
+    if (
+      /free includes 1 computer|1 computer|computer limit|fleet_capacity|fleet capacity|quota|at capacity|hourly_busy/i.test(
+        lower,
+      )
+    ) {
+      return "We're at capacity for agent computers. Our team is expanding capacity. Try again later.";
+    }
+  }
 
   return `Something went wrong on the ${stepName} step. Try again.`;
 }

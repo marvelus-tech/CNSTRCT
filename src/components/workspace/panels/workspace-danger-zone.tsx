@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { customerSafeOwnerError } from "@/lib/agent/customer-provisioning-copy";
 import { Button } from "@/components/ui/button";
 
 export function WorkspaceDangerZone({
@@ -27,7 +28,12 @@ export function WorkspaceDangerZone({
     });
     if (!response.ok) {
       const json = (await response.json().catch(() => null)) as { error?: string } | null;
-      onError(json?.error || "Could not delete this business. Orgo computers were kept so you can retry.");
+      onError(
+        customerSafeOwnerError(
+          json?.error || "",
+          "We couldn't remove this business right now. It was kept so you can try again.",
+        ),
+      );
       setBusy(false);
       return;
     }

@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <p>
           To request account deletion, email the address listed on your BizOS welcome mail once transactional email is enabled, or contact the team through your Marvelus support channel.
         </p>
-        <p>We do not sell personal data. Orgo and Composio credentials never ship to the browser.</p>
+        <p>We do not sell personal data. Integration credentials never ship to the browser.</p>
       </div>
       <Link href="/" className="mt-8 inline-block text-sm underline">
         Home

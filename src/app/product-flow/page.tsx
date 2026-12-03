@@ -16,10 +16,10 @@ export default function ProductFlowPage() {
           <strong className="text-foreground">Account.</strong> Sign in with a magic link or demo session. Your profile and businesses live in Neon on production.
         </li>
         <li>
-          <strong className="text-foreground">Command center.</strong> List ventures, start a new business, and see provisioning status for Orgo, Treg, and Composio.
+          <strong className="text-foreground">Command center.</strong> List ventures, start a new business, and see setup status for team tools, prospecting, and agent computers.
         </li>
         <li>
-          <strong className="text-foreground">Workspace.</strong> Chat with your orchestrator and specialists on BizOS. Shell commands run on the shared Orgo workspace VM.
+          <strong className="text-foreground">Workspace.</strong> Chat with your orchestrator and specialists on BizOS. Shell commands run on your business agent computers.
         </li>
         <li>
           <strong className="text-foreground">Public site.</strong> Customers visit <code className="text-foreground">/b/your-slug</code> for leads and contact.

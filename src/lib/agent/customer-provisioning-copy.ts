@@ -10,6 +10,63 @@ export const CUSTOMER_STEP_LABELS: Record<ProvisioningProvider, string> = {
 
 const VENDOR_WORD_RE = /\b(Orgo|Composio|Treg)\b/gi;
 
+const DESTROY_GENERIC =
+  "We couldn't remove this business right now. It was kept so you can try again.";
+
+export type CustomerDestroyFailure =
+  | "not_found"
+  | "composio"
+  | "legacy_orgo"
+  | "unsafe_computer_id"
+  | "missing_orgo_key"
+  | "generic";
+
+/** Owner-visible destroy failure copy — never echoes vendor paths or API bodies. */
+export function customerDestroyError(code: CustomerDestroyFailure): string {
+  switch (code) {
+    case "not_found":
+      return "Business not found.";
+    case "composio":
+      return "We couldn't disconnect team tools. This business was kept. Try again.";
+    case "legacy_orgo":
+      return "We couldn't release agent computers. This business was kept. Try again.";
+    case "unsafe_computer_id":
+      return "We couldn't verify agent computer ids. This business was kept.";
+    case "missing_orgo_key":
+      return "Agent computers are still on file and couldn't be removed. This business was kept.";
+    case "generic":
+    default:
+      return DESTROY_GENERIC;
+  }
+}
+
+/** True when error text must not be shown in owner UI (vendor names, HTTP paths, raw API). */
+export function looksLikeVendorOrApiLeak(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  const allowlisted = new Set([
+    "Business not found.",
+    "The sample business stays.",
+    "Sign in first.",
+    customerDestroyError("composio"),
+    customerDestroyError("legacy_orgo"),
+    customerDestroyError("unsafe_computer_id"),
+    customerDestroyError("missing_orgo_key"),
+    customerDestroyError("generic"),
+  ]);
+  if (allowlisted.has(trimmed)) return false;
+  if (VENDOR_WORD_RE.test(trimmed)) return true;
+  if (/\b(GET|POST|PUT|DELETE|PATCH)\s+\//i.test(trimmed)) return true;
+  if (/\/api\/|connected_accounts|tool_router/i.test(trimmed)) return true;
+  if (/This business was kept|could not be removed/i.test(trimmed)) return true;
+  return false;
+}
+
+/** Use in modals when displaying server errors — blocks leaks from older deployments. */
+export function customerSafeOwnerError(text: string, fallback: string): string {
+  return looksLikeVendorOrApiLeak(text) ? fallback : text.trim() || fallback;
+}
+
 export function customerStepLabel(provider: ProvisioningProvider | string): string {
   if (provider === "orgo" || provider === "treg" || provider === "composio") {
     return CUSTOMER_STEP_LABELS[provider];

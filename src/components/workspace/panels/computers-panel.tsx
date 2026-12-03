@@ -14,7 +14,9 @@ export function ComputersPanel({ desk }: { desk: DeskPayload }) {
             <span className="font-normal text-muted">{computer.size === "none" ? "no machine" : computer.size}</span>
           </p>
           <p className="text-muted">
-            {computer.size === "none" ? "No Orgo computer" : `Orgo ${computer.state.replaceAll("_", " ")}`}
+            {computer.size === "none"
+              ? "No agent computer"
+              : `Agent computer ${computer.state.replaceAll("_", " ")}`}
           </p>
           <p className="text-xs text-muted">{computer.localNote}</p>
           <p className="text-xs text-muted">

@@ -134,7 +134,7 @@ export function ConnectionsPanel({
         <ul className="mt-2 space-y-2 text-xs text-muted">
           {desk.connections.scopes.map((scope) => (
             <li key={scope.role}>
-              {scope.role}: {scope.tools.length ? scope.tools.join(", ") : "no Composio tools"} ({scope.session})
+              {scope.role}: {scope.tools.length ? scope.tools.join(", ") : "no team tools"} ({scope.session})
             </li>
           ))}
         </ul>

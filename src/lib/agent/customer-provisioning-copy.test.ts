@@ -4,8 +4,11 @@ import test from "node:test";
 import {
   CUSTOMER_STEP_LABELS,
   customerDestroyBusinessBody,
+  customerDestroyError,
   customerIntegrationChecklistLabel,
+  customerSafeOwnerError,
   customerStepLabel,
+  looksLikeVendorOrApiLeak,
   stripVendorNamesFromCustomerCopy,
 } from "./customer-provisioning-copy";
 import {
@@ -66,4 +69,29 @@ test("owner-facing provisioning strings contain no vendor product names", () => 
   for (const text of OWNER_STRING_FIXTURES) {
     assert.doesNotMatch(text, VENDOR_RE, `leaked vendor name in: ${text}`);
   }
+});
+
+test("customerDestroyError never leaks composio GET paths", () => {
+  const copy = customerDestroyError("composio");
+  assert.match(copy, /team tools/i);
+  assert.doesNotMatch(copy, /\bComposio\b/i);
+  assert.doesNotMatch(copy, /GET|connected_accounts/i);
+});
+
+test("looksLikeVendorOrApiLeak flags raw destroy failures", () => {
+  assert.equal(
+    looksLikeVendorOrApiLeak(
+      "Composio connections could not be removed. This business was kept. Composio GET /connected_accounts/x failed",
+    ),
+    true,
+  );
+  assert.equal(looksLikeVendorOrApiLeak(customerDestroyError("composio")), false);
+});
+
+test("customerSafeOwnerError replaces leaky API errors", () => {
+  const safe = customerSafeOwnerError(
+    "Composio GET /connected_accounts/abc: 503",
+    "We couldn't remove this business right now. It was kept so you can try again.",
+  );
+  assert.doesNotMatch(safe, /Composio|GET|connected_accounts/i);
 });

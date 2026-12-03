@@ -4,7 +4,8 @@ import { mapSeq } from "@/lib/seq";
 import { composioConfigured, connectionState, orgoConfigured } from "@/lib/agent/adapters";
 import { customerAgentComputerFootnote } from "@/lib/agent/customer-provisioning-copy";
 import { mapProvisionProgress } from "@/lib/agent/provision-progress";
-import { provisionStatusLabel, provisioningJobLabel } from "@/lib/agent/provision-labels";
+import { customerProvisionError, provisionStatusLabel, provisioningJobLabel } from "@/lib/agent/provision-labels";
+import type { ProvisioningProvider } from "@/lib/types";
 import { ensureTeamShape } from "@/lib/agent/provision";
 import { getProvisioningJobsForBusiness } from "@/lib/store";
 import { currentUser } from "@/lib/session";
@@ -60,11 +61,18 @@ export async function GET() {
       status: job.status,
       label: provisioningJobLabel(job.provider, job.status),
     }));
-    const progressJobs = [...jobsByProvider.values()].map((job) => ({
-      provider: job.provider,
-      status: job.status,
-      lastError: job.lastError,
-    }));
+    const progressJobs = [...jobsByProvider.values()].map((job) => {
+      const provider = job.provider as ProvisioningProvider;
+      const lastError =
+        job.status === "failed" && job.lastError
+          ? customerProvisionError(provider, job.lastError)
+          : null;
+      return {
+        provider: job.provider,
+        status: job.status,
+        lastError,
+      };
+    });
     const progress = mapProvisionProgress(business.provisionStatus, progressJobs);
     return {
       id: business.id,

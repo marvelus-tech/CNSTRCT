@@ -48,6 +48,16 @@ test("customerProvisionError falls back when lastError empty", () => {
   assert.doesNotMatch(customerProvisionError("orgo", null), /\bOrgo\b/);
 });
 
+test("customerProvisionError maps Orgo free-plan quota without leaking API path", () => {
+  const copy = customerProvisionError(
+    "orgo",
+    "Orgo POST /computers: Free includes 1 computer. Starter keeps it on, and more run by the hour.",
+  );
+  assert.match(copy, /capacity/i);
+  assert.doesNotMatch(copy, /\bOrgo\b/);
+  assert.doesNotMatch(copy, /POST|\/computers/i);
+});
+
 test("redactedProvisionErrorTooltip strips long tokens and vendor names", () => {
   const tip = redactedProvisionErrorTooltip("Treg PUT budget: org_id must be integer for 1234567890");
   assert.ok(tip);

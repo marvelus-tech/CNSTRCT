@@ -5,7 +5,7 @@ import { ArrowUpRight, Globe, MessageSquareText, MoreVertical } from "lucide-rea
 import { useEffect, useId, useRef, useState } from "react";
 import { CommandCenterLaunchChecklist } from "@/components/command-center/command-center-launch-checklist";
 import { ProvisionStatusBadges } from "@/components/command-center/provision-status-badges";
-import { customerDestroyBusinessBody } from "@/lib/agent/customer-provisioning-copy";
+import { customerDestroyBusinessBody, customerSafeOwnerError } from "@/lib/agent/customer-provisioning-copy";
 import type { ProvisionProgress } from "@/lib/agent/provision-progress";
 import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/types";
@@ -284,7 +284,12 @@ function BusinessCardMenu({
     const json = (await response.json().catch(() => ({}))) as { error?: string };
     setBusy(false);
     if (!response.ok) {
-      setError(json.error || "Could not destroy this business.");
+      setError(
+        customerSafeOwnerError(
+          json.error || "",
+          "We couldn't remove this business right now. It was kept so you can try again.",
+        ),
+      );
       return;
     }
     setConfirmOpen(false);
