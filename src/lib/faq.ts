@@ -2,7 +2,7 @@ export const FAQS = [
   {
     question: "What is BizOS?",
     answer:
-      "BizOS turns a few facts about you into a small business: a public site and bots that draft the work. The first live path matches homeowners with local tradies for home repairs.",
+      "BizOS turns a few facts about you into a small business: a public site and bots that draft the work. Six live paths cover clipping, local flips, shipping flips, liquidation, Amazon reviews, and home services leads.",
   },
   {
     question: "Is the questionnaire free?",
@@ -12,7 +12,7 @@ export const FAQS = [
   {
     question: "Do I need startup cash?",
     answer:
-      "No. The live home-services path does not ask you to buy inventory, a van, or ads. You earn a margin when a job is booked. Triage still asks what you can spend, including basically none.",
+      "Some paths need no cash at all, like clipping or local closet flips. Inventory paths hide when you say you have none. Triage still asks what you can spend so we do not show paths that need float you do not have.",
   },
   {
     question: "Can a bot email someone on its own?",

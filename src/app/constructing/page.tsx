@@ -140,6 +140,16 @@ function ConstructingInner() {
         return;
       }
 
+      const oppRes = await fetch("/api/opportunities");
+      if (oppRes.ok) {
+        const opp = (await oppRes.json()) as { cards?: { id: string; live?: boolean }[] };
+        const eligible = (opp.cards ?? []).filter((card) => card.live).map((card) => card.id);
+        if (!eligible.includes(template)) {
+          router.replace("/opportunities?fit=blocked");
+          return;
+        }
+      }
+
       let idempotencyKey = "";
       try {
         idempotencyKey = sessionStorage.getItem(IDEMPOTENCY_STORAGE) ?? "";
