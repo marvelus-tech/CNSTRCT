@@ -75,13 +75,13 @@ Production state (users, sessions, profiles, businesses, agents, routines, messa
 
 Business creation enqueues Orgo, Treg, and Composio jobs in the same transaction as the business row. External calls run from `/api/cron/provisioning` (schedule in `vercel.json`), not from `POST /api/business`.
 
-**Hobby `vercel.json` has no `crons` block** on the linked `bizos` Git project right now: in-repo schedules (`*/15`, or two daily crons) caused deploy-time failures (**cron policy** or **Resource provisioning failed**). Use external schedulers for both routes below until **Pro** or a green in-repo cron again. Owners can still drain the outbox immediately via `POST /api/businesses/{id}/provision` (retry).
+**Hobby `vercel.json` should keep at most one daily cron** (`0 6 * * *` on `/api/cron/provisioning`). Sub-daily schedules (`*/15`, `*/5`) fail deploy with an explicit Hobby error. A second in-repo cron or leaving `*/15` on `main` has also correlated with **Resource provisioning failed** on the linked `bizos` Git previews; use external schedulers for routines until **Pro**. Owners can still drain the outbox via `POST /api/businesses/{id}/provision` (retry).
 
 **Destroy business:** `DELETE /api/businesses/{id}` (command center **Destroy business**) calls Orgo when `ORGO_API_KEY` is set to delete the desk in workspace `cnstrct-{businessId}` and remove that workspace when empty. Orgo failures are logged and do not block the BizOS delete (unrelated Orgo computers, for example archived Penlopi, are never touched).
 
 ### Worker cadence strategy (Hobby vs Pro)
 
-**Current choice: stay on Hobby** with external crons as the safety net (no `crons` in `vercel.json` until Pro), plus faster paths:
+**Current choice: stay on Hobby** with one daily in-repo provisioning cron when deploys stay green, plus external schedulers for faster cadence, plus faster paths:
 
 | Trigger | When it runs |
 | --- | --- |
