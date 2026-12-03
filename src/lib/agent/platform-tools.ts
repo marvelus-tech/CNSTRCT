@@ -249,7 +249,7 @@ export async function checkGmailConnection(business: Business): Promise<Platform
         connectionsHref: href,
         cardTitle: "Gmail needs platform setup",
         cardDetail:
-          "Composio is not configured on this deployment. Open Connections to see status, or ask your operator to enable Gmail send.",
+          "Gmail send is not configured on this deployment. Open Connections to see status, or ask your operator to enable owner email.",
         ownerMessage:
           "I cannot send email yet. Gmail send is not configured on this deployment. Open Connections in the workspace sidebar.",
       },
