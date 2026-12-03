@@ -1,4 +1,5 @@
 import { businessName, cityOf, type TemplateId } from "../copy";
+import { ROUTINE_SCHEDULE_HONEST_LABEL } from "../routine-schedule";
 import { mapSeq } from "../seq";
 import { newId } from "../ids";
 import type { Business as BusinessRow } from "../types";
@@ -203,7 +204,7 @@ export async function ensureTeamShape(businessId: string): Promise<Agent[]> {
       agentId: created.id,
       name: routine?.name ?? "Morning owner brief",
       prompt: routine ? textOf(routine.prompt, ctx) : "Summarize queued specialist work. Do not send anything.",
-      scheduleLabel: routine?.scheduleLabel ?? "Every morning",
+      scheduleLabel: routine?.scheduleLabel ?? ROUTINE_SCHEDULE_HONEST_LABEL,
       intervalMs: routine?.intervalMs ?? 86_400_000,
       enabled: true,
       nextRunAt: Date.now() + (routine?.intervalMs ?? 86_400_000),

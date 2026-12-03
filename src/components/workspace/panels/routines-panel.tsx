@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import type { DeskPayload } from "@/lib/desk";
+import { ROUTINE_SCHEDULE_HONEST_LABEL } from "@/lib/routine-schedule";
 
 export function RoutinesPanel({
   desk,
@@ -30,7 +31,7 @@ export function RoutinesPanel({
   return (
     <div>
       <p className="text-xs text-muted">
-        Runs about every 24 hours when automatic runs are on. Use Queue to run one now.
+        {ROUTINE_SCHEDULE_HONEST_LABEL} when automatic runs are on. Use Queue to run one now.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Button
@@ -54,7 +55,7 @@ export function RoutinesPanel({
                   {routine.name} <span className="text-muted">{item.name}</span>
                 </p>
                 <p className="text-xs text-muted">
-                  {routine.scheduleLabel}
+                  {ROUTINE_SCHEDULE_HONEST_LABEL}
                   {routine.enabled ? "" : " · off"}
                   {routine.nextRunAt ? ` · next ${new Date(routine.nextRunAt).toLocaleString()}` : ""}
                 </p>

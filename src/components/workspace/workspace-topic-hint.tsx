@@ -3,17 +3,24 @@
 import { useEffect, useState } from "react";
 import { TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { firstStepsChecklist } from "@/lib/workspace-first-steps";
 
-const STORAGE_KEY = "cnstrct.workspace.topic-hint.v3";
+const STORAGE_KEY = "cnstrct.workspace.topic-hint.v4";
 
 export type WorkspaceTopicHintProps = {
   /** Owner-facing orchestrator display name (e.g. Bizzie). */
   orchestratorName: string;
-  /** Business vertical; drives optional first-steps checklist. */
   templateId?: string | null;
+  scoutName?: string | null;
+  matcherName?: string | null;
 };
 
-export function WorkspaceTopicHint({ orchestratorName, templateId }: WorkspaceTopicHintProps) {
+export function WorkspaceTopicHint({
+  orchestratorName,
+  templateId,
+  scoutName,
+  matcherName,
+}: WorkspaceTopicHintProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -36,7 +43,11 @@ export function WorkspaceTopicHint({ orchestratorName, templateId }: WorkspaceTo
   if (!visible) return null;
 
   const titleId = "workspace-topic-hint-title";
-  const showFlipChecklist = templateId === "marketplace-local-flip";
+  const checklist = firstStepsChecklist(templateId, {
+    orchestrator: orchestratorName,
+    scout: scoutName?.trim() || "your scout",
+    matcher: matcherName?.trim() || "your matcher",
+  });
 
   return (
     <div className="workspace-topic-hint" role="note" aria-labelledby={titleId}>
@@ -49,13 +60,13 @@ export function WorkspaceTopicHint({ orchestratorName, templateId }: WorkspaceTo
           You message <span className="font-medium text-foreground">{orchestratorName}</span> only. A new message closes
           open approvals for this business.
         </p>
-        {showFlipChecklist ? (
+        {checklist ? (
           <details className="mt-2 text-sm text-muted">
-            <summary className="cursor-pointer font-medium text-foreground">First 15 minutes (local flip)</summary>
+            <summary className="cursor-pointer font-medium text-foreground">{checklist.summaryTitle}</summary>
             <ol className="mt-2 list-decimal space-y-1 pl-5">
-              <li>Connect Gmail under Connections if you plan to approve outreach later.</li>
-              <li>Open Computers and read Cole&apos;s starter notes (saved searches and flip math).</li>
-              <li>Approve cards when they appear; you handle photos and meetups.</li>
+              {checklist.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
             </ol>
           </details>
         ) : null}
