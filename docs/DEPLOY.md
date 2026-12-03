@@ -75,25 +75,27 @@ Production state (users, sessions, profiles, businesses, agents, routines, messa
 
 Business creation enqueues Orgo, Treg, and Composio jobs in the same transaction as the business row. External calls run from `/api/cron/provisioning` (schedule in `vercel.json`), not from `POST /api/business`.
 
-The checked-in cron runs once daily (`0 6 * * *` UTC) so deployments pass on **Vercel Hobby**, which rejects expressions that would run more than once per day. Owners can still drain the outbox immediately via `POST /api/businesses/{id}/provision` (retry). On **Pro**, change `vercel.json` to `*/5 * * * *` for a five-minute worker cadence, or call the cron route from an external scheduler with the same `CRON_SECRET`.
+**Hobby `vercel.json` should keep at most one daily cron** (`0 6 * * *` on `/api/cron/provisioning`). Sub-daily schedules (`*/15`, `*/5`) fail deploy with an explicit Hobby error. A second in-repo cron or leaving `*/15` on `main` has also correlated with **Resource provisioning failed** on the linked `bizos` Git previews; use external schedulers for routines until **Pro**. Owners can still drain the outbox via `POST /api/businesses/{id}/provision` (retry).
 
 **Destroy business:** `DELETE /api/businesses/{id}` (command center **Destroy business**) calls Orgo when `ORGO_API_KEY` is set to delete the desk in workspace `cnstrct-{businessId}` and remove that workspace when empty. Orgo failures are logged and do not block the BizOS delete (unrelated Orgo computers, for example archived Penlopi, are never touched).
 
 ### Worker cadence strategy (Hobby vs Pro)
 
-**Current choice: stay on Hobby** with the daily Vercel cron as a safety net, plus faster paths:
+**Current choice: stay on Hobby** with one daily in-repo provisioning cron when deploys stay green, plus external schedulers for faster cadence, plus faster paths:
 
 | Trigger | When it runs |
 | --- | --- |
 | `POST /api/business` | Fire-and-forget `runProvisioningWorkerPass()` right after create (P09). |
 | `POST /api/businesses/{id}/provision` | Owner retry from the constructing page or workspace. |
-| Vercel Cron `0 6 * * *` | Daily backup sweep in `vercel.json`. |
+| External scheduler (Hobby) | `GET /api/cron/provisioning` every **5 to 15 minutes** and `GET /api/cron/routines` every **15 minutes**, each with `Authorization: Bearer <CRON_SECRET>`. |
 
-**Optional external cron (recommended on Hobby for production Orgo/Treg/Composio):** Configure [cron-job.org](https://cron-job.org) or similar to `GET https://cnstrct-mu.vercel.app/api/cron/provisioning` every **5 to 15 minutes** with header `Authorization: Bearer <CRON_SECRET>`. This does not change `vercel.json`, so Hobby deploy rules stay satisfied.
+**Optional external cron (recommended on Hobby for production Orgo/Treg/Composio):** Configure [cron-job.org](https://cron-job.org) or similar to `GET https://cnstrct-mu.vercel.app/api/cron/provisioning` every **5 to 15 minutes** with header `Authorization: Bearer <CRON_SECRET>`.
 
-**If the project moves to Vercel Pro:** Replace the schedule in `vercel.json` with `*/5 * * * *`, redeploy, and remove or slow the external cron to avoid duplicate work. Worker responses are JSON only (job counts); provisioning metrics are not stored beyond audit rows.
+**Scheduled routines (`/api/cron/routines`):** Same external pattern on Hobby. On **Vercel Pro**, restore `vercel.json` crons, for example provisioning `0 6 * * *` or `*/5 * * * *` plus routines `*/15 * * * *`, then remove duplicate external jobs.
 
-**Do not** set a Hobby cron to `*/5 * * * *`. Vercel will reject the deployment.
+**If the project moves to Vercel Pro:** Replace the provisioning schedule in `vercel.json` with `*/5 * * * *`, add the routines cron above if desired, redeploy, and remove or slow external crons to avoid duplicate work. Worker responses are JSON only (job counts); provisioning metrics are not stored beyond audit rows.
+
+**Do not** set a Hobby cron to `*/5 * * * *` or `*/15 * * * *`. Vercel will reject the deployment.
 
 Epoch columns are `BIGINT`. Postgres `INTEGER` is 32-bit and cannot store `Date.now()`.
 

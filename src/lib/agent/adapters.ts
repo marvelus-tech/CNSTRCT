@@ -9,9 +9,9 @@ import type { AgentRole } from "../types";
 export const ORGO_SMALL = { cpu: 0.5, ram: 4, diskGb: 20, label: "Small" } as const;
 export const ORGO_DESK = { cpu: 2, ram: 8, diskGb: 40, label: "Medium" } as const;
 
-/** Gmail send is not wired in this MVP. The model list and the session list stay empty so they match. */
-export const GMAIL_MODEL_TOOLS = [] as const;
 export const GMAIL_SEND_SLUG = "GMAIL_SEND_EMAIL";
+/** Gmail tools exposed on direct-tools sessions when a connected account exists. */
+export const GMAIL_MODEL_TOOLS = [GMAIL_SEND_SLUG] as const;
 
 export type ConnectionState = "not_configured" | "not_connected" | "connected" | "expired";
 export type ComputerState = "not_configured" | "not_connected" | "connected";
@@ -98,7 +98,7 @@ export function sessionForRole(input: {
   const session: DirectToolsSession = {
     ...base,
     toolkits: { enable: [] },
-    tools: { gmail: { enable: [] } },
+    tools: { gmail: { enable: input.connectedAccountId ? [...GMAIL_MODEL_TOOLS] : [] } },
   };
   if (input.connectedAccountId) session.connectedAccounts = { gmail: [input.connectedAccountId] };
   return session;
@@ -108,21 +108,48 @@ export type Delivery =
   | { delivered: false; reason: "not_configured" | "not_connected" | "sdk_not_loaded" | "provider_error"; detail?: string }
   | { delivered: true; logId: string };
 
-/**
- * Gmail send stays unavailable in this MVP.
- * A key, a connected account, or a missing SDK must not be reported as a sent email.
- * The session enable list is empty, so this function does not call execute.
- */
-export async function deliverComposioSend(_input: {
+function sendMessageFromArgs(args: Record<string, unknown>) {
+  const to = String(args.to ?? "").trim();
+  const body = String(args.body ?? "").trim();
+  let subject = String(args.subject ?? "").trim();
+  if (!subject && args.leadName) {
+    const lead = String(args.leadName);
+    const tradie = args.tradieName ? String(args.tradieName) : "a tradie";
+    subject = `Introduction: ${lead} and ${tradie}`;
+  }
+  return { to, subject, body };
+}
+
+export async function deliverComposioSend(input: {
   businessId: string;
   role: AgentRole;
   connectedAccountId: string | null;
   args: Record<string, unknown>;
 }): Promise<Delivery> {
-  return {
-    delivered: false,
-    reason: "not_configured",
-    detail: "Gmail send is not available in this MVP.",
-  };
+  if (!composioConfigured()) {
+    return { delivered: false, reason: "not_configured", detail: "Composio is not configured on this deployment." };
+  }
+  if (!input.connectedAccountId) {
+    return { delivered: false, reason: "not_connected", detail: "Owner Gmail is not connected." };
+  }
+  const { to, subject, body } = sendMessageFromArgs(input.args);
+  if (!to || !body) {
+    return { delivered: false, reason: "provider_error", detail: "Send needs a recipient and message body." };
+  }
+  const { executeGmailSend } = await import("./composio");
+  const result = await executeGmailSend({
+    businessId: input.businessId,
+    connectedAccountId: input.connectedAccountId,
+    to,
+    subject: subject || "(no subject)",
+    body,
+  });
+  if (!result.ok) {
+    if (result.reason === "sdk_not_loaded") {
+      return { delivered: false, reason: "sdk_not_loaded", detail: result.error };
+    }
+    return { delivered: false, reason: "provider_error", detail: result.error };
+  }
+  return { delivered: true, logId: result.logId };
 }
 

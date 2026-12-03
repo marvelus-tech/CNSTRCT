@@ -1,4 +1,12 @@
-import { composioConfigured, computerState, connectionState, orgoConfigured, type ConnectionState } from "./agent/adapters";
+import {
+  composioConfigured,
+  computerState,
+  connectionState,
+  GMAIL_SEND_SLUG,
+  orgoConfigured,
+  type ConnectionState,
+} from "./agent/adapters";
+import { buildOwnerIntegrationRows, ownerIntegrationsScopeNote } from "@/lib/owner-integrations";
 
 export type AgentCapabilityConnection = {
   id: "agent_mail" | "agent_pay" | "agent_phone";
@@ -56,6 +64,59 @@ export async function loadDesk(userId: string, businessId?: string) {
   const provisionStatus = business?.provisionStatus ?? "pending";
   const progress = mapProvisionProgress(provisionStatus, provisionJobs);
   const orgoToolsReady = orgoSpecialistToolsReady(provisionJobs);
+  const deskConnectionsBase = {
+    composioConfigured: keySet,
+    apps: business
+      ? (await listConnections(business.id)).map((item) => ({
+          toolkit: item.toolkit,
+          state: connectionState({
+            keySet,
+            connectedAccountId: item.connectedAccountId,
+            storedStatus: item.status,
+          }),
+          connectedAccountId: item.connectedAccountId,
+        }))
+      : [],
+  };
+  const gmailConnected = deskConnectionsBase.apps.some(
+    (item) => item.toolkit === "gmail" && item.state === "connected",
+  );
+  const specialistGmailTools = gmailConnected ? [GMAIL_SEND_SLUG] : [];
+  const integrationsCtx = {
+    business,
+    composioConfigured: keySet,
+    gmailApps: deskConnectionsBase.apps,
+  };
+  const scopeNote = business ? ownerIntegrationsScopeNote(integrationsCtx) : "";
+  const deskConnections = {
+    ...deskConnectionsBase,
+    scopes: (["orchestrator", "scout", "matcher"] as const).map((role) => ({
+      role,
+      session: "direct_tools",
+      tools: role === "orchestrator" ? ([] as string[]) : specialistGmailTools,
+      note: role === "orchestrator" ? "Orchestrator does not send mail." : scopeNote,
+    })),
+    agentCapabilities: (business
+      ? [
+          {
+            id: "agent_mail",
+            state: "not_configured",
+            summary: "Dedicated inbox for your crew, separate from personal Gmail.",
+          },
+          {
+            id: "agent_pay",
+            state: "not_configured",
+            summary: "Virtual card for approved agent purchases. API spend rails stay under Advanced.",
+          },
+          {
+            id: "agent_phone",
+            state: "coming_soon",
+            summary: "Outbound line for confirmations and lead follow-up.",
+          },
+        ]
+      : []) as AgentCapabilityConnection[],
+    ownerIntegrations: business ? buildOwnerIntegrationRows(integrationsCtx) : [],
+  };
   return {
     user,
     profile,
@@ -64,45 +125,7 @@ export async function loadDesk(userId: string, businessId?: string) {
     leads: business ? await listLeads(business.id) : [],
     tasks: business ? await listTasks(business.id) : [],
     audit: business ? await listAudit(business.id, 12) : [],
-    connections: {
-      composioConfigured: keySet,
-      apps: business
-        ? (await listConnections(business.id)).map((item) => ({
-            toolkit: item.toolkit,
-            state: connectionState({
-              keySet,
-              connectedAccountId: item.connectedAccountId,
-              storedStatus: item.status,
-            }),
-            connectedAccountId: item.connectedAccountId,
-          }))
-        : [],
-      scopes: (["orchestrator", "scout", "matcher"] as const).map((role) => ({
-        role,
-        session: "direct_tools",
-        tools: [] as string[],
-        note: "Gmail send is not available in this MVP.",
-      })),
-      agentCapabilities: (business
-        ? [
-            {
-              id: "agent_mail",
-              state: "not_configured",
-              summary: "Dedicated inbox for your crew, separate from personal Gmail.",
-            },
-            {
-              id: "agent_pay",
-              state: "not_configured",
-              summary: "Virtual card for approved agent purchases. API spend rails stay under Advanced.",
-            },
-            {
-              id: "agent_phone",
-              state: "coming_soon",
-              summary: "Outbound line for confirmations and lead follow-up.",
-            },
-          ]
-        : []) as AgentCapabilityConnection[],
-    },
+    connections: deskConnections,
     computers: agents.map((agent) => {
       const orgoProvisioned = Boolean(business?.orgoComputerId) && agent.role !== "orchestrator";
       const shellError = orgoProvisioned ? lastOrgoShellError(agent.computer.terminal) : null;

@@ -191,9 +191,11 @@ test("adapters stay not configured and never report a send or a VM", async () =>
   assert.equal(scout.sessionPreset, "direct_tools");
   assert.equal(scout.manageConnections.enable, false);
   assert.equal(scout.sandbox.enable, false);
-  const gmailTools = scout.tools?.gmail.enable ?? [];
-  assert.deepEqual(gmailTools, []);
-  assert.equal(gmailTools.some((tool) => tool === "GMAIL_SEND_EMAIL"), false);
+  const scoutBare = scout.tools?.gmail.enable ?? [];
+  assert.deepEqual(scoutBare, []);
+  const scoutLinked = sessionForRole({ businessId: "biz_123", role: "scout", connectedAccountId: "ca_1" });
+  const gmailTools = scoutLinked.tools?.gmail.enable ?? [];
+  assert.ok(gmailTools.includes("GMAIL_SEND_EMAIL"));
   const bizzie = sessionForRole({ businessId: "biz_123", role: "orchestrator" });
   assert.deepEqual(bizzie.toolkits?.enable, []);
   const delivery = await deliverComposioSend({
@@ -213,5 +215,32 @@ test("adapters stay not configured and never report a send or a VM", async () =>
   });
   delete process.env.COMPOSIO_API_KEY;
   assert.equal(keyed.delivered, false);
-  if (!keyed.delivered) assert.equal(keyed.reason, "not_configured");
+  if (!keyed.delivered) assert.equal(keyed.reason, "provider_error");
+  delete process.env.COMPOSIO_API_KEY;
+  process.env.COMPOSIO_API_KEY = "present";
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    const method = (init?.method ?? "GET").toUpperCase();
+    if (method === "POST" && url.includes("/tools/execute/")) {
+      return new Response(JSON.stringify({ log_id: "log_test_send" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response("{}", { status: 404 });
+  };
+  try {
+    const sent = await deliverComposioSend({
+      businessId: "biz_123",
+      role: "scout",
+      connectedAccountId: "ca_1",
+      args: { to: "a@b.example", subject: "Hi", body: "Hello" },
+    });
+    assert.equal(sent.delivered, true);
+    if (sent.delivered) assert.equal(sent.logId, "log_test_send");
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.COMPOSIO_API_KEY;
+  }
 });

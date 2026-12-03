@@ -1,12 +1,13 @@
 import type { Business } from "../types";
-import { tregConfigured } from "./adapters";
+import { composioConfigured, connectionState, tregConfigured } from "./adapters";
+import { listConnections } from "../store";
 import { TREG_ROUTE_MAX_COST_MICRO } from "./treg";
 import type { ProspectFeature } from "./treg-prospect";
 
 /** Workspace ops tab deep link fragment for Connections setup copy. */
 export const CONNECTIONS_DEEP_LINK_FRAGMENT = "#connections";
 
-export type PlatformConnectionKey = "none" | "treg_platform" | "treg_budget";
+export type PlatformConnectionKey = "none" | "treg_platform" | "treg_budget" | "composio_gmail";
 
 export type PlatformPolicyClass = "ask" | "allow";
 
@@ -227,4 +228,57 @@ export function checkPlatformConnection(business: Business, toolId: string): Pla
     }
   }
   return { ok: true };
+}
+
+/** Resolve a connected Gmail account id for sends, if any. */
+export async function gmailConnectedAccountId(businessId: string): Promise<string | null> {
+  const connections = await listConnections(businessId);
+  const gmail = connections.find((item) => item.toolkit === "gmail");
+  return gmail?.connectedAccountId ?? null;
+}
+
+/** Owner Gmail must be connected before send_outreach / send_match. */
+export async function checkGmailConnection(business: Business): Promise<PlatformConnectionCheck> {
+  const href = connectionsPath(business.id);
+  if (!composioConfigured()) {
+    return {
+      ok: false,
+      payload: {
+        connectionKey: "composio_gmail",
+        toolkitId: "gmail",
+        connectionsHref: href,
+        cardTitle: "Gmail needs platform setup",
+        cardDetail:
+          "Composio is not configured on this deployment. Open Connections to see status, or ask your operator to enable Gmail send.",
+        ownerMessage:
+          "I cannot send email yet. Gmail send is not configured on this deployment. Open Connections in the workspace sidebar.",
+      },
+    };
+  }
+  const connections = await listConnections(business.id);
+  const gmail = connections.find((item) => item.toolkit === "gmail");
+  const state = connectionState({
+    keySet: true,
+    connectedAccountId: gmail?.connectedAccountId ?? null,
+    storedStatus: gmail?.status,
+  });
+  if (state === "connected" && gmail?.connectedAccountId) {
+    return { ok: true };
+  }
+  const detail =
+    state === "expired"
+      ? "Your Gmail connection expired. Open Connections and reconnect so approved sends can go out from your inbox."
+      : "Connect your Gmail in Connections so approved outreach and match emails send as you.";
+  return {
+    ok: false,
+    payload: {
+      connectionKey: "composio_gmail",
+      toolkitId: "gmail",
+      connectionsHref: href,
+      cardTitle: state === "expired" ? "Reconnect Gmail" : "Connect Gmail to send",
+      cardDetail: detail,
+      ownerMessage:
+        "I cannot send email yet. Connect Gmail in Connections, then try again or ask the owner to approve the send once Gmail is linked.",
+    },
+  };
 }

@@ -1,4 +1,4 @@
-import { composioConfigured, composioUserId, GMAIL_MODEL_TOOLS, type DirectToolsSession } from "./adapters";
+import { composioConfigured, composioUserId, GMAIL_MODEL_TOOLS, GMAIL_SEND_SLUG, type DirectToolsSession } from "./adapters";
 import { redactProvisioningError } from "./redact";
 import type { Business } from "../types";
 
@@ -234,4 +234,57 @@ export async function deprovisionComposioTenant(input: {
 
 export function composioStubReason() {
   return composioConfigured() ? null : "COMPOSIO_API_KEY is not set";
+}
+
+export type GmailSendResult =
+  | { ok: true; logId: string }
+  | { ok: false; reason: "sdk_not_loaded" | "provider_error"; error: string; status?: number };
+
+/** Execute Composio Gmail send for one connected owner account. */
+export async function executeGmailSend(input: {
+  businessId: string;
+  connectedAccountId: string;
+  to: string;
+  subject: string;
+  body: string;
+}): Promise<GmailSendResult> {
+  if (!composioConfigured()) {
+    return { ok: false, reason: "provider_error", error: "Composio is not configured." };
+  }
+  const userId = composioUserId(input.businessId);
+  try {
+    const response = await composioFetch<Record<string, unknown>>(
+      "POST",
+      `/tools/execute/${encodeURIComponent(GMAIL_SEND_SLUG)}`,
+      {
+        user_id: userId,
+        connected_account_id: input.connectedAccountId,
+        dangerously_skip_version_check: true,
+        arguments: {
+          recipient_email: input.to,
+          subject: input.subject,
+          body: input.body,
+        },
+      },
+    );
+    const logId =
+      (typeof response.log_id === "string" && response.log_id) ||
+      (typeof response.logId === "string" && response.logId) ||
+      (typeof response.id === "string" && response.id);
+    if (!logId) {
+      return { ok: false, reason: "provider_error", error: "Composio did not return a send log id." };
+    }
+    return { ok: true, logId: String(logId) };
+  } catch (error) {
+    if (error instanceof ComposioError) {
+      return {
+        ok: false,
+        reason: "provider_error",
+        error: error.message,
+        status: error.status,
+      };
+    }
+    const message = error instanceof Error ? error.message : "Gmail send failed";
+    return { ok: false, reason: "provider_error", error: message };
+  }
 }

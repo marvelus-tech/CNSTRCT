@@ -93,6 +93,8 @@ export function ownerGmailRow(desk: DeskPayload) {
   return desk.connections.apps.find((item) => item.toolkit === "gmail") ?? null;
 }
 
+export type { OwnerIntegrationCatalogId, OwnerIntegrationRow } from "@/lib/owner-integrations";
+
 export type ModelProviderPayload = DeskPayload["modelProvider"];
 
 const MOCK_MODEL_SETUP_HINT =
