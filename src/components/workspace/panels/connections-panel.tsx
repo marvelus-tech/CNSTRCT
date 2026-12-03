@@ -6,14 +6,19 @@ import { WorkspaceModelProviderRow } from "@/components/workspace/workspace-mode
 import {
   AGENT_CAPABILITY_META,
   capabilityPrimaryCta,
-  capabilityStateLabel,
-  capabilityStatePillClass,
-  ownerGmailRow,
   type AgentCapabilityId,
 } from "@/components/workspace/workspace-connections-catalog";
-import { Button } from "@/components/ui/button";
-import { Mail } from "lucide-react";
-import { cn } from "@/lib/utils";
+import type { OwnerIntegrationCatalogId } from "@/lib/owner-integrations";
+import { Globe, Mail, Search } from "lucide-react";
+
+const OWNER_INTEGRATION_ICONS: Record<
+  OwnerIntegrationCatalogId,
+  React.ComponentType<{ className?: string }>
+> = {
+  gmail: Mail,
+  prospecting: Search,
+  meta_facebook: Globe,
+};
 
 export function ConnectionsPanel({
   desk,
@@ -28,8 +33,6 @@ export function ConnectionsPanel({
   onError: (message: string) => void;
   onBusy: (value: boolean) => void;
 }) {
-  const gmail = ownerGmailRow(desk);
-
   async function configureCapability(capabilityId: AgentCapabilityId) {
     onBusy(true);
     const res = await fetch(`/api/businesses/${businessId}/capabilities/${capabilityId}/configure`, {
@@ -40,6 +43,11 @@ export function ConnectionsPanel({
     if (!res.ok) {
       onError(json.error ?? json.message ?? "Configuration is not available yet.");
     }
+  }
+
+  function ownerIntegrationAction(id: OwnerIntegrationCatalogId) {
+    if (id === "gmail") return () => void connectGmail();
+    return undefined;
   }
 
   async function connectGmail() {
@@ -103,41 +111,23 @@ export function ConnectionsPanel({
         </p>
         <p className="mt-1 text-xs text-muted">Send as you via OAuth. Not the same as agent-owned mail.</p>
         <ul className="mt-2 space-y-2">
-          <li className="workspace-capability-row flex flex-col gap-3 border border-border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 flex-1 gap-3">
-              <div className="workspace-capability-row__icon flex size-9 shrink-0 items-center justify-center border border-border">
-                <Mail className="size-4 text-muted" />
-              </div>
-              <div className="min-w-0">
-                <p className="hud-readout text-muted">Owner mail</p>
-                <p className="mt-0.5 text-sm font-medium text-foreground">Gmail</p>
-                <p className="mt-1 text-xs text-muted">
-                  Gmail send is not available in this MVP. Approved drafts stay in the local outbox.
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-              <span
-                className={cn(
-                  capabilityStatePillClass(gmail?.state ?? "not_configured"),
-                  "text-[0.625rem]",
-                )}
-              >
-                {capabilityStateLabel(gmail?.state ?? "not_configured")}
-              </span>
-              {desk.connections.composioConfigured && gmail?.state === "not_connected" ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  className="rounded-none"
-                  disabled={busy}
-                  onClick={() => void connectGmail()}
-                >
-                  Connect Gmail
-                </Button>
-              ) : null}
-            </div>
-          </li>
+          {desk.connections.ownerIntegrations.map((row) => {
+            const cta = row.connectable ? capabilityPrimaryCta(row.state) : null;
+            const showConnect =
+              row.id === "gmail" && desk.connections.composioConfigured && cta && row.state !== "connected";
+            return (
+              <WorkspaceCapabilityRow
+                key={row.id}
+                kicker={row.kicker}
+                title={row.title}
+                summary={row.summary}
+                state={row.state}
+                icon={OWNER_INTEGRATION_ICONS[row.id]}
+                busy={busy}
+                onPrimaryAction={showConnect ? ownerIntegrationAction(row.id) : undefined}
+              />
+            );
+          })}
         </ul>
       </section>
 

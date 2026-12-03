@@ -183,6 +183,65 @@ test("callback completion verifies owner nonce and redeems session_uri", async (
   }
 });
 
+function mockComposioGmailFetch(mode: "ok" | "error" = "ok") {
+  return async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const method = (init?.method ?? "GET").toUpperCase();
+    if (method === "POST" && url.includes("/tools/execute/")) {
+      if (mode === "error") {
+        return new Response(JSON.stringify({ error: "quota" }), {
+          status: 429,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({ log_id: "log_gmail_1", successful: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response(JSON.stringify({ items: [] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+}
+
+test("executeGmailSend returns log id on success and surfaces provider errors", async () => {
+  const { executeGmailSend } = await import("./composio");
+  process.env.COMPOSIO_API_KEY = "ak_test_gmail_send";
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = mockComposioGmailFetch("ok");
+  try {
+    const ok = await executeGmailSend({
+      businessId: "biz_send",
+      connectedAccountId: "ca_gmail",
+      to: "to@example.com",
+      subject: "Subject",
+      body: "Body",
+    });
+    if (!ok.ok) {
+      assert.fail(ok.error);
+    }
+    assert.equal(ok.logId, "log_gmail_1");
+    globalThis.fetch = mockComposioGmailFetch("error");
+    const fail = await executeGmailSend({
+      businessId: "biz_send",
+      connectedAccountId: "ca_gmail",
+      to: "to@example.com",
+      subject: "Subject",
+      body: "Body",
+    });
+    assert.equal(fail.ok, false);
+    if (!fail.ok) {
+      assert.equal(fail.reason, "provider_error");
+      assert.ok(fail.status === 429 || /quota|429|Composio/i.test(fail.error));
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.COMPOSIO_API_KEY;
+  }
+});
+
 test("deprovision revokes accounts and deletes stored sessions", async () => {
   const { deprovisionComposioTenant } = await import("./composio");
   process.env.COMPOSIO_API_KEY = "ak_test_deprovision";

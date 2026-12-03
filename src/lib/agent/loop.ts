@@ -316,7 +316,10 @@ async function processCalls(agentId: string, state: PendingState, trigger: Trigg
         tool: call.name,
         decision: "allow",
         summary: outcome.summary,
-        refId: call.name === "shell" ? agent.orgoComputerId ?? "local" : "not-sent",
+        refId:
+          call.name === "shell"
+            ? agent.orgoComputerId ?? "local"
+            : outcome.composioLogId ?? "not-sent",
       });
     }
     state.calls.shift();

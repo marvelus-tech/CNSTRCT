@@ -4,7 +4,14 @@ import { COMPUTER_LIMIT_SECONDS, SECONDS_PER_COMPUTER_CALL } from "./limits";
 import { addUsage, getAgent, listLeads } from "../store";
 import { deliverComposioSend } from "./adapters";
 import type { ToolContext } from "./contracts";
-import { checkPlatformConnection, isPlatformTool, platformToolDef, platformToolSchemas } from "./platform-tools";
+import {
+  checkGmailConnection,
+  checkPlatformConnection,
+  gmailConnectedAccountId,
+  isPlatformTool,
+  platformToolDef,
+  platformToolSchemas,
+} from "./platform-tools";
 import { newId } from "../ids";
 import { runProspectCall } from "./treg-prospect";
 import {
@@ -23,6 +30,7 @@ export interface ToolOutcome {
   computer: boolean;
   handoff?: { role: string; task: string };
   connection?: import("./platform-tools").ConnectionRequiredPayload;
+  composioLogId?: string;
 }
 
 const SCHEMAS = [
@@ -33,8 +41,8 @@ const SCHEMAS = [
   { type: "function", function: { name: "screenshot", description: "Describe your current screen from the files and terminal.", parameters: { type: "object", properties: {} } } },
   { type: "function", function: { name: "list_leads", description: "Read homeowner leads captured on the business site.", parameters: { type: "object", properties: {} } } },
   { type: "function", function: { name: "delegate", description: "Hand a task to the scout or the matcher. You cannot send or use their computer yourself.", parameters: { type: "object", properties: { role: { type: "string" }, task: { type: "string" } }, required: ["role", "task"] } } },
-  { type: "function", function: { name: "send_outreach", description: "Send a partnership email. Requires owner approval. In the demo this only records a local outbox file.", parameters: { type: "object", properties: { to: { type: "string" }, channel: { type: "string" }, subject: { type: "string" }, body: { type: "string" } }, required: ["to", "subject", "body"] } } },
-  { type: "function", function: { name: "send_match", description: "Introduce a homeowner lead to a tradie. Requires owner approval. Demo sends stay local.", parameters: { type: "object", properties: { to: { type: "string" }, leadName: { type: "string" }, tradieName: { type: "string" }, body: { type: "string" } }, required: ["to", "leadName", "body"] } } },
+  { type: "function", function: { name: "send_outreach", description: "Send a partnership email from the owner's connected Gmail after approval.", parameters: { type: "object", properties: { to: { type: "string" }, channel: { type: "string" }, subject: { type: "string" }, body: { type: "string" } }, required: ["to", "subject", "body"] } } },
+  { type: "function", function: { name: "send_match", description: "Introduce a homeowner lead to a tradie from the owner's Gmail after approval.", parameters: { type: "object", properties: { to: { type: "string" }, leadName: { type: "string" }, tradieName: { type: "string" }, body: { type: "string" } }, required: ["to", "leadName", "body"] } } },
   { type: "function", function: { name: "spend", description: "Spend money. Requires owner approval. The demo never charges a card.", parameters: { type: "object", properties: { amountUsd: { type: "number" }, purpose: { type: "string" } }, required: ["amountUsd", "purpose"] } } },
 ];
 
@@ -143,16 +151,45 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
             computer: true,
           };
         }
+        const gate = await checkGmailConnection(ctx.business);
+        if (!gate.ok) {
+          return {
+            output: gate.payload.ownerMessage,
+            summary: "Connection required",
+            status: "connection_required",
+            computer: false,
+            connection: gate.payload,
+          };
+        }
+        const connectedAccountId = await gmailConnectedAccountId(ctx.business.id);
         const delivery = await deliverComposioSend({
           businessId: ctx.business.id,
           role: ctx.agent.role,
-          connectedAccountId: null,
+          connectedAccountId,
           args,
         });
         const file = name === "send_outreach" ? "outreach.json" : "matches.json";
         if (delivery.delivered) {
           recordOutbox(ctx.agent.id, file, { ...args, network: true, mocked: false, composioLogId: delivery.logId });
-          return { output: `Sent through Composio (${delivery.logId}).`, summary: "Sent", status: "done", computer: false };
+          return {
+            output: `Sent through Composio (${delivery.logId}).`,
+            summary: "Sent",
+            status: "done",
+            computer: false,
+            composioLogId: delivery.logId,
+          };
+        }
+        if (delivery.reason === "not_connected") {
+          const retry = await checkGmailConnection(ctx.business);
+          if (!retry.ok) {
+            return {
+              output: retry.payload.ownerMessage,
+              summary: "Connection required",
+              status: "connection_required",
+              computer: false,
+              connection: retry.payload,
+            };
+          }
         }
         recordOutbox(ctx.agent.id, file, { ...args, network: false, mocked: true, composio: delivery.reason });
         if (delivery.reason === "provider_error" || delivery.reason === "sdk_not_loaded") {
@@ -164,10 +201,10 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
           };
         }
         return {
-          output: "Recorded locally. Gmail send is not available in this MVP. No message was sent.",
-          summary: "Recorded locally",
-          status: "done",
-          computer: true,
+          output: delivery.detail ?? "Gmail send is not available on this deployment.",
+          summary: "Send blocked",
+          status: "error",
+          computer: false,
         };
       }
       default: {

@@ -10,6 +10,7 @@ import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
 import { WorkspaceAgentTabs } from "@/components/workspace/workspace-agent-tabs";
 import { WorkspaceCrewRoster } from "@/components/workspace/workspace-crew-roster";
+import { ownerGmailRow } from "@/components/workspace/workspace-connections-catalog";
 import { cn } from "@/lib/utils";
 import {
   computeWorkspaceUsage,
@@ -117,6 +118,7 @@ export function ChatPanel({
               <RowView
                 key={row.id}
                 row={row}
+                desk={desk}
                 businessId={businessId}
                 agentName={item.name}
                 agentRole={item.role}
@@ -131,6 +133,7 @@ export function ChatPanel({
             <RowView
               key={row.id}
               row={row}
+              desk={desk}
               businessId={businessId}
               agentName={agent.name}
               agentRole={agent.role}
@@ -235,10 +238,12 @@ function ConnectionNeededCard({
 
 function ApprovalCard({
   row,
+  desk,
   busy,
   onDecide,
 }: {
   row: DeskPayload["agents"][number]["rows"][number];
+  desk: DeskPayload;
   busy: boolean;
   onDecide: (id: string, decision: "allow" | "deny" | "edit", draft?: Record<string, string>) => void;
 }) {
@@ -251,15 +256,14 @@ function ApprovalCard({
   const draftKey = tool === "shell" ? "command" : "body";
   const choice = approvalChoice(original, draft);
   const sendTool = tool === "send_outreach" || tool === "send_match";
+  const gmailConnected = ownerGmailRow(desk)?.state === "connected";
+  const sendFooter = gmailConnected
+    ? "Approve sends from your connected Gmail."
+    : "Approve saves a draft; connect Gmail in Connections to send.";
   return (
     <article className="rounded-none border border-accent/40 bg-accent-soft p-4">
       <p className="font-medium">{String(row.body.title ?? "Approval")}</p>
-      {sendTool ? (
-        <p className="mt-2 text-xs leading-5 text-muted">
-          Approve records a draft in the business outbox folder only. Nothing is emailed until Gmail send is enabled in a future
-          release.
-        </p>
-      ) : null}
+      {sendTool ? <p className="mt-2 text-xs leading-5 text-muted">{sendFooter}</p> : null}
       <dl className="mt-3 space-y-2 text-sm">
         {Object.entries(args).map(([key, value]) =>
           pending && editable && key === draftKey ? null : (
@@ -322,6 +326,7 @@ function ApprovalCard({
 
 function RowView({
   row,
+  desk,
   businessId,
   agentName,
   agentRole,
@@ -329,6 +334,7 @@ function RowView({
   onDecide,
 }: {
   row: DeskPayload["agents"][number]["rows"][number];
+  desk: DeskPayload;
   businessId: string;
   agentName: string;
   agentRole: string;
@@ -370,7 +376,7 @@ function RowView({
     if (row.body.card === "connection_needed") {
       return <ConnectionNeededCard row={row} businessId={businessId} />;
     }
-    return <ApprovalCard row={row} busy={busy} onDecide={onDecide} />;
+    return <ApprovalCard row={row} desk={desk} busy={busy} onDecide={onDecide} />;
   }
   return null;
 }

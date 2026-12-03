@@ -147,6 +147,72 @@ test("missing business budget returns treg_budget connection", async () => {
   delete process.env.TREG_ORG_ID;
 });
 
+test("send_outreach without gmail connection returns connection_required", async () => {
+  const { createUser, insertBusinessWithProvisioningJobs, insertAgent, saveProfile, upsertConnection } =
+    await import("../store");
+  const { composioUserId, tregCustomerTag } = await import("./adapters");
+  const { runTool } = await import("./tools");
+
+  process.env.COMPOSIO_API_KEY = "ak_test_send_gate";
+
+  const user = await createUser({ email: "gmail-gate@cnstrct.local", name: "Gate" });
+  await saveProfile({
+    userId: user.id,
+    interests: "",
+    skills: "",
+    hasIdea: false,
+    ideaText: "",
+    space: "none",
+    capital: "none",
+    trades: "no",
+    location: "Austin",
+    constraints: "",
+  });
+  const bizId = "biz_gmail_gate";
+  const business = await insertBusinessWithProvisioningJobs(
+    {
+      id: bizId,
+      userId: user.id,
+      templateId: "home-services",
+      name: "Gate",
+      slug: "gmail-gate",
+      city: "Austin",
+      profileJson: null,
+      orgoWorkspaceId: null,
+      orgoComputerId: null,
+      composioUserId: composioUserId(bizId),
+      tregCustomerTag: tregCustomerTag(bizId),
+      provisionStatus: "ready",
+      provisionError: null,
+      createIdempotencyKey: null,
+    },
+    [],
+  );
+  await upsertConnection({ businessId: bizId, toolkit: "gmail", status: "not_connected", connectedAccountId: null });
+  const agent = await insertAgent({
+    businessId: business.id,
+    userId: user.id,
+    role: "scout",
+    name: "Mara",
+    title: "Scout",
+    specialty: "Test",
+    instructions: "Test",
+    status: "active",
+    tools: ["send_outreach"],
+  });
+
+  const outcome = await runTool(
+    "send_outreach",
+    { to: "partner@example.com", subject: "Hi", body: "Hello" },
+    { agent, business, city: business.city },
+  );
+  assert.equal(outcome.status, "connection_required");
+  assert.equal(outcome.connection?.connectionKey, "composio_gmail");
+  assert.match(outcome.output, /Gmail/i);
+
+  delete process.env.COMPOSIO_API_KEY;
+});
+
 test("platform prospect tools require approval policy", async () => {
   const { policyFor } = await import("./policy");
   const decision = await policyFor("user", "prospect_email_verify");
