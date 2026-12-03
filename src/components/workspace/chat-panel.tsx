@@ -256,6 +256,7 @@ function ApprovalCard({
   const draftKey = tool === "shell" ? "command" : "body";
   const choice = approvalChoice(original, draft);
   const sendTool = tool === "send_outreach" || tool === "send_match";
+  const researchTool = tool === "web_research" || tool === "browse_page";
   const gmailConnected = ownerGmailRow(desk)?.state === "connected";
   const sendFooter = gmailConnected
     ? "Approve sends from your connected Gmail."
@@ -264,6 +265,11 @@ function ApprovalCard({
     <article className="rounded-none border border-accent/40 bg-accent-soft p-4">
       <p className="font-medium">{String(row.body.title ?? "Approval")}</p>
       {sendTool ? <p className="mt-2 text-xs leading-5 text-muted">{sendFooter}</p> : null}
+      {researchTool ? (
+        <p className="mt-2 text-xs leading-5 text-muted">
+          This reads a public page. It does not post to Marketplace and does not run a shell command.
+        </p>
+      ) : null}
       <dl className="mt-3 space-y-2 text-sm">
         {Object.entries(args).map(([key, value]) =>
           pending && editable && key === draftKey ? null : (

@@ -95,6 +95,8 @@ test("owner delegates through Bizzie and shell waits for approval", async () => 
   const mara = desk.agents.find((agent) => agent.role === "scout")!;
   assert.ok(mara.tools.includes("prospect_companies_search"));
   assert.ok(mara.tools.includes("prospect_people_search"));
+  assert.ok(mara.tools.includes("web_research"));
+  assert.ok(mara.tools.includes("browse_page"));
   assert.equal(ownerCanMessage(bizzie), true);
   assert.equal(ownerCanMessage(mara), false);
   assert.equal((await policyFor(user.id, "delegate")).decision, "allow");

@@ -9,7 +9,7 @@ import {
   type AgentCapabilityId,
 } from "@/components/workspace/workspace-connections-catalog";
 import type { OwnerIntegrationCatalogId } from "@/lib/owner-integrations";
-import { Globe, Mail, Search } from "lucide-react";
+import { BookOpen, Globe, Mail, Search } from "lucide-react";
 
 const OWNER_INTEGRATION_ICONS: Record<
   OwnerIntegrationCatalogId,
@@ -17,6 +17,7 @@ const OWNER_INTEGRATION_ICONS: Record<
 > = {
   gmail: Mail,
   prospecting: Search,
+  web_research: BookOpen,
   meta_facebook: Globe,
 };
 

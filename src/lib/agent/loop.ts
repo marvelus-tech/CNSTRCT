@@ -166,7 +166,11 @@ async function processCalls(agentId: string, state: PendingState, trigger: Trigg
     const call = state.calls[0]!;
     const args = parseArgs(call.arguments);
     const approval = state.approvalId ? await getApproval(state.approvalId) : null;
-    const policy = await policyFor(agent.userId, call.name, { businessId: business.id, agentId: agent.id });
+    const policy = await policyFor(agent.userId, call.name, {
+      businessId: business.id,
+      agentId: agent.id,
+      args,
+    });
     let decision = policy.decision;
     if (approval && approval.callId === call.callId) {
       if (approval.status === "pending") return true;

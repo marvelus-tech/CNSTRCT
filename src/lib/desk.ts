@@ -85,6 +85,7 @@ export async function loadDesk(userId: string, businessId?: string) {
   const integrationsCtx = {
     business,
     composioConfigured: keySet,
+    orgoConfigured: orgoKey,
     gmailApps: deskConnectionsBase.apps,
   };
   const scopeNote = business ? ownerIntegrationsScopeNote(integrationsCtx) : "";
