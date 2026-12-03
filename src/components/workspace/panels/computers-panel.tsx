@@ -18,6 +18,11 @@ export function ComputersPanel({ desk }: { desk: DeskPayload }) {
               ? "No agent computer"
               : `Agent computer ${computer.state.replaceAll("_", " ")}`}
           </p>
+          {computer.shellError ? (
+            <p className="mt-1 text-xs text-danger" role="alert">
+              Shell error: {computer.shellError}
+            </p>
+          ) : null}
           <p className="text-xs text-muted">{computer.localNote}</p>
           <p className="text-xs text-muted">
             {(computer.computerSeconds / 3600).toFixed(2)} computer hours · {computer.tokensUsed.toLocaleString()} tokens

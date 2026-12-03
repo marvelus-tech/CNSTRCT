@@ -2,9 +2,9 @@
 
 import { cn } from "@/lib/utils";
 
-export type WorkspaceOpsTab = "connections" | "computers" | "routines" | "audit" | "leads";
+export type WorkspaceOpsTab = "connections" | "computers" | "routines" | "tasks" | "audit" | "leads";
 
-export const OPS_TAB_ORDER: WorkspaceOpsTab[] = ["connections", "computers", "routines", "audit", "leads"];
+export const OPS_TAB_ORDER: WorkspaceOpsTab[] = ["connections", "computers", "routines", "tasks", "audit", "leads"];
 
 export function workspaceOpsPanelId(tab: WorkspaceOpsTab) {
   return `workspace-ops-${tab}-panel`;

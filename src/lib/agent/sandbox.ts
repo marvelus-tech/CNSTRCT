@@ -114,6 +114,13 @@ export function readTerminal(agentId: string) {
   return fs.readFileSync(file, "utf8").split("\n").slice(-40).join("\n").trim();
 }
 
+/** Last Orgo bash failure message embedded in terminal output by execInSandbox. */
+export function lastOrgoShellError(terminal: string): string | null {
+  if (!terminal) return null;
+  const match = terminal.match(/Orgo command failed \(([^)]+)\)/);
+  return match?.[1]?.trim() || null;
+}
+
 function appendTerminal(agentId: string, line: string) {
   const file = path.join(ensureWorkspace(agentId), "terminal.log");
   fs.appendFileSync(file, `${line}\n`);

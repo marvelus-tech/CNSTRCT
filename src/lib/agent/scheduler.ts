@@ -1,4 +1,4 @@
-import { getAgent, getRoutine, insertTask, listAgents, markRoutineRan, recordAudit } from "../store";
+import { dueRoutines, getAgent, getBusiness, getRoutine, insertTask, listAgents, markRoutineRan, recordAudit } from "../store";
 import { enqueue } from "./loop";
 
 /**
@@ -58,4 +58,26 @@ export async function queueRoutine(id: string) {
 
 export function startScheduler() {
   // Planned routines are visible in the workspace. Nothing here executes them.
+}
+
+/** Vercel cron entry: enqueue enabled routines whose next_run_at is due. */
+export async function runDueRoutines(now = Date.now()) {
+  const due = await dueRoutines(now);
+  let queued = 0;
+  let skipped = 0;
+  for (const routine of due) {
+    const agent = await getAgent(routine.agentId);
+    if (!agent) {
+      skipped += 1;
+      continue;
+    }
+    const business = await getBusiness(agent.businessId);
+    if (business?.routinesPaused) {
+      skipped += 1;
+      continue;
+    }
+    await queueRoutine(routine.id);
+    queued += 1;
+  }
+  return { checked: due.length, queued, skipped };
 }

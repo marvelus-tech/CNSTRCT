@@ -124,7 +124,7 @@ export function specialistNames(desk: DeskPayload): string {
 }
 
 export function opsTabBadge(
-  tab: "connections" | "computers" | "routines" | "audit" | "leads",
+  tab: "connections" | "computers" | "routines" | "tasks" | "audit" | "leads",
   desk: DeskPayload,
 ): number | null {
   switch (tab) {
@@ -137,6 +137,12 @@ export function opsTabBadge(
     case "routines": {
       const n = desk.agents.reduce((sum, a) => sum + a.routines.length, 0);
       return n > 0 ? n : null;
+    }
+    case "tasks": {
+      const open = desk.tasks.filter((t) =>
+        ["queued", "running", "waiting_approval"].includes(t.status),
+      ).length;
+      return open > 0 ? open : desk.tasks.length > 0 ? desk.tasks.length : null;
     }
     case "audit":
       return desk.audit.length > 0 ? desk.audit.length : null;

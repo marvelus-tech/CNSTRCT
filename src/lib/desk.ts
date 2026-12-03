@@ -10,7 +10,7 @@ import { COMPUTER_LIMIT_SECONDS, TOKEN_LIMIT } from "./agent/limits";
 import { getModelProviderSummary, modelMode } from "./agent/model";
 import { mapProvisionProgress, orgoSpecialistToolsReady } from "./agent/provision-progress";
 import { ensureTeamShape } from "./agent/provision";
-import { computerSnapshot } from "./agent/sandbox";
+import { computerSnapshot, lastOrgoShellError } from "./agent/sandbox";
 import {
   getBusiness,
   getBusinessForUser,
@@ -103,29 +103,38 @@ export async function loadDesk(userId: string, businessId?: string) {
           ]
         : []) as AgentCapabilityConnection[],
     },
-    computers: agents.map((agent) => ({
-      agentId: agent.id,
-      name: agent.name,
-      role: agent.role,
-      state:
-        agent.role === "orchestrator"
-          ? ("not_configured" as const)
-          : business?.orgoComputerId
-            ? ("connected" as const)
-            : computerState(null, orgoKey),
-      orgoComputerId: agent.role === "orchestrator" ? null : business?.orgoComputerId ?? null,
-      size: agent.role === "orchestrator" ? ("none" as const) : business?.orgoComputerId ? ("Medium" as const) : ("Small" as const),
-      localNote:
-        agent.role === "orchestrator"
-          ? `${agent.name} does not get an Orgo computer. Specialists share the business workspace VM.`
-          : business?.orgoComputerId
-            ? agent.computer.note
-            : agent.computer.note,
-      terminal: agent.computer.terminal,
-      files: agent.computer.files,
-      computerSeconds: agent.computerSeconds,
-      tokensUsed: agent.tokensUsed,
-    })),
+    computers: agents.map((agent) => {
+      const orgoProvisioned = Boolean(business?.orgoComputerId) && agent.role !== "orchestrator";
+      const shellError = orgoProvisioned ? lastOrgoShellError(agent.computer.terminal) : null;
+      return {
+        agentId: agent.id,
+        name: agent.name,
+        role: agent.role,
+        state:
+          agent.role === "orchestrator"
+            ? ("not_configured" as const)
+            : business?.orgoComputerId
+              ? shellError
+                ? ("error" as const)
+                : ("connected" as const)
+              : computerState(null, orgoKey),
+        orgoComputerId: agent.role === "orchestrator" ? null : business?.orgoComputerId ?? null,
+        size: agent.role === "orchestrator" ? ("none" as const) : business?.orgoComputerId ? ("Medium" as const) : ("Small" as const),
+        localNote:
+          agent.role === "orchestrator"
+            ? `${agent.name} does not get an Orgo computer. Specialists share the business workspace VM.`
+            : shellError
+              ? `Orgo shell error: ${shellError}. Commands did not fall back to a local sandbox.`
+              : business?.orgoComputerId
+                ? agent.computer.note
+                : agent.computer.note,
+        shellError,
+        terminal: agent.computer.terminal,
+        files: agent.computer.files,
+        computerSeconds: agent.computerSeconds,
+        tokensUsed: agent.tokensUsed,
+      };
+    }),
     modelMode: modelMode(),
     modelProvider: getModelProviderSummary(),
     composioConfigured: keySet,

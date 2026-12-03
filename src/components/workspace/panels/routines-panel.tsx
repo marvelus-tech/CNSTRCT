@@ -5,16 +5,46 @@ import type { DeskPayload } from "@/lib/desk";
 
 export function RoutinesPanel({
   desk,
+  businessId,
   busy,
   onQueue,
+  onRoutinesPausedChange,
 }: {
   desk: DeskPayload;
+  businessId: string;
   busy: boolean;
   onQueue: (agentId: string, routineId: string) => void;
+  onRoutinesPausedChange: () => void;
 }) {
+  const paused = Boolean(desk.business?.routinesPaused);
+
+  async function togglePaused() {
+    await fetch(`/api/businesses/${encodeURIComponent(businessId)}/routines-pause`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paused: !paused }),
+    });
+    onRoutinesPausedChange();
+  }
+
   return (
     <div>
-      <p className="text-xs text-muted">Planned only. Nothing runs until you queue it.</p>
+      <p className="text-xs text-muted">
+        Scheduled routines run on a timer when automatic runs are on. You can still queue any routine by hand.
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="rounded-none"
+          disabled={busy}
+          onClick={() => void togglePaused()}
+        >
+          {paused ? "Resume automatic routines" : "Pause automatic routines"}
+        </Button>
+        {paused ? <span className="text-xs text-muted">Automatic cron runs are paused for this business.</span> : null}
+      </div>
       <ul className="mt-3 space-y-3">
         {desk.agents.flatMap((item) =>
           item.routines.map((routine) => (
@@ -23,7 +53,11 @@ export function RoutinesPanel({
                 <p>
                   {routine.name} <span className="text-muted">{item.name}</span>
                 </p>
-                <p className="text-xs text-muted">{routine.scheduleLabel} · planned</p>
+                <p className="text-xs text-muted">
+                  {routine.scheduleLabel}
+                  {routine.enabled ? "" : " · off"}
+                  {routine.nextRunAt ? ` · next ${new Date(routine.nextRunAt).toLocaleString()}` : ""}
+                </p>
               </div>
               <Button
                 type="button"

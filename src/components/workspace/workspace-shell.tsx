@@ -23,6 +23,7 @@ import { WorkspaceOrgoGateBanner } from "@/components/workspace/workspace-orgo-g
 import { RoutinesPanel } from "@/components/workspace/panels/routines-panel";
 import { AuditPanel } from "@/components/workspace/panels/audit-panel";
 import { LeadsPanel } from "@/components/workspace/panels/leads-panel";
+import { TasksPanel } from "@/components/workspace/panels/tasks-panel";
 import type { WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 import type { DeskPayload } from "@/lib/desk";
 
@@ -236,10 +237,13 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                       {tab === "routines" ? (
                         <RoutinesPanel
                           desk={desk}
+                          businessId={businessId}
                           busy={busy}
                           onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)}
+                          onRoutinesPausedChange={() => void reload()}
                         />
                       ) : null}
+                      {tab === "tasks" ? <TasksPanel desk={desk} /> : null}
                       {tab === "audit" ? (
                         <AuditPanel desk={desk} businessId={businessId} onError={setError} />
                       ) : null}
