@@ -67,6 +67,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   }, []);
 
   const agent = desk?.agents.find((item) => item.role === "orchestrator") ?? desk?.agents[0];
+  const scout = desk?.agents.find((item) => item.role === "scout");
+  const matcher = desk?.agents.find((item) => item.role === "matcher");
 
   async function send() {
     if (!agent || !text.trim()) return;
@@ -187,7 +189,12 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
             </Button>
           </div>
         </div>
-        <WorkspaceTopicHint orchestratorName={agent.name} templateId={desk?.business?.templateId} />
+        <WorkspaceTopicHint
+          orchestratorName={agent.name}
+          templateId={desk?.business?.templateId}
+          scoutName={scout?.name}
+          matcherName={matcher?.name}
+        />
         <WorkspaceBusinessIdentity businessName={desk.business.name} />
         {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
       </header>

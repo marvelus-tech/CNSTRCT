@@ -4,8 +4,8 @@ import { enqueue } from "./loop";
 /**
  * Routine runner adapted from grokbot-clone server/src/routines.ts (MIT).
  * grokbot uses croner. CNSTRCT stores a plain interval and a next_run_at
- * so the demo does not need a cron dependency. The label still reads like
- * a schedule ("Weekdays at 8:00"). Run now fires the same path.
+ * so the demo does not need a cron dependency. Owner copy uses ROUTINE_SCHEDULE_HONEST_LABEL.
+ * Queue runs the same path immediately.
  */
 
 export async function runRoutine(id: string) {

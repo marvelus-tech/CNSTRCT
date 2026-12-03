@@ -157,12 +157,12 @@ test.describe("workspace SI tabs", () => {
 
   test("topic hint dismisses to localStorage", async ({ page }) => {
     const { businessId } = await provisionWorkspace(page);
-    await page.addInitScript(() => localStorage.removeItem("cnstrct.workspace.topic-hint.v2"));
+    await page.addInitScript(() => localStorage.removeItem("cnstrct.workspace.topic-hint.v4"));
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("One thread for this business")).toBeVisible({ timeout: 15_000 });
     await page.getByRole("button", { name: /Dismiss workspace hint/i }).click();
     await expect(page.getByText("One thread for this business")).toHaveCount(0);
-    const stored = await page.evaluate(() => localStorage.getItem("cnstrct.workspace.topic-hint.v2"));
+    const stored = await page.evaluate(() => localStorage.getItem("cnstrct.workspace.topic-hint.v4"));
     expect(stored).toBe("1");
   });
 });
