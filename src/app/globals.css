@@ -1565,9 +1565,6 @@ h4 {
 
 /* Workspace Business view — light tab chrome */
 .workspace-shell {
-  height: 100dvh;
-  max-height: 100dvh;
-  overflow: hidden;
   --workspace-tab-hairline: var(--border);
   --workspace-icon-squircle: 0.6875rem;
   --workspace-paper: var(--background);
@@ -1576,6 +1573,21 @@ h4 {
   --workspace-outer-r: 0.75rem;
   --workspace-inner-r: 0.625rem;
   --workspace-tab-band-h: auto;
+}
+
+/* Chat tab: fixed viewport; transcript scrolls inside the panel */
+.workspace-shell[data-workspace-scroll-mode="chat"] {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+/* Ops tabs: page scroll; tab content grows with the document */
+.workspace-shell[data-workspace-scroll-mode="page"] {
+  min-height: 100dvh;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .workspace-stage {
@@ -1597,6 +1609,29 @@ h4 {
   border: 1px solid var(--border);
   border-radius: var(--workspace-outer-r);
   overflow: hidden;
+}
+
+.workspace-shell[data-workspace-scroll-mode="page"] .workspace-stage {
+  flex: 0 1 auto;
+  min-height: auto;
+}
+
+.workspace-shell[data-workspace-scroll-mode="page"] .workspace-stage__bezel {
+  flex: 0 1 auto;
+  min-height: auto;
+  overflow: visible;
+}
+
+.workspace-shell[data-workspace-scroll-mode="page"] .workspace-stage__surface {
+  flex: 0 1 auto;
+  min-height: auto;
+  overflow: visible;
+}
+
+.workspace-shell[data-workspace-scroll-mode="page"] .workspace-icon-frame__body {
+  flex: 0 1 auto;
+  min-height: auto;
+  overflow: visible;
 }
 
 @media (min-width: 768px) {
@@ -1716,11 +1751,20 @@ h4 {
   background: linear-gradient(to top, var(--workspace-paper) 70%, transparent);
 }
 
-.workspace-icon-frame__ops {
+.workspace-shell[data-workspace-scroll-mode="chat"] .workspace-icon-frame__ops {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+.workspace-icon-frame__ops {
   padding: 1rem 1rem 1.5rem;
+}
+
+.workspace-shell[data-workspace-scroll-mode="page"] .workspace-icon-frame__ops {
+  flex: none;
+  min-height: auto;
+  overflow: visible;
 }
 
 @media (min-width: 768px) {
