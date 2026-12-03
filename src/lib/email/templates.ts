@@ -6,24 +6,34 @@ export type DeskReadyEmailInput = {
   businessName: string;
   workspaceUrl: string;
   commandCenterUrl: string;
+  templateId?: string;
 };
 
 export function deskReadyEmailContent(input: DeskReadyEmailInput) {
   const subject = `Your ${input.businessName} workspace is ready`;
+  const pinLine =
+    input.templateId === "marketplace-local-flip"
+      ? "Cole left starter notes (saved searches and flip math) in your workspace."
+      : "";
   const text = [
     `Your BizOS workspace for ${input.businessName} is ready.`,
+    pinLine,
     "",
     "Open your workspace:",
     input.workspaceUrl,
     "",
     "Command center:",
     input.commandCenterUrl,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const pinHtml = pinLine ? `<p>${pinLine}</p>` : "";
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><title>${subject}</title></head>
 <body style="font-family:system-ui,sans-serif;line-height:1.5;color:#111;">
   <p>Your BizOS workspace for <strong>${input.businessName}</strong> is ready.</p>
+  ${pinHtml}
   <p><a href="${input.workspaceUrl}">Open your workspace</a></p>
   <p><a href="${input.commandCenterUrl}">Back to command center</a></p>
 </body>

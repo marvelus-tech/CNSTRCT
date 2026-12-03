@@ -30,7 +30,7 @@ export function RoutinesPanel({
   return (
     <div>
       <p className="text-xs text-muted">
-        Scheduled routines run on a timer when automatic runs are on. You can still queue any routine by hand.
+        Runs about every 24 hours when automatic runs are on. Use Queue to run one now.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Button
