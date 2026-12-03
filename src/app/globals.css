@@ -1611,26 +1611,15 @@ h4 {
   overflow: hidden;
 }
 
-.workspace-shell[data-workspace-scroll-mode="page"] .workspace-stage {
-  flex: 0 1 auto;
-  min-height: auto;
-}
-
 .workspace-shell[data-workspace-scroll-mode="page"] .workspace-stage__bezel {
-  flex: 0 1 auto;
-  min-height: auto;
   overflow: visible;
 }
 
 .workspace-shell[data-workspace-scroll-mode="page"] .workspace-stage__surface {
-  flex: 0 1 auto;
-  min-height: auto;
   overflow: visible;
 }
 
 .workspace-shell[data-workspace-scroll-mode="page"] .workspace-icon-frame__body {
-  flex: 0 1 auto;
-  min-height: auto;
   overflow: visible;
 }
 
