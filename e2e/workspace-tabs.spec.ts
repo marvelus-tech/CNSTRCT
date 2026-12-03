@@ -56,12 +56,18 @@ test.describe("workspace SI tabs", () => {
     await expect(chatTab).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#workspace-chat-panel")).toBeVisible();
 
-    const capsuleToggle = page.locator(".workspace-chat-capsule__pill");
+    const chatCapsule = page.locator(".workspace-chat-capsule");
+    const capsuleToggle = chatCapsule.locator(".workspace-chat-capsule__pill");
     await expect(capsuleToggle).toBeVisible();
+    await expect(capsuleToggle).toContainText("Bizzie");
+    await expect(capsuleToggle).not.toContainText("Crew");
+    await expect(chatCapsule.getByRole("tab", { name: "Mara" })).toHaveCount(0);
+    await expect(chatCapsule.getByRole("tab", { name: "Jules" })).toHaveCount(0);
     await expect(capsuleToggle).toHaveAttribute("aria-expanded", "false");
     await capsuleToggle.click();
     await expect(capsuleToggle).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByText("Crew", { exact: true })).toBeVisible();
+    await expect(chatCapsule.getByRole("region", { name: "Crew roster" })).toBeVisible();
+    await expect(chatCapsule.getByText("Crew", { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(capsuleToggle).toHaveAttribute("aria-expanded", "false");
 
