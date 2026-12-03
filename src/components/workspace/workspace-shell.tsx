@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, Globe } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
@@ -181,22 +180,6 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         <WorkspaceTopicHint orchestratorName={agent.name} />
         <WorkspaceBusinessIdentity businessName={desk.business.name} />
         {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
-        <div
-          className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted"
-          role="status"
-          aria-label="Active model provider"
-        >
-          <Badge
-            className="rounded-none"
-            title={
-              desk.modelMode === "mock"
-                ? "Scripted demo replies. Set XAI_API_KEY (preferred) or OPENAI_API_KEY on Vercel Production and redeploy for live agents."
-                : undefined
-            }
-          >
-            {desk.modelMode === "mock" ? "Mock model" : desk.modelMode === "xai" ? "Grok" : "OpenAI"}
-          </Badge>
-        </div>
       </header>
 
       <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
