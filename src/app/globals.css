@@ -1973,6 +1973,25 @@ h4 {
   stroke-width: 1.25;
 }
 
+.command-center-empty-hex {
+  width: 4.125rem;
+  height: auto;
+}
+
+.command-center-empty-hex__path {
+  fill: color-mix(in srgb, var(--accent) 8%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 32%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 7;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-center-empty-hex__path {
+    stroke: color-mix(in srgb, var(--accent) 44%, transparent);
+  }
+}
+
 .workspace-business-identity__title {
   font-family: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
