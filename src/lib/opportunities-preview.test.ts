@@ -40,6 +40,9 @@ test("opportunityPreviewForProfile filters live paths and keeps soon templates",
   assert.ok(clip && "riskLabel" in clip && clip.riskLabel);
   const gov = soon.find((c) => c.id === "gov-contract-broker");
   assert.equal(gov?.live, false);
+  assert.equal(preview.consultationRecommended, true);
+  assert.equal(preview.consultationMode, "redirect");
+  assert.ok(preview.triageSummaryForIntake.includes("cookie stand"));
 });
 
 test("opportunityPreviewForProfile excludes home-services when trades is no", () => {
@@ -49,4 +52,14 @@ test("opportunityPreviewForProfile excludes home-services when trades is no", ()
   const liveIds = preview.cards.filter((c) => c.live).map((c) => c.id);
   assert.equal(liveIds.includes("home-services"), false);
   assert.ok(preview.excluded.some((row) => row.id === "home-services"));
+});
+
+test("opportunityPreviewForProfile keeps consultation off for mapped flip idea", () => {
+  const parsed = parseProfile("preview", {
+    ...body,
+    ideaText: "resell couches on Facebook marketplace",
+  });
+  assert.ok(!("error" in parsed));
+  const preview = opportunityPreviewForProfile(parsed as Profile);
+  assert.equal(preview.consultationMode, "none");
 });
