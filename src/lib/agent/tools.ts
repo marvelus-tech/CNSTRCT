@@ -44,7 +44,27 @@ const SCHEMAS = [
   { type: "function", function: { name: "delegate", description: "Hand a task to the scout or the matcher. You cannot send or use their computer yourself.", parameters: { type: "object", properties: { role: { type: "string" }, task: { type: "string" } }, required: ["role", "task"] } } },
   { type: "function", function: { name: "send_outreach", description: "Send a partnership email from the owner's connected Gmail after approval.", parameters: { type: "object", properties: { to: { type: "string" }, channel: { type: "string" }, subject: { type: "string" }, body: { type: "string" } }, required: ["to", "subject", "body"] } } },
   { type: "function", function: { name: "send_match", description: "Introduce a homeowner lead to a tradie from the owner's Gmail after approval.", parameters: { type: "object", properties: { to: { type: "string" }, leadName: { type: "string" }, tradieName: { type: "string" }, body: { type: "string" } }, required: ["to", "leadName", "body"] } } },
-  { type: "function", function: { name: "spend", description: "Spend money. Requires owner approval. The demo never charges a card.", parameters: { type: "object", properties: { amountUsd: { type: "number" }, purpose: { type: "string" } }, required: ["amountUsd", "purpose"] } } },
+  {
+    type: "function",
+    function: {
+      name: "spend",
+      description:
+        "Spend money. Requires owner approval. The demo never charges a card. For local flips, include itemLabel, askUsd, resaleUsd, pickupUsd, and distanceKm when recommending a buy.",
+      parameters: {
+        type: "object",
+        properties: {
+          amountUsd: { type: "number" },
+          purpose: { type: "string" },
+          itemLabel: { type: "string" },
+          askUsd: { type: "number" },
+          resaleUsd: { type: "number" },
+          pickupUsd: { type: "number" },
+          distanceKm: { type: "number" },
+        },
+        required: ["amountUsd", "purpose"],
+      },
+    },
+  },
 ];
 
 export function toolSchemas() {

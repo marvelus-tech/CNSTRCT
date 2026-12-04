@@ -6,6 +6,8 @@ import { ArrowUp, Clock, Mic, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { approvalChoice } from "@/lib/agent/approval-choice";
+import { flipSpendFromArgs } from "@/lib/flip-pack";
+import { FlipSpendApprovalBody } from "@/components/workspace/flip-spend-approval";
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
 import { WorkspaceAgentTabs } from "@/components/workspace/workspace-agent-tabs";
@@ -261,18 +263,30 @@ function ApprovalCard({
   const sendFooter = gmailConnected
     ? "Approve sends from your connected Gmail."
     : "Approve saves a draft; connect Gmail in Connections to send.";
+  const flipSpend =
+    tool === "spend" &&
+    desk.business?.templateId === "marketplace-local-flip" &&
+    desk.flipPack
+      ? flipSpendFromArgs(args)
+      : null;
+  const matcherName =
+    desk.agents.find((item) => item.role === "matcher")?.name ?? "your matcher";
   return (
     <article className="rounded-none border border-accent/40 bg-accent-soft p-4">
       <p className="font-medium">{String(row.body.title ?? "Approval")}</p>
+      {flipSpend && desk.flipPack ? (
+        <FlipSpendApprovalBody flip={flipSpend} flipPack={desk.flipPack} matcherName={matcherName} />
+      ) : null}
       {sendTool ? <p className="mt-2 text-xs leading-5 text-muted">{sendFooter}</p> : null}
       {researchTool ? (
         <p className="mt-2 text-xs leading-5 text-muted">
           This reads a public page. It does not post to Marketplace and does not run a shell command.
         </p>
       ) : null}
-      <dl className="mt-3 space-y-2 text-sm">
+      <dl className={cn("space-y-2 text-sm", flipSpend ? "mt-2" : "mt-3")}>
         {Object.entries(args).map(([key, value]) =>
-          pending && editable && key === draftKey ? null : (
+          pending && editable && key === draftKey ? null : flipSpend &&
+            ["itemLabel", "askUsd", "resaleUsd", "pickupUsd", "distanceKm", "purpose"].includes(key) ? null : (
             <div key={key}>
               <dt className="text-xs uppercase tracking-wide text-muted">{key}</dt>
               <dd className="whitespace-pre-wrap">{String(value)}</dd>

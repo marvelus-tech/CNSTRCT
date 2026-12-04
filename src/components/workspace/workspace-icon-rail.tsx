@@ -6,6 +6,7 @@ import {
   ClipboardList,
   MessageCircle,
   Monitor,
+  Pin,
   Plug2,
   ScrollText,
   UserRound,
@@ -30,6 +31,7 @@ export const WORKSPACE_CHAT_TAB_ID = "workspace-icon-chat-tab";
 
 const OPS_ICONS: Record<WorkspaceOpsTab, LucideIcon> = {
   connections: Plug2,
+  pins: Pin,
   computers: Monitor,
   routines: CalendarClock,
   tasks: ClipboardList,
@@ -39,6 +41,7 @@ const OPS_ICONS: Record<WorkspaceOpsTab, LucideIcon> = {
 
 const OPS_LABELS: Record<WorkspaceOpsTab, string> = {
   connections: "Connections",
+  pins: "Pins",
   computers: "Computers",
   routines: "Routines",
   tasks: "Tasks",

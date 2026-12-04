@@ -18,7 +18,9 @@ import { COMPUTER_LIMIT_SECONDS, TOKEN_LIMIT } from "./agent/limits";
 import { getModelProviderSummary, modelMode } from "./agent/model";
 import { mapProvisionProgress, orgoSpecialistToolsReady } from "./agent/provision-progress";
 import { ensureTeamShape } from "./agent/provision";
+import { readFlipPackForAgents } from "./flip-pack-sandbox";
 import { computerSnapshot, lastOrgoShellError } from "./agent/sandbox";
+import { listWorkspacePins } from "./workspace-pins-server";
 import {
   getBusiness,
   getBusinessForUser,
@@ -89,6 +91,9 @@ export async function loadDesk(userId: string, businessId?: string) {
     gmailApps: deskConnectionsBase.apps,
   };
   const scopeNote = business ? ownerIntegrationsScopeNote(integrationsCtx) : "";
+  const pins = business ? listWorkspacePins(agents, business.templateId) : [];
+  const flipPack =
+    business?.templateId === "marketplace-local-flip" ? readFlipPackForAgents(agents, business.city) : null;
   const deskConnections = {
     ...deskConnectionsBase,
     scopes: (["orchestrator", "scout", "matcher"] as const).map((role) => ({
@@ -126,6 +131,8 @@ export async function loadDesk(userId: string, businessId?: string) {
     leads: business ? await listLeads(business.id) : [],
     tasks: business ? await listTasks(business.id) : [],
     audit: business ? await listAudit(business.id, 12) : [],
+    pins,
+    flipPack,
     connections: deskConnections,
     computers: agents.map((agent) => {
       const orgoProvisioned = Boolean(business?.orgoComputerId) && agent.role !== "orchestrator";

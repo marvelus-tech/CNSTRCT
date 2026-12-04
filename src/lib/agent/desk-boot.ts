@@ -3,6 +3,7 @@ import { appendRow, getBusiness, hasAuditKind, listAgents, listRoutines, recordA
 import { blueprintFor } from "./blueprint";
 import { dayZeroOpenerText } from "./day-zero-copy";
 import { queueRoutine } from "./scheduler";
+import { defaultFlipPack } from "../flip-pack";
 import { seedWorkspacePins } from "./workspace-seeds";
 
 export const DESK_BOOT_AUDIT_KIND = "desk.boot.v1";
@@ -34,8 +35,10 @@ export async function maybeBootDesk(
 
   const agents = await listAgents(businessId);
   const blueprint = blueprintFor(business.templateId);
+  const flipPack =
+    business.templateId === "marketplace-local-flip" ? defaultFlipPack(business.city) : undefined;
   const pinPaths = seedWorkspacePins(
-    { templateId: business.templateId, city: business.city, businessName: business.name },
+    { templateId: business.templateId, city: business.city, businessName: business.name, flipPack },
     agents,
   );
 

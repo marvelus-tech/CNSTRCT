@@ -20,7 +20,7 @@ import {
 import type { DeskPayload } from "./desk";
 
 test("workspace icon rail order is chat then ops tabs", () => {
-  assert.equal(OPS_TAB_ORDER.length, 6);
+  assert.equal(OPS_TAB_ORDER.length, 7);
   assert.deepEqual(WORKSPACE_RAIL_TAB_ORDER, ["chat", ...OPS_TAB_ORDER]);
   assert.equal(WORKSPACE_CHAT_TAB_ID, "workspace-icon-chat-tab");
 });

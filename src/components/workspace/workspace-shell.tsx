@@ -19,6 +19,7 @@ import {
 import { WorkspaceOpsTabPanel, type WorkspaceOpsTab, OPS_TAB_ORDER } from "@/components/workspace/workspace-tabs";
 import { ConnectionsPanel } from "@/components/workspace/panels/connections-panel";
 import { ComputersPanel } from "@/components/workspace/panels/computers-panel";
+import { PinsPanel } from "@/components/workspace/panels/pins-panel";
 import { WorkspaceOrgoGateBanner } from "@/components/workspace/workspace-orgo-gate-banner";
 import { RoutinesPanel } from "@/components/workspace/panels/routines-panel";
 import { AuditPanel } from "@/components/workspace/panels/audit-panel";
@@ -232,6 +233,16 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                           desk={desk}
                           businessId={businessId}
                           busy={busy}
+                          onError={setError}
+                          onBusy={setBusy}
+                        />
+                      ) : null}
+                      {tab === "pins" ? (
+                        <PinsPanel
+                          desk={desk}
+                          businessId={businessId}
+                          busy={busy}
+                          onReload={() => void reload()}
                           onError={setError}
                           onBusy={setBusy}
                         />

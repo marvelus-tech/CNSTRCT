@@ -42,6 +42,7 @@ test("maybeBootDesk runs once for marketplace-local-flip", async () => {
   assert.ok(await hasAuditKind(desk.business.id, DESK_BOOT_AUDIT_KIND));
   assert.ok(fs.existsSync(path.join(sandboxRoot(scout.id), "notes", "flip-math.md")));
   assert.ok(fs.existsSync(path.join(sandboxRoot(scout.id), "notes", "saved-searches.md")));
+  assert.ok(fs.existsSync(path.join(sandboxRoot(scout.id), "notes", "flip-pack.json")));
 
   const rows = await listRows(bizzie.id);
   const assistant = rows.find((row) => row.kind === "message" && row.body.role === "assistant");

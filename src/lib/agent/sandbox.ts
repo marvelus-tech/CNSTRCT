@@ -92,6 +92,16 @@ export function readSandboxFile(agentId: string, rel: string) {
   return fs.readFileSync(abs, "utf8");
 }
 
+export function sandboxFileMtimeMs(agentId: string, rel: string): number | null {
+  try {
+    const abs = safePath(ensureWorkspace(agentId), rel);
+    if (!fs.existsSync(abs)) return null;
+    return fs.statSync(abs).mtimeMs;
+  } catch {
+    return null;
+  }
+}
+
 export function listSandboxFiles(agentId: string) {
   const root = ensureWorkspace(agentId);
   const out: { path: string; bytes: number }[] = [];
