@@ -36,7 +36,7 @@ export function FlipSpendApprovalBody({
     <div className="mt-3 space-y-4 text-sm">
       {flip.itemLabel ? (
         <p>
-          <span className="text-xs uppercase tracking-wide text-muted">Item</span>
+          <span className="text-xs text-muted">Item</span>
           <br />
           {flip.itemLabel}
         </p>
@@ -66,7 +66,7 @@ export function FlipSpendApprovalBody({
         <p className="text-muted leading-6">{flip.purpose}</p>
       ) : null}
       <details open={photosOpen} onToggle={(e) => setPhotosOpen((e.target as HTMLDetailsElement).open)}>
-        <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-muted">
+        <summary className="cursor-pointer text-xs font-medium text-muted">
           Photos you still owe
         </summary>
         <ul className="mt-2 list-inside list-disc text-sm leading-6 text-muted">
@@ -85,7 +85,7 @@ export function FlipSpendApprovalBody({
 function MoneyRow({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs text-muted">{label}</dt>
       <dd className="font-medium">${value.toFixed(0)}</dd>
     </div>
   );
@@ -104,7 +104,7 @@ function StatusRow({
 }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs text-muted">{label}</dt>
       <dd
         className={cn(
           "font-medium",
