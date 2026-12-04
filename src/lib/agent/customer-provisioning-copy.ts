@@ -2,7 +2,7 @@ import type { IntegrationId } from "@/lib/deployment-integrations-types";
 import type { ProvisioningJobStatus, ProvisioningProvider } from "../types";
 
 /** Primary CTA for starting / building a venture from owner UI. */
-export const CUSTOMER_CTA_BUILD_BIZ = "Build biz";
+export const CUSTOMER_CTA_BUILD_BIZ = "Start A Biz";
 
 export const CUSTOMER_PROVISION_HEADLINE_SETTING_UP = "Setting up your biz";
 export const CUSTOMER_PROVISION_HEADLINE_READY = "Your biz is ready";
