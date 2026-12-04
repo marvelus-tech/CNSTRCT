@@ -7,6 +7,15 @@ import type { DeskPayload } from "@/lib/desk";
 import type { FlipPackSettings } from "@/lib/flip-pack";
 import { pinsLatestMtime, pinsVisitedStorageKey } from "@/lib/workspace-pin-visit";
 
+const PIN_TAB_HINT: Record<string, string> = {
+  "content-clipping": "Ken keeps your queue and briefs here; you approve every publish in chat.",
+  "marketplace-local-flip": "Cole keeps search and math pins here; you take photos and approve buys.",
+  "marketplace-ship-flip": "Miles models freight on the worksheet; Ivy drafts listings for approval.",
+  "liquidation-reseller": "Pax tracks lots; Lena drafts channel copy before you go live.",
+  "amazon-influencer": "Trev watches products; Sage drafts scripts with disclosure lines.",
+  "home-services": "Mara drafts tradie notes; Jules prepares homeowner intros.",
+};
+
 function markPinsVisited(businessId: string, pins: DeskPayload["pins"]) {
   const latest = pinsLatestMtime(pins);
   if (latest == null) return;
@@ -38,6 +47,9 @@ export function PinsPanel({ desk, businessId, busy, onReload, onError, onBusy }:
           Read-only notes from your specialists. They update these on their computer; you approve sends and spends in
           chat.
         </p>
+        {desk.business?.templateId && PIN_TAB_HINT[desk.business.templateId] ? (
+          <p className="mt-2 text-sm text-muted">{PIN_TAB_HINT[desk.business.templateId]}</p>
+        ) : null}
       </header>
 
       {isFlip && flipPack ? (
@@ -55,8 +67,8 @@ export function PinsPanel({ desk, businessId, busy, onReload, onError, onBusy }:
         <div className="rounded-none border border-dashed border-border p-6 text-sm text-muted">
           <p className="font-medium text-foreground">No pins yet</p>
           <p className="mt-2 leading-6">
-            When provisioning finishes, your crew drops starter notes here. Queue a routine run or wait for the next
-            pass (about every 24 hours).
+            When provisioning finishes, your crew drops starter notes here. Queue a routine on the Routines tab or wait
+            for the next scheduled run.
           </p>
         </div>
       ) : (

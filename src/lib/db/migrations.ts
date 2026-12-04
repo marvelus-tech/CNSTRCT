@@ -286,6 +286,13 @@ CREATE TABLE IF NOT EXISTS billing_usage (
 ALTER TABLE businesses ADD COLUMN routines_paused INTEGER NOT NULL DEFAULT 0;
 `,
   },
+  {
+    version: "009_schedule_timezone",
+    sql: `
+ALTER TABLE businesses ADD COLUMN schedule_timezone TEXT NOT NULL DEFAULT 'UTC';
+ALTER TABLE routines ADD COLUMN schedule_spec TEXT;
+`,
+  },
 ] as const;
 
 export const SCHEMA_MIGRATIONS_SQL = `

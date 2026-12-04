@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import type { DeskPayload } from "@/lib/desk";
-import { ROUTINE_SCHEDULE_HONEST_LABEL } from "@/lib/routine-schedule";
+import { ROUTINES_CRON_HELPER, formatNextRunLabel } from "@/lib/routine-schedule";
 
 export function RoutinesPanel({
   desk,
@@ -18,6 +18,7 @@ export function RoutinesPanel({
   onRoutinesPausedChange: () => void;
 }) {
   const paused = Boolean(desk.business?.routinesPaused);
+  const timeZone = desk.business?.scheduleTimezone ?? "UTC";
 
   async function togglePaused() {
     await fetch(`/api/businesses/${encodeURIComponent(businessId)}/routines-pause`, {
@@ -31,7 +32,7 @@ export function RoutinesPanel({
   return (
     <div>
       <p className="text-xs text-muted">
-        {ROUTINE_SCHEDULE_HONEST_LABEL} when automatic runs are on. Use Queue to run one now.
+        {ROUTINES_CRON_HELPER} Use Queue to run one now.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Button
@@ -44,7 +45,7 @@ export function RoutinesPanel({
         >
           {paused ? "Resume automatic routines" : "Pause automatic routines"}
         </Button>
-        {paused ? <span className="text-xs text-muted">Automatic cron runs are paused for this business.</span> : null}
+        {paused ? <span className="text-xs text-muted">Automatic runs are paused for this business.</span> : null}
       </div>
       <ul className="mt-3 space-y-3">
         {desk.agents.flatMap((item) =>
@@ -55,9 +56,9 @@ export function RoutinesPanel({
                   {routine.name} <span className="text-muted">{item.name}</span>
                 </p>
                 <p className="text-xs text-muted">
-                  {ROUTINE_SCHEDULE_HONEST_LABEL}
+                  {routine.scheduleLabel}
                   {routine.enabled ? "" : " · off"}
-                  {routine.nextRunAt ? ` · next ${new Date(routine.nextRunAt).toLocaleString()}` : ""}
+                  {routine.nextRunAt ? ` · next ${formatNextRunLabel(routine.nextRunAt, timeZone)}` : ""}
                 </p>
               </div>
               <Button
