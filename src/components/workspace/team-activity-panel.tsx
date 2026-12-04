@@ -28,11 +28,11 @@ export function TeamActivityPanel({ desk }: { desk: DeskPayload }) {
                 <p className="hud-readout text-center text-xs text-muted">{item.body}</p>
               ) : (
                 <div className="workspace-chat-bubble workspace-chat-bubble--assistant max-w-[95%]">
-                  <div className="mb-1 flex items-center gap-2">
+                  <div className="mb-2 flex items-center gap-2">
                     <WorkspaceBotHex role={item.agentRole} mini />
                     <span className="text-xs font-medium text-muted">{item.agentName}</span>
                   </div>
-                  <p className="border border-border bg-card px-4 py-3 text-sm leading-6">{item.body}</p>
+                  <div className="workspace-chat-bubble--assistant__body whitespace-pre-wrap">{item.body}</div>
                 </div>
               )}
             </article>

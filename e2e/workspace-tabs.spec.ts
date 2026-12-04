@@ -73,9 +73,10 @@ test.describe("workspace SI tabs", () => {
     await page.keyboard.press("Escape");
     await expect(crewTrigger).toHaveAttribute("aria-expanded", "false");
 
+    await expect(page.getByTestId("workspace-chat-composer")).toBeVisible();
     const composer = page.getByPlaceholder(/Command .+…/);
     await composer.fill("Hello from e2e");
-    await page.locator(".workspace-chat-composer__send").click();
+    await page.getByTestId("workspace-chat-send").click();
     await expect(page.getByText("Hello from e2e")).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole("tab", { name: "Pins", exact: true }).click();
@@ -99,6 +100,22 @@ test.describe("workspace SI tabs", () => {
     await page.getByRole("tab", { name: "Chat" }).click();
     await expect(chatTab).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("Hello from e2e")).toBeVisible();
+  });
+
+  test("chat surfaces approval actions when a specialist waits for OK", async ({ page }) => {
+    const { businessId } = await provisionWorkspace(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
+
+    const composer = page.getByPlaceholder(/Command .+…/);
+    await composer.fill("Find tradies and draft outreach");
+    await page.getByTestId("workspace-chat-send").click();
+
+    const approval = page.getByTestId("workspace-approval-card");
+    await expect(approval).toBeVisible({ timeout: 90_000 });
+    await expect(approval.getByTestId("workspace-approval-allow")).toBeVisible();
+    await expect(approval.getByTestId("workspace-approval-deny")).toBeVisible();
   });
 
   test("connections tab scrolls the page, not an inner ops panel", async ({ page }) => {
