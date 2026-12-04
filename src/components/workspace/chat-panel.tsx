@@ -14,11 +14,7 @@ import { WorkspaceAgentTabs } from "@/components/workspace/workspace-agent-tabs"
 import { WorkspaceCrewRoster } from "@/components/workspace/workspace-crew-roster";
 import { ownerGmailRow } from "@/components/workspace/workspace-connections-catalog";
 import { cn } from "@/lib/utils";
-import {
-  computeWorkspaceUsage,
-  specialistNames,
-  type WorkspaceBillingStatus,
-} from "@/components/workspace/workspace-utils";
+import { computeWorkspaceUsage, type WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 
 export function ChatPanel({
   desk,
@@ -47,7 +43,6 @@ export function ChatPanel({
   const usage = computeWorkspaceUsage(desk, billing);
   const businessId = desk.business?.id ?? "";
   const canSend = !busy && text.trim().length > 0;
-  const routedTo = specialistNames(desk);
   const [crewOpen, setCrewOpen] = useState(false);
   const crewRootRef = useRef<HTMLDivElement>(null);
   const crewToggleId = useId();
@@ -93,22 +88,12 @@ export function ChatPanel({
             aria-label="Crew roster"
             aria-hidden={!crewOpen}
             className={cn(
-              "workspace-chat-capsule-tray mt-2 border border-border bg-card shadow-sm",
+              "workspace-chat-capsule-tray border border-border bg-card shadow-sm",
               crewOpen && "workspace-chat-capsule-tray--open",
             )}
           >
             <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted">Crew</p>
             <WorkspaceCrewRoster desk={desk} billing={billing} orchestratorId={agent.id} />
-          </div>
-        </div>
-        <div className="mt-3 flex items-start gap-3">
-          <WorkspaceBotHex role={agent.role} />
-          <div className="min-w-0">
-            <p className="font-medium">{agent.name}</p>
-            <p className="text-xs text-muted">Chief of staff · you command; specialists execute</p>
-            {routedTo ? (
-              <p className="mt-1 text-[0.6875rem] text-muted">Routes work to {routedTo}</p>
-            ) : null}
           </div>
         </div>
       </header>
