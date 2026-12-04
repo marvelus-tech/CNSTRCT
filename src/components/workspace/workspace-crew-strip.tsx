@@ -1,5 +1,5 @@
 import type { DeskPayload } from "@/lib/desk";
-import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
+import { WorkspaceBotAvatar } from "@/components/workspace/workspace-bot-avatar";
 import { computeWorkspaceUsage, type WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 
 export function WorkspaceCrewStrip({
@@ -19,7 +19,7 @@ export function WorkspaceCrewStrip({
       <ul className="flex min-w-0 items-center gap-1.5 overflow-x-auto">
         {desk.agents.map((agent) => (
           <li key={agent.id} title={agent.name}>
-            <WorkspaceBotHex role={agent.role} mini />
+            <WorkspaceBotAvatar role={agent.role} mini />
           </li>
         ))}
       </ul>

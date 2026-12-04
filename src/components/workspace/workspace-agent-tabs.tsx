@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
+import { WorkspaceBotAvatar } from "@/components/workspace/workspace-bot-avatar";
 import type { DeskPayload } from "@/lib/desk";
 import { specialistNames } from "@/components/workspace/workspace-utils";
 import { cn } from "@/lib/utils";
@@ -51,7 +51,7 @@ export function WorkspaceAgentTabs({
       onClick={onCrewToggle}
       className="workspace-chat-orchestrator-trigger flex w-full items-start gap-3 border border-border bg-card py-2 pl-2 pr-3 text-left shadow-sm hover:bg-muted/30 motion-reduce:transition-none"
     >
-      <WorkspaceBotHex role={orchestrator.role} />
+      <WorkspaceBotAvatar role={orchestrator.role} />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 font-medium">
           <span className="truncate">{orchestrator.name}</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import type { DeskPayload } from "@/lib/desk";
-import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
+import { WorkspaceBotAvatar } from "@/components/workspace/workspace-bot-avatar";
 import { buildTeamActivityItems } from "@/components/workspace/workspace-utils";
 
 export function TeamActivityPanel({ desk }: { desk: DeskPayload }) {
@@ -29,7 +29,7 @@ export function TeamActivityPanel({ desk }: { desk: DeskPayload }) {
               ) : (
                 <div className="workspace-chat-bubble workspace-chat-bubble--assistant max-w-[95%]">
                   <div className="mb-2 flex items-center gap-2">
-                    <WorkspaceBotHex role={item.agentRole} mini />
+                    <WorkspaceBotAvatar role={item.agentRole} mini />
                     <span className="text-xs font-medium text-muted">{item.agentName}</span>
                   </div>
                   <div className="workspace-chat-bubble--assistant__body whitespace-pre-wrap">{item.body}</div>
