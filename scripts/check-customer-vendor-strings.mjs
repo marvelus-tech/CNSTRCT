@@ -13,6 +13,11 @@ const SCANNED_ROOTS = [
   path.join(root, "src", "components"),
   path.join(root, "src", "app"),
 ];
+/** Customer-visible copy pulled into landing JSON-LD and meta. */
+const SCANNED_LIB_FILES = [
+  path.join(root, "src", "lib", "faq.ts"),
+  path.join(root, "src", "lib", "seo.ts"),
+];
 
 const SKIP_DIRS = new Set(["api"]);
 const ALLOWLIST = new Set([
@@ -37,6 +42,9 @@ function walk(dir, out) {
 
 const files = [];
 for (const scanned of SCANNED_ROOTS) walk(scanned, files);
+for (const libFile of SCANNED_LIB_FILES) {
+  if (fs.existsSync(libFile) && !ALLOWLIST.has(libFile)) files.push(libFile);
+}
 
 const violations = [];
 for (const file of files) {
