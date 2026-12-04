@@ -54,3 +54,28 @@ test("runDueRoutines queues due orchestrator routines and skips when business is
   assert.ok(result.skipped >= 1);
   await setBusinessRoutinesPaused(desk.business.id, false);
 });
+
+test("queueRoutine sets next_run_at from schedule spec and business timezone", async () => {
+  const { createUser, getRoutine, listRoutines, saveProfile, updateRoutineSchedule } = await import("../store");
+  const { openDesk } = await import("./provision");
+  const { queueRoutine } = await import("./scheduler");
+  const { computeNextRunAt, effectiveScheduleSpec } = await import("../routine-schedule");
+
+  const user = await createUser({ email: "spec-next@cnstrct.local", name: "Spec" });
+  await saveProfile({ ...profile, userId: user.id });
+  const desk = await openDesk(user.id, { ...profile, userId: user.id }, "content-clipping", null, "Australia/Melbourne");
+  const bizzie = desk.agents.find((agent) => agent.role === "orchestrator")!;
+  const morning = (await listRoutines(bizzie.id))[0];
+  assert.ok(morning);
+
+  await updateRoutineSchedule(morning.id, { nextRunAt: Date.now() - 60_000, enabled: true });
+  const runAt = Date.now();
+  await queueRoutine(morning.id, { trigger: "cron" });
+
+  const updated = await getRoutine(morning.id);
+  assert.ok(updated?.nextRunAt);
+  const spec = effectiveScheduleSpec(updated!);
+  const expected = computeNextRunAt(spec, desk.business.scheduleTimezone ?? "UTC", runAt);
+  assert.equal(updated.nextRunAt, expected);
+  assert.notEqual(updated.nextRunAt, runAt + morning.intervalMs);
+});

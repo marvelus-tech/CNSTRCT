@@ -95,6 +95,8 @@ Business creation enqueues Orgo, Treg, and Composio jobs in the same transaction
 
 **Smoke:** `./scripts/smoke-routines-cron.sh` with `CRON_SECRET` set (paired with `scripts/smoke-pre-key.sh` for provisioning).
 
+**Day-zero prod check** (first workspace open after **ready**): see [day-zero-prod-smoke.md](./day-zero-prod-smoke.md).
+
 **If the project moves to Vercel Pro:** Replace the provisioning schedule in `vercel.json` with `*/5 * * * *`, add the routines cron above if desired, redeploy, and remove or slow external crons to avoid duplicate work. Worker responses are JSON only (job counts); provisioning metrics are not stored beyond audit rows.
 
 **Do not** set a Hobby cron to `*/5 * * * *` or `*/15 * * * *`. Vercel will reject the deployment.
