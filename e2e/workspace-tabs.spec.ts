@@ -58,19 +58,20 @@ test.describe("workspace SI tabs", () => {
     await expect(page.locator("#workspace-chat-panel")).toBeVisible();
 
     const chatCapsule = page.locator(".workspace-chat-capsule");
-    const capsuleToggle = chatCapsule.locator(".workspace-chat-capsule__pill");
-    await expect(capsuleToggle).toBeVisible();
-    await expect(capsuleToggle).toContainText("Bizzie");
-    await expect(capsuleToggle).not.toContainText("Crew");
+    const crewTrigger = page.getByTestId("workspace-orchestrator-crew-trigger");
+    await expect(crewTrigger).toBeVisible();
+    await expect(crewTrigger).toContainText("Bizzie");
+    await expect(crewTrigger).toContainText("Chief of staff · you command; specialists execute");
+    await expect(crewTrigger).not.toContainText("Crew");
     await expect(chatCapsule.getByRole("tab", { name: "Mara" })).toHaveCount(0);
     await expect(chatCapsule.getByRole("tab", { name: "Jules" })).toHaveCount(0);
-    await expect(capsuleToggle).toHaveAttribute("aria-expanded", "false");
-    await capsuleToggle.click();
-    await expect(capsuleToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(crewTrigger).toHaveAttribute("aria-expanded", "false");
+    await crewTrigger.click();
+    await expect(crewTrigger).toHaveAttribute("aria-expanded", "true");
     await expect(chatCapsule.getByRole("region", { name: "Crew roster" })).toBeVisible();
     await expect(chatCapsule.getByText("Crew", { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(capsuleToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(crewTrigger).toHaveAttribute("aria-expanded", "false");
 
     const composer = page.getByPlaceholder(/Command .+…/);
     await composer.fill("Hello from e2e");

@@ -1849,8 +1849,8 @@ h4 {
   mask-image: linear-gradient(to bottom, transparent 0, #000 1.5rem, #000 calc(100% - 0.5rem), transparent 100%);
 }
 
-.workspace-chat-capsule__pill {
-  border-radius: 9999px;
+.workspace-chat-orchestrator-trigger {
+  border-radius: 1rem;
 }
 
 .workspace-chat-capsule-tray {
