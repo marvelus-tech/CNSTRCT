@@ -1847,6 +1847,7 @@ h4 {
   --workspace-chat-hitl-bg: var(--card);
   --workspace-chat-gap: 0.75rem;
   --workspace-chat-motion: 180ms ease;
+  --workspace-chat-rail-max: min(85%, 42rem);
 }
 
 .workspace-chat-stage .workspace-chat-composer__input {
@@ -1858,6 +1859,26 @@ h4 {
   flex-direction: column;
   gap: var(--workspace-chat-gap);
   mask-image: linear-gradient(to bottom, transparent 0, #000 1.25rem, #000 calc(100% - 0.5rem), transparent 100%);
+}
+
+.workspace-chat-rail {
+  max-width: var(--workspace-chat-rail-max);
+}
+
+.workspace-chat-rail--user {
+  margin-left: auto;
+  margin-right: 0;
+  width: fit-content;
+}
+
+.workspace-chat-rail--bot {
+  margin-right: auto;
+  margin-left: 0;
+  width: 100%;
+}
+
+.workspace-chat-rail--compact {
+  width: fit-content;
 }
 
 .workspace-chat-orchestrator-trigger {
@@ -1973,7 +1994,7 @@ h4 {
 }
 
 .workspace-chat-bubble--assistant {
-  max-width: 90%;
+  max-width: 100%;
 }
 
 .workspace-chat-bubble--assistant__body {
