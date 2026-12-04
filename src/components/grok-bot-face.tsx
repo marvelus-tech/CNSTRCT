@@ -1,18 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BRAND_HEX_PATH, BRAND_HEX_VIEWBOX } from "@/lib/brand-hex-path";
 import { cn } from "@/lib/utils";
 
 type LookBias = "left" | "right" | "up";
 type ExpressionMode = "normal" | "wide" | "squint" | "focus" | "tilt";
 
+export type GrokBotTone = "orange" | "green" | "gray-dark" | "gray-mid";
+
+export const GROK_BOT_TONES = ["orange", "green", "gray-dark", "gray-mid"] as const satisfies readonly GrokBotTone[];
+
 type GrokBotFaceProps = {
   size?: number;
   seed: 0 | 1 | 2;
   lookBias: LookBias;
   className?: string;
+  /** @deprecated Use `tone` for body fill; ignored when `tone` is set. */
   discClassName?: string;
+  /** Matte sphere fill with lower-corner highlight. */
+  tone?: GrokBotTone;
   /** Disc (landing cluster) vs colored brand hex with eyes on the hex silhouette. */
   variant?: "disc" | "hex";
 };
@@ -20,6 +27,45 @@ type GrokBotFaceProps = {
 const HEX_VIEW_HEIGHT = 108.36;
 
 const EXPRESSION_MODES: ExpressionMode[] = ["normal", "wide", "squint", "focus", "tilt"];
+
+function toneGradientStops(tone: GrokBotTone): {
+  sheen: string;
+  base: string;
+  rim: string;
+  highlight: string;
+} {
+  switch (tone) {
+    case "orange":
+      return {
+        sheen: "var(--grok-bot-orange-sheen)",
+        base: "var(--grok-bot-orange-base)",
+        rim: "var(--grok-bot-orange-rim)",
+        highlight: "var(--grok-bot-orange-highlight)",
+      };
+    case "green":
+      return {
+        sheen: "var(--grok-bot-green-sheen)",
+        base: "var(--grok-bot-green-base)",
+        rim: "var(--grok-bot-green-rim)",
+        highlight: "var(--grok-bot-green-highlight)",
+      };
+    case "gray-mid":
+      return {
+        sheen: "var(--grok-bot-gray-mid-sheen)",
+        base: "var(--grok-bot-gray-mid-base)",
+        rim: "var(--grok-bot-gray-mid-rim)",
+        highlight: "var(--grok-bot-gray-mid-highlight)",
+      };
+    case "gray-dark":
+    default:
+      return {
+        sheen: "var(--grok-bot-gray-dark-sheen)",
+        base: "var(--grok-bot-gray-dark-base)",
+        rim: "var(--grok-bot-gray-dark-rim)",
+        highlight: "var(--grok-bot-gray-dark-highlight)",
+      };
+  }
+}
 
 function seededUnit(seed: number, salt: number): number {
   const x = Math.sin(seed * 127.1 + salt * 311.7) * 43758.5453;
@@ -55,13 +101,19 @@ export function GrokBotFace({
   seed,
   lookBias,
   className,
-  discClassName,
+  tone = "gray-dark",
   variant = "disc",
 }: GrokBotFaceProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const inViewRef = useRef(true);
   const timersRef = useRef<number[]>([]);
   const tickRef = useRef<number | null>(null);
+
+  const reactId = useId().replace(/:/g, "");
+  const bodyGradientId = `${reactId}-grok-body`;
+  const highlightGradientId = `${reactId}-grok-highlight`;
+  const shadowFilterId = `${reactId}-grok-shadow`;
+  const stops = toneGradientStops(tone);
 
   const [reducedMotion, setReducedMotion] = useState(false);
   const [expression, setExpression] = useState<ExpressionMode>("normal");
@@ -173,16 +225,24 @@ export function GrokBotFace({
   const faceCenterY = variant === "hex" ? HEX_VIEW_HEIGHT / 2 : 50;
   const eyeY = faceCenterY - scaledHeight / 2;
   const svgHeight = variant === "hex" ? (size * HEX_VIEW_HEIGHT) / 100 : size;
+  const bodyFill = `url(#${bodyGradientId})`;
+  const highlightFill = `url(#${highlightGradientId})`;
 
   return (
     <div
       ref={stageRef}
-      className={cn("grok-bot-face", variant === "hex" && "grok-bot-face--hex", className)}
+      className={cn(
+        "grok-bot-face",
+        variant === "hex" && "grok-bot-face--hex",
+        `grok-bot-face--tone-${tone}`,
+        className,
+      )}
       style={{
         width: size,
         height: svgHeight,
         transform: `rotate(${headTilt}deg)`,
       }}
+      data-grok-tone={tone}
     >
       <svg
         width={size}
@@ -191,11 +251,43 @@ export function GrokBotFace({
         aria-hidden
         focusable="false"
       >
-        {variant === "hex" ? (
-          <path d={BRAND_HEX_PATH} className={cn("grok-bot-face__hex", discClassName)} />
-        ) : (
-          <circle cx="50" cy="50" r="50" className={cn("grok-bot-face__disc", discClassName)} />
-        )}
+        <defs>
+          <filter id={shadowFilterId} x="-15%" y="-10%" width="130%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodOpacity="0.12" />
+          </filter>
+          <radialGradient id={bodyGradientId} cx="38%" cy="32%" r="72%">
+            <stop offset="0%" stopColor={stops.sheen} />
+            <stop offset="55%" stopColor={stops.base} />
+            <stop offset="100%" stopColor={stops.rim} />
+          </radialGradient>
+          <radialGradient id={highlightGradientId} cx="72%" cy="78%" r="40%">
+            <stop offset="0%" stopColor={stops.highlight} stopOpacity="0.28" />
+            <stop offset="100%" stopColor={stops.highlight} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g filter={`url(#${shadowFilterId})`}>
+          {variant === "hex" ? (
+            <>
+              <path d={BRAND_HEX_PATH} className="grok-bot-face__hex" fill={bodyFill} />
+              <path
+                d={BRAND_HEX_PATH}
+                className="grok-bot-face__hex grok-bot-face__hex-highlight"
+                fill={highlightFill}
+              />
+            </>
+          ) : (
+            <>
+              <circle cx="50" cy="50" r="50" className="grok-bot-face__disc" fill={bodyFill} />
+              <circle
+                cx="50"
+                cy="50"
+                r="50"
+                className="grok-bot-face__disc grok-bot-face__disc-highlight"
+                fill={highlightFill}
+              />
+            </>
+          )}
+        </g>
         <g
           className="grok-bot-face__eyes"
           transform={`translate(${gaze.x} ${gaze.y})`}

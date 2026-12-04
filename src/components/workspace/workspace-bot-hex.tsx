@@ -1,11 +1,11 @@
 "use client";
 
-import { GrokBotFace } from "@/components/grok-bot-face";
+import { GrokBotFace, type GrokBotTone } from "@/components/grok-bot-face";
 
-function fillClassForRole(role: string): string {
-  if (role === "orchestrator") return "workspace-bot-hex__fill--orange";
-  if (role === "scout") return "workspace-bot-hex__fill--blue";
-  return "workspace-bot-hex__fill--green";
+export function toneForRole(role: string): GrokBotTone {
+  if (role === "orchestrator") return "orange";
+  if (role === "scout") return "gray-mid";
+  return "green";
 }
 
 function seedForRole(role: string): 0 | 1 | 2 {
@@ -23,7 +23,7 @@ export function WorkspaceBotHex({ role, compact, mini }: { role: string; compact
         size={size}
         seed={seedForRole(role)}
         lookBias="left"
-        discClassName={fillClassForRole(role)}
+        tone={toneForRole(role)}
       />
     </div>
   );

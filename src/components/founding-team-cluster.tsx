@@ -17,28 +17,13 @@ export function FoundingTeamCluster() {
         />
       </div>
       <div className="founding-team-cluster__bot founding-team-cluster__bot--left">
-        <GrokBotFace
-          seed={0}
-          lookBias="right"
-          size={BOT_SIZE}
-          discClassName="grok-bot-face__disc--orange"
-        />
+        <GrokBotFace seed={0} lookBias="right" size={BOT_SIZE} tone="gray-mid" />
       </div>
       <div className="founding-team-cluster__bot founding-team-cluster__bot--right">
-        <GrokBotFace
-          seed={1}
-          lookBias="left"
-          size={BOT_SIZE}
-          discClassName="grok-bot-face__disc--blue"
-        />
+        <GrokBotFace seed={1} lookBias="left" size={BOT_SIZE} tone="gray-dark" />
       </div>
       <div className="founding-team-cluster__bot founding-team-cluster__bot--bottom">
-        <GrokBotFace
-          seed={2}
-          lookBias="up"
-          size={BOT_SIZE}
-          discClassName="grok-bot-face__disc--green"
-        />
+        <GrokBotFace seed={2} lookBias="up" size={BOT_SIZE} tone="green" />
       </div>
     </div>
   );
