@@ -4,7 +4,7 @@ import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
 
 export function ChatUserMessage({ text }: { text: string }) {
   return (
-    <p className="workspace-chat-bubble workspace-chat-bubble--user ml-auto max-w-[85%] px-4 py-2.5 text-sm leading-6">
+    <p className="workspace-chat-bubble workspace-chat-bubble--user px-4 py-2.5 text-sm leading-6">
       {text}
     </p>
   );
