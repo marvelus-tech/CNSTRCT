@@ -1,5 +1,6 @@
 import { getDb } from "./db";
 import { newId } from "./ids";
+import { parseScheduleSpec } from "./routine-schedule";
 import type {
   Agent,
   AppConnection,
@@ -198,8 +199,9 @@ export async function insertBusinessWithProvisioningJobs(
       sql: `INSERT INTO businesses (
         id, user_id, template_id, name, slug, city, created_at, profile_json,
         orgo_workspace_id, orgo_computer_id, composio_user_id, treg_customer_tag,
-        provision_status, provision_error, create_idempotency_key, orgo_theme_key, orgo_theme_applied_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        provision_status, provision_error, create_idempotency_key, orgo_theme_key, orgo_theme_applied_at,
+        schedule_timezone
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       params: [
         business.id,
         business.userId,
@@ -218,6 +220,7 @@ export async function insertBusinessWithProvisioningJobs(
         business.createIdempotencyKey ?? null,
         business.orgoThemeKey ?? null,
         business.orgoThemeAppliedAt ?? null,
+        business.scheduleTimezone ?? "UTC",
       ],
     },
     ...providers.map((provider) => ({
@@ -238,8 +241,9 @@ export async function insertBusiness(input: Omit<Business, "id" | "createdAt" | 
       `INSERT INTO businesses (
         id, user_id, template_id, name, slug, city, created_at, profile_json,
         orgo_workspace_id, orgo_computer_id, composio_user_id, treg_customer_tag,
-        provision_status, provision_error, create_idempotency_key, orgo_theme_key, orgo_theme_applied_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        provision_status, provision_error, create_idempotency_key, orgo_theme_key, orgo_theme_applied_at,
+        schedule_timezone
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       business.id,
@@ -259,6 +263,7 @@ export async function insertBusiness(input: Omit<Business, "id" | "createdAt" | 
       business.createIdempotencyKey ?? null,
       business.orgoThemeKey ?? null,
       business.orgoThemeAppliedAt ?? null,
+      business.scheduleTimezone ?? "UTC",
     );
   return business;
 }
@@ -287,6 +292,7 @@ function mapBusiness(row: Record<string, unknown>): Business {
     orgoThemeKey: row.orgo_theme_key == null ? null : String(row.orgo_theme_key),
     orgoThemeAppliedAt: row.orgo_theme_applied_at == null ? null : Number(row.orgo_theme_applied_at),
     routinesPaused: Number(row.routines_paused ?? 0) === 1,
+    scheduleTimezone: row.schedule_timezone == null ? "UTC" : String(row.schedule_timezone),
   };
 }
 
@@ -619,11 +625,12 @@ export async function addUsage(agentId: string, tokens: number, computerSeconds:
 }
 
 export async function insertRoutine(input: Omit<Routine, "id" | "lastRunAt">): Promise<Routine> {
-  const routine: Routine = { ...input, id: newId("rtn"), lastRunAt: null };
+  const routine: Routine = { ...input, id: newId("rtn"), lastRunAt: null, scheduleSpec: input.scheduleSpec ?? null };
+  const scheduleSpecJson = routine.scheduleSpec ? JSON.stringify(routine.scheduleSpec) : null;
   await (await db())
     .prepare(
-      `INSERT INTO routines (id, agent_id, name, prompt, schedule_label, interval_ms, enabled, next_run_at, last_run_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
+      `INSERT INTO routines (id, agent_id, name, prompt, schedule_label, interval_ms, schedule_spec, enabled, next_run_at, last_run_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
     )
     .run(
       routine.id,
@@ -632,6 +639,7 @@ export async function insertRoutine(input: Omit<Routine, "id" | "lastRunAt">): P
       routine.prompt,
       routine.scheduleLabel,
       routine.intervalMs,
+      scheduleSpecJson,
       routine.enabled ? 1 : 0,
       routine.nextRunAt,
     );
@@ -646,6 +654,7 @@ function mapRoutine(row: Record<string, unknown>): Routine {
     prompt: String(row.prompt),
     scheduleLabel: String(row.schedule_label),
     intervalMs: Number(row.interval_ms),
+    scheduleSpec: parseScheduleSpec(row.schedule_spec == null ? null : String(row.schedule_spec)),
     enabled: Number(row.enabled) === 1,
     nextRunAt: row.next_run_at == null ? null : Number(row.next_run_at),
     lastRunAt: row.last_run_at == null ? null : Number(row.last_run_at),

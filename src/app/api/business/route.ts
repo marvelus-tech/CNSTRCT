@@ -7,6 +7,7 @@ import { currentUser } from "@/lib/session";
 import { getBusinessByCreateIdempotencyKey, getProfile, listAgents } from "@/lib/store";
 import { redactAgentsForClient } from "@/lib/desk-redact";
 import { constructAllowedForTemplate } from "@/lib/template-fit";
+import { isValidTimeZone, normalizeTimeZone } from "@/lib/routine-schedule";
 import { TEMPLATES } from "@/lib/templates";
 
 export const runtime = "nodejs";
@@ -23,12 +24,19 @@ export async function POST(request: Request) {
   }
 
   let templateId = "home-services";
+  let scheduleTimezone: string | undefined;
   try {
-    const body = (await request.json()) as { templateId?: string };
+    const body = (await request.json()) as { templateId?: string; scheduleTimezone?: string };
     if (body.templateId) templateId = body.templateId;
+    if (body.scheduleTimezone) scheduleTimezone = body.scheduleTimezone;
   } catch {
     // empty body ok
   }
+
+  if (scheduleTimezone && !isValidTimeZone(scheduleTimezone)) {
+    return NextResponse.json({ error: "That time zone is not valid." }, { status: 400 });
+  }
+  const tz = normalizeTimeZone(scheduleTimezone);
 
   const template = TEMPLATES.find((item) => item.id === templateId);
   if (!template?.live) {
@@ -61,7 +69,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const desk = await openDesk(user.id, profile, templateId, idempotencyKey || null);
+  const desk = await openDesk(user.id, profile, templateId, idempotencyKey || null, tz);
   kickProvisioningAfterBusinessCreate();
   const provision = await provisionSummary(desk.business.id);
   return NextResponse.json({

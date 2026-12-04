@@ -25,6 +25,8 @@ export interface Profile {
   constraints: string;
 }
 
+import type { RoutineScheduleSpec } from "./routine-schedule";
+
 export type ProvisionStatus = "pending" | "provisioning" | "ready" | "partial" | "failed";
 
 export type TregBudgetStatus = "unset" | "set" | "failed";
@@ -53,6 +55,7 @@ export interface Business {
   orgoThemeKey?: string | null;
   orgoThemeAppliedAt?: number | null;
   routinesPaused?: boolean;
+  scheduleTimezone?: string;
 }
 
 export interface ProvisioningJob {
@@ -92,6 +95,7 @@ export interface Routine {
   prompt: string;
   scheduleLabel: string;
   intervalMs: number;
+  scheduleSpec: RoutineScheduleSpec | null;
   enabled: boolean;
   nextRunAt: number | null;
   lastRunAt: number | null;

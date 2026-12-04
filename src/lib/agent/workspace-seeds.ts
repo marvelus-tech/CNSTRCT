@@ -42,6 +42,10 @@ const SEEDS: Record<string, (ctx: WorkspaceSeedContext) => { rel: string; conten
       rel: "notes/clips-queue.md",
       content: `# Clip queue\n\n| Source | Dedupe | Hook idea |\n| --- | --- | --- |\n| (add candidate) | pending | |\n`,
     },
+    {
+      rel: "notes/edit-briefs.md",
+      content: `# Edit briefs\n\n| Clip | Caption angle | QA status |\n| --- | --- | --- |\n| | 9:16 safe | draft |\n`,
+    },
   ],
   "marketplace-local-flip": (ctx) => {
     const pack = ctx.flipPack ?? {
@@ -76,7 +80,11 @@ const SEEDS: Record<string, (ctx: WorkspaceSeedContext) => { rel: string; conten
   "marketplace-ship-flip": (ctx) => [
     {
       rel: "notes/ship-flip.md",
-      content: `# Ship arbitrage worksheet (${ctx.city})\n\n| SKU idea | Buy | Freight | Fees | Landed | Target sell |\n| --- | --- | --- | --- | --- | --- |\n`,
+      content: `# Ship arbitrage worksheet (${ctx.city})\n\n| SKU idea | Buy | Freight | Fees | Landed | Target sell |\n| --- | --- | --- | --- | --- | --- |\n| Example small appliance | | | | | |\n`,
+    },
+    {
+      rel: "notes/listing-drafts.md",
+      content: `# Listing drafts\n\n${ctx.businessName} — shipping-safe titles and bullets for approval.\n`,
     },
   ],
   "liquidation-reseller": (ctx) => [
@@ -84,11 +92,19 @@ const SEEDS: Record<string, (ctx: WorkspaceSeedContext) => { rel: string; conten
       rel: "notes/pallets.md",
       content: `# Pallet watch (${ctx.city})\n\n| Lot | Max bid | Channel | Owner approved |\n| --- | --- | --- | --- |\n`,
     },
+    {
+      rel: "notes/channel-scripts.md",
+      content: `# Channel scripts\n\n| Lot | Live script | Listing copy |\n| --- | --- | --- |\n`,
+    },
   ],
   "amazon-influencer": () => [
     {
       rel: "notes/creator-watch.md",
       content: `# Creator watch\n\n| Product | Carousel gap | Disclosure drafted |\n| --- | --- | --- |\n`,
+    },
+    {
+      rel: "notes/script-outlines.md",
+      content: `# Script outlines\n\n| Product | Hook | Disclosure line |\n| --- | --- | --- |\n`,
     },
   ],
   "home-services": (ctx) => [
@@ -96,8 +112,18 @@ const SEEDS: Record<string, (ctx: WorkspaceSeedContext) => { rel: string; conten
       rel: "notes/tradies.md",
       content: `# Tradie partners (${ctx.city})\n\n| Trade | Contact | Partnership draft |\n| --- | --- | --- |\n`,
     },
+    {
+      rel: "notes/intro-drafts.md",
+      content: `# Homeowner intro drafts\n\n| Lead | Service | Intro status |\n| --- | --- | --- |\n`,
+    },
   ],
 };
+
+const MATCHER_PIN_MARKERS = ["relist", "drafts", "briefs", "scripts", "outlines", "intro"];
+
+function isMatcherPinRel(rel: string) {
+  return MATCHER_PIN_MARKERS.some((marker) => rel.includes(marker));
+}
 
 /** Write template starter files to specialist sandboxes (idempotent overwrite). */
 export function seedWorkspacePins(ctx: WorkspaceSeedContext, agents: Agent[]): string[] {
@@ -107,8 +133,8 @@ export function seedWorkspacePins(ctx: WorkspaceSeedContext, agents: Agent[]): s
   const paths: string[] = [];
   const scout = scoutAgent(agents);
   const matcher = matcherAgent(agents);
-  const scoutFiles = seeds.filter((s) => !s.rel.includes("relist"));
-  const matcherFiles = seeds.filter((s) => s.rel.includes("relist"));
+  const scoutFiles = seeds.filter((s) => !isMatcherPinRel(s.rel));
+  const matcherFiles = seeds.filter((s) => isMatcherPinRel(s.rel));
   if (scout && scoutFiles.length) {
     writeSeeds(scout.id, scoutFiles);
     paths.push(...scoutFiles.map((s) => s.rel));

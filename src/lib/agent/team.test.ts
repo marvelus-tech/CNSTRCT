@@ -51,7 +51,15 @@ test("a new blueprint provisions three roles without a code branch", async () =>
     specialty: `${name} specialty`,
     instructions: () => `${name} instructions`,
     tools,
-    routines: [{ name: `${name} routine`, scheduleLabel: "Every morning", intervalMs: day, prompt: () => "planned" }],
+    routines: [
+      {
+        name: `${name} routine`,
+        scheduleLabel: "Every morning",
+        intervalMs: day,
+        scheduleSpec: { kind: "dailyAt", hour: 8, minute: 0 },
+        prompt: () => "planned",
+      },
+    ],
   });
   const blueprint: BusinessBlueprint = {
     templateId: "fixture-desk",

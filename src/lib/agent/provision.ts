@@ -1,5 +1,5 @@
 import { businessName, cityOf, type TemplateId } from "../copy";
-import { ROUTINE_SCHEDULE_HONEST_LABEL } from "../routine-schedule";
+import { computeNextRunAt, normalizeTimeZone, ROUTINE_SCHEDULE_HONEST_LABEL } from "../routine-schedule";
 import { mapSeq } from "../seq";
 import { newId } from "../ids";
 import type { Business as BusinessRow } from "../types";
@@ -59,6 +59,7 @@ export async function provisionBlueprint(
   blueprint: BusinessBlueprint,
   name?: string,
   createIdempotencyKey?: string | null,
+  scheduleTimezone?: string | null,
 ): Promise<{ business: Business; agents: Agent[] }> {
   const check = validateBlueprint(blueprint);
   if (!check.ok) throw new Error(check.reason);
@@ -86,6 +87,7 @@ export async function provisionBlueprint(
       createIdempotencyKey: createIdempotencyKey ?? null,
       orgoThemeKey: orgoThemeForTemplate(blueprint.templateId).themeKey,
       orgoThemeAppliedAt: null,
+      scheduleTimezone: normalizeTimeZone(scheduleTimezone),
     } satisfies Omit<BusinessRow, "createdAt">,
     PROVISIONING_PROVIDERS,
   );
@@ -106,14 +108,17 @@ export async function provisionBlueprint(
     ensureWorkspace(agent.id);
     await upsertComputer(agent.id, "local", "not_connected", LOCAL_COMPUTER_NOTE);
     for (const routine of role.routines) {
+      const spec = routine.scheduleSpec ?? { kind: "interval", intervalMs: routine.intervalMs };
+      const nextRunAt = computeNextRunAt(spec, business.scheduleTimezone ?? "UTC", Date.now());
       await insertRoutine({
         agentId: agent.id,
         name: routine.name,
         prompt: textOf(routine.prompt, ctx),
         scheduleLabel: routine.scheduleLabel,
         intervalMs: routine.intervalMs,
+        scheduleSpec: spec,
         enabled: true,
-        nextRunAt: Date.now() + routine.intervalMs,
+        nextRunAt,
       });
     }
     agents.push(agent);
@@ -139,7 +144,7 @@ export async function provisionBlueprint(
     userId,
     actor: "owner",
     kind: "team.provisioned",
-    summary: `Provisioned ${agents.map((agent) => agent.name).join(", ")}. Routines are planned, not running.`,
+    summary: `Provisioned ${agents.map((agent) => agent.name).join(", ")}. Routines are scheduled; first automatic runs after setup finishes and the routine timer runs.`,
   });
   return {
     business,
@@ -152,6 +157,7 @@ export async function openDesk(
   profile: Profile,
   templateId: TemplateId | string = "home-services",
   createIdempotencyKey?: string | null,
+  scheduleTimezone?: string | null,
 ): Promise<{ business: Business; agents: Agent[] }> {
   if (createIdempotencyKey) {
     const existing = await getBusinessByCreateIdempotencyKey(userId, createIdempotencyKey);
@@ -162,7 +168,7 @@ export async function openDesk(
   const blueprint = blueprintFor(templateId);
   if (!blueprint) throw new Error("No blueprint for that template.");
   const name = businessName(profile, templateId as TemplateId);
-  return await provisionBlueprint(userId, profile, blueprint, name, createIdempotencyKey);
+  return await provisionBlueprint(userId, profile, blueprint, name, createIdempotencyKey, scheduleTimezone);
 }
 
 /**
@@ -200,14 +206,17 @@ export async function ensureTeamShape(businessId: string): Promise<Agent[]> {
       return await listAgents(businessId);
     }
     const routine = role?.routines[0];
+    const spec = routine?.scheduleSpec ?? { kind: "interval" as const, intervalMs: 86_400_000 };
+    const tz = normalizeTimeZone(business.scheduleTimezone);
     await insertRoutine({
       agentId: created.id,
       name: routine?.name ?? "Morning owner brief",
       prompt: routine ? textOf(routine.prompt, ctx) : "Summarize queued specialist work. Do not send anything.",
       scheduleLabel: routine?.scheduleLabel ?? ROUTINE_SCHEDULE_HONEST_LABEL,
       intervalMs: routine?.intervalMs ?? 86_400_000,
+      scheduleSpec: spec,
       enabled: true,
-      nextRunAt: Date.now() + (routine?.intervalMs ?? 86_400_000),
+      nextRunAt: computeNextRunAt(spec, tz, Date.now()),
     });
     ensureWorkspace(created.id);
     await upsertComputer(created.id, "local", "not_connected", LOCAL_COMPUTER_NOTE);

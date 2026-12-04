@@ -41,7 +41,7 @@ function genericOpener(input: DayZeroOpenerInput, scout: string, matcher: string
     "",
     "Your first steps:",
     "1. Open Connections if you plan to approve email sends later.",
-    `2. Check the Routines tab or wait for the next automatic run (about every 24 hours).`,
+    `2. Open the Routines tab to see the next scheduled run in your time zone.`,
     `3. ${scout} researches; ${matcher} packages drafts; you approve everything.`,
     "",
     "I queued this morning's brief so you are not starting from a blank chat.",
@@ -86,9 +86,9 @@ function verticalOpener(input: DayZeroOpenerInput, scout: string, matcher: strin
       ]);
     case "home-services":
       return lines([
+        "Open Pins and read the tradie and intro draft stubs.",
         "Connect Gmail under Connections when you are ready to approve outreach.",
-        `Let ${scout} draft tradie partnership notes for ${input.city}.`,
-        `${matcher} packages homeowner intros.`,
+        `${scout} drafts partnership notes; ${matcher} packages homeowner intros for your approval.`,
       ]);
     default:
       return null;

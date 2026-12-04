@@ -1,35 +1,42 @@
 import { dueRoutines, getAgent, getBusiness, getRoutine, insertTask, listAgents, markRoutineRan, recordAudit } from "../store";
+import { computeNextRunAt, effectiveScheduleSpec, normalizeTimeZone } from "../routine-schedule";
 import { enqueue } from "./loop";
 
 /**
  * Routine runner adapted from grokbot-clone server/src/routines.ts (MIT).
- * grokbot uses croner. CNSTRCT stores a plain interval and a next_run_at
- * so the demo does not need a cron dependency. Owner copy uses ROUTINE_SCHEDULE_HONEST_LABEL.
- * Queue runs the same path immediately.
+ * CNSTRCT stores next_run_at from wall-clock schedule specs; external cron
+ * calls runDueRoutines. Owner Queue runs the same path immediately.
  */
+
+export type RoutineQueueTrigger = "owner" | "cron";
 
 export async function runRoutine(id: string) {
-  return await queueRoutine(id);
+  return await queueRoutine(id, { trigger: "owner" });
 }
 
-/**
- * Owner-triggered only. The process timer is gone so a routine cannot fire
- * because the server stayed up. Queueing still runs the same turn loop.
- */
-export async function queueRoutine(id: string) {
+export async function queueRoutine(id: string, options: { trigger?: RoutineQueueTrigger } = {}) {
+  const trigger = options.trigger ?? "owner";
   const routine = await getRoutine(id);
   if (!routine || !routine.enabled) return;
   const agent = await getAgent(routine.agentId);
   if (!agent) return;
-  await markRoutineRan(id, Date.now() + routine.intervalMs);
+  const business = await getBusiness(agent.businessId);
+  const timeZone = normalizeTimeZone(business?.scheduleTimezone);
+  const spec = effectiveScheduleSpec(routine);
+  const nextRunAt = computeNextRunAt(spec, timeZone, Date.now());
+  await markRoutineRan(id, nextRunAt);
+
+  const automatic = trigger === "cron";
   if (agent.role === "orchestrator") {
     await recordAudit({
       businessId: agent.businessId,
       userId: agent.userId,
       agentId: agent.id,
-      actor: "owner",
-      kind: "routine.queued",
-      summary: `Queued ${routine.name} on ${agent.name}.`,
+      actor: automatic ? "system" : "owner",
+      kind: automatic ? "routine.scheduled" : "routine.queued",
+      summary: automatic
+        ? `Automatic run: ${routine.name} on ${agent.name}.`
+        : `Queued ${routine.name} on ${agent.name}.`,
     });
     return enqueue(agent.id, {
       type: "routine",
@@ -49,9 +56,11 @@ export async function queueRoutine(id: string) {
     businessId: agent.businessId,
     userId: agent.userId,
     agentId: agent.id,
-    actor: "owner",
-    kind: "routine.queued",
-    summary: `Queued ${routine.name} for ${agent.name}. It will not run on a timer.`,
+    actor: automatic ? "system" : "owner",
+    kind: automatic ? "routine.scheduled" : "routine.queued",
+    summary: automatic
+      ? `Automatic run: ${routine.name} for ${agent.name}.`
+      : `Queued ${routine.name} for ${agent.name}.`,
   });
   return enqueue(agent.id, { type: "task", taskId: task.id, instruction: routine.prompt });
 }
@@ -76,7 +85,7 @@ export async function runDueRoutines(now = Date.now()) {
       skipped += 1;
       continue;
     }
-    await queueRoutine(routine.id);
+    await queueRoutine(routine.id, { trigger: "cron" });
     queued += 1;
   }
   return { checked: due.length, queued, skipped };

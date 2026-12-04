@@ -167,7 +167,10 @@ function ConstructingInner() {
           "Content-Type": "application/json",
           "Idempotency-Key": idempotencyKey,
         },
-        body: JSON.stringify({ templateId: template }),
+        body: JSON.stringify({
+          templateId: template,
+          scheduleTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
       });
       const json = (await response.json()) as { businessId?: string; error?: string; code?: string };
       const elapsed = Date.now() - started;

@@ -1,5 +1,5 @@
 import type { AgentRole } from "../types";
-import { ROUTINE_SCHEDULE_HONEST_LABEL } from "../routine-schedule";
+import { type RoutineScheduleSpec } from "../routine-schedule";
 import { PLATFORM_TOOL_IDS } from "./platform-tools";
 import * as playbooks from "./playbooks";
 
@@ -22,6 +22,7 @@ export interface RoutineBlueprint {
   name: string;
   scheduleLabel: string;
   intervalMs: number;
+  scheduleSpec: RoutineScheduleSpec;
   prompt: (ctx: BlueprintContext) => string;
 }
 
@@ -42,6 +43,18 @@ export interface BusinessBlueprint {
 }
 
 const DAY = 24 * 60 * 60 * 1000;
+
+const LABEL_MORNING = "Daily at 8:00";
+const LABEL_WEEKDAY_8 = "Weekdays at 8:00";
+const LABEL_DAILY_9 = "Daily at 9:00";
+const SPEC_MORNING: RoutineScheduleSpec = { kind: "dailyAt", hour: 8, minute: 0 };
+const SPEC_WEEKDAY_8: RoutineScheduleSpec = {
+  kind: "weekdaysAt",
+  hour: 8,
+  minute: 0,
+  weekdays: [1, 2, 3, 4, 5],
+};
+const SPEC_DAILY_9: RoutineScheduleSpec = { kind: "dailyAt", hour: 9, minute: 0 };
 
 const COMPUTER = ["shell", "write_file", "read_file", "list_files", "screenshot"];
 
@@ -108,8 +121,9 @@ function orchestratorRole(scoutName: string, matcherName: string): RoleBlueprint
     routines: [
       {
         name: "Morning owner brief",
-        scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+        scheduleLabel: LABEL_MORNING,
         intervalMs: DAY,
+        scheduleSpec: SPEC_MORNING,
         prompt: () => playbooks.orchestratorMorningPrompt(scoutName, matcherName),
       },
     ],
@@ -143,8 +157,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Source cycle",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.contentClippingScoutRoutinePrompt,
           },
         ],
@@ -159,8 +174,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Edit QA pass",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.contentClippingMatcherRoutinePrompt,
           },
         ],
@@ -182,8 +198,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Local flip sweep",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.marketplaceLocalFlipScoutRoutinePrompt,
           },
         ],
@@ -198,8 +215,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Relist draft",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.marketplaceLocalFlipMatcherRoutinePrompt,
           },
         ],
@@ -221,8 +239,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Ship flip scan",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.marketplaceShipFlipScoutRoutinePrompt,
           },
         ],
@@ -237,8 +256,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Ship listing draft",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.marketplaceShipFlipMatcherRoutinePrompt,
           },
         ],
@@ -260,8 +280,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Pallet watch",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.liquidationResellerScoutRoutinePrompt,
           },
         ],
@@ -276,8 +297,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Channel fit draft",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.liquidationResellerMatcherRoutinePrompt,
           },
         ],
@@ -299,8 +321,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Creator watch",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.amazonInfluencerScoutRoutinePrompt,
           },
         ],
@@ -315,8 +338,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Script draft",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.amazonInfluencerMatcherRoutinePrompt,
           },
         ],
@@ -338,8 +362,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Weekday tradie sweep",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.homeServicesScoutRoutinePrompt,
           },
         ],
@@ -354,8 +379,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "New lead check",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.homeServicesMatcherRoutinePrompt,
           },
         ],
@@ -382,8 +408,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "SAM digest",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.govContractBrokerScoutRoutinePrompt,
           },
         ],
@@ -398,8 +425,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Bid package draft",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.govContractBrokerMatcherRoutinePrompt,
           },
         ],
@@ -421,8 +449,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Weekday detailer sweep",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.mobileDetailingScoutRoutinePrompt,
           },
         ],
@@ -437,8 +466,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "New booking check",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.mobileDetailingMatcherRoutinePrompt,
           },
         ],
@@ -465,8 +495,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Pickup partner sweep",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
+            scheduleSpec: SPEC_WEEKDAY_8,
             prompt: playbooks.estateClearanceScoutRoutinePrompt,
           },
         ],
@@ -481,8 +512,9 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
         routines: [
           {
             name: "Listing draft check",
-            scheduleLabel: ROUTINE_SCHEDULE_HONEST_LABEL,
+            scheduleLabel: LABEL_DAILY_9,
             intervalMs: DAY,
+            scheduleSpec: SPEC_DAILY_9,
             prompt: playbooks.estateClearanceMatcherRoutinePrompt,
           },
         ],
