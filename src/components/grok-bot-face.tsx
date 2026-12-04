@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { BRAND_HEX_PATH, BRAND_HEX_VIEWBOX } from "@/lib/brand-hex-path";
 import { cn } from "@/lib/utils";
 
 type LookBias = "left" | "right" | "up";
@@ -16,15 +15,11 @@ type GrokBotFaceProps = {
   seed: 0 | 1 | 2;
   lookBias: LookBias;
   className?: string;
-  /** @deprecated Use `tone` for body fill; ignored when `tone` is set. */
+  /** @deprecated Ignored; kept for call-site compatibility. */
   discClassName?: string;
-  /** Matte sphere fill with lower-corner highlight. */
+  /** Spherical body fill: lighter upper-left sheen, darker lower-right rim. */
   tone?: GrokBotTone;
-  /** Disc (landing cluster) vs colored brand hex with eyes on the hex silhouette. */
-  variant?: "disc" | "hex";
 };
-
-const HEX_VIEW_HEIGHT = 108.36;
 
 const EXPRESSION_MODES: ExpressionMode[] = ["normal", "wide", "squint", "focus", "tilt"];
 
@@ -102,7 +97,6 @@ export function GrokBotFace({
   lookBias,
   className,
   tone = "gray-dark",
-  variant = "disc",
 }: GrokBotFaceProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const inViewRef = useRef(true);
@@ -222,76 +216,54 @@ export function GrokBotFace({
 
   const { height, gap } = eyeMetrics(expression);
   const scaledHeight = Math.max(1.5, height * blinkScale);
-  const faceCenterY = variant === "hex" ? HEX_VIEW_HEIGHT / 2 : 50;
-  const eyeY = faceCenterY - scaledHeight / 2;
-  const svgHeight = variant === "hex" ? (size * HEX_VIEW_HEIGHT) / 100 : size;
+  const eyeY = 50 - scaledHeight / 2;
   const bodyFill = `url(#${bodyGradientId})`;
   const highlightFill = `url(#${highlightGradientId})`;
 
   return (
     <div
       ref={stageRef}
-      className={cn(
-        "grok-bot-face",
-        variant === "hex" && "grok-bot-face--hex",
-        `grok-bot-face--tone-${tone}`,
-        className,
-      )}
+      className={cn("grok-bot-face", `grok-bot-face--tone-${tone}`, className)}
       style={{
         width: size,
-        height: svgHeight,
+        height: size,
         transform: `rotate(${headTilt}deg)`,
       }}
       data-grok-tone={tone}
     >
       <svg
         width={size}
-        height={svgHeight}
-        viewBox={variant === "hex" ? BRAND_HEX_VIEWBOX : "0 0 100 100"}
+        height={size}
+        viewBox="0 0 100 100"
         aria-hidden
         focusable="false"
+        className="grok-bot-face__svg"
       >
         <defs>
           <filter id={shadowFilterId} x="-15%" y="-10%" width="130%" height="140%">
             <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodOpacity="0.12" />
           </filter>
-          <radialGradient id={bodyGradientId} cx="38%" cy="32%" r="72%">
+          <radialGradient id={bodyGradientId} cx="32%" cy="28%" r="78%">
             <stop offset="0%" stopColor={stops.sheen} />
-            <stop offset="55%" stopColor={stops.base} />
+            <stop offset="52%" stopColor={stops.base} />
             <stop offset="100%" stopColor={stops.rim} />
           </radialGradient>
-          <radialGradient id={highlightGradientId} cx="72%" cy="78%" r="40%">
-            <stop offset="0%" stopColor={stops.highlight} stopOpacity="0.28" />
-            <stop offset="100%" stopColor={stops.highlight} stopOpacity="0" />
+          <radialGradient id={highlightGradientId} cx="78%" cy="82%" r="38%">
+            <stop offset="0%" stopColor={stops.highlight} stopOpacity="0.32" />
+            <stop offset="100%" stopColor={stops.rim} stopOpacity="0" />
           </radialGradient>
         </defs>
         <g filter={`url(#${shadowFilterId})`}>
-          {variant === "hex" ? (
-            <>
-              <path d={BRAND_HEX_PATH} className="grok-bot-face__hex" fill={bodyFill} />
-              <path
-                d={BRAND_HEX_PATH}
-                className="grok-bot-face__hex grok-bot-face__hex-highlight"
-                fill={highlightFill}
-              />
-            </>
-          ) : (
-            <>
-              <circle cx="50" cy="50" r="50" className="grok-bot-face__disc" fill={bodyFill} />
-              <circle
-                cx="50"
-                cy="50"
-                r="50"
-                className="grok-bot-face__disc grok-bot-face__disc-highlight"
-                fill={highlightFill}
-              />
-            </>
-          )}
+          <circle cx="50" cy="50" r="50" className="grok-bot-face__disc" fill={bodyFill} />
+          <circle
+            cx="50"
+            cy="50"
+            r="50"
+            className="grok-bot-face__disc grok-bot-face__disc-highlight"
+            fill={highlightFill}
+          />
         </g>
-        <g
-          className="grok-bot-face__eyes"
-          transform={`translate(${gaze.x} ${gaze.y})`}
-        >
+        <g className="grok-bot-face__eyes" transform={`translate(${gaze.x} ${gaze.y})`}>
           <rect
             x={50 - gap / 2 - 5}
             y={eyeY}

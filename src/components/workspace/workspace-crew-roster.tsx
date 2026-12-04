@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { DeskPayload } from "@/lib/desk";
-import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
+import { WorkspaceBotAvatar } from "@/components/workspace/workspace-bot-avatar";
 import {
   agentRoleLabel,
   computeWorkspaceUsage,
@@ -58,7 +58,7 @@ export function WorkspaceCrewRoster({
               title={isOrchestrator ? undefined : "Messages go to your chief of staff only"}
             >
               <div className="flex min-w-0 items-center gap-3">
-                <WorkspaceBotHex role={item.role} mini />
+                <WorkspaceBotAvatar role={item.role} mini />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{item.name}</p>
                   <p className="text-xs text-muted">{item.status}</p>

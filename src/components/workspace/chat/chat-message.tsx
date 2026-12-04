@@ -1,6 +1,6 @@
 "use client";
 
-import { WorkspaceBotHex } from "@/components/workspace/workspace-bot-hex";
+import { WorkspaceBotAvatar } from "@/components/workspace/workspace-bot-avatar";
 
 export function ChatUserMessage({ text }: { text: string }) {
   return (
@@ -22,7 +22,7 @@ export function ChatAssistantMessage({
   return (
     <article className="workspace-chat-bubble workspace-chat-bubble--assistant">
       <div className="mb-2 flex items-center gap-2">
-        <WorkspaceBotHex role={agentRole} mini />
+        <WorkspaceBotAvatar role={agentRole} mini />
         <span className="text-xs font-medium text-muted">{agentName}</span>
       </div>
       <div className="workspace-chat-bubble--assistant__body whitespace-pre-wrap">{text}</div>

@@ -768,13 +768,17 @@ h4 {
   transition: transform 180ms ease;
 }
 
-.grok-bot-face__disc,
-.grok-bot-face__hex {
+.grok-bot-face__svg {
+  display: block;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.grok-bot-face__disc {
   /* Fill from SVG gradients in grok-bot-face.tsx */
 }
 
-.grok-bot-face__disc-highlight,
-.grok-bot-face__hex-highlight {
+.grok-bot-face__disc-highlight {
   mix-blend-mode: soft-light;
 }
 
@@ -1812,9 +1816,10 @@ h4 {
   background: color-mix(in srgb, var(--card) 80%, transparent);
 }
 
-.workspace-bot-hex {
+.workspace-bot-avatar {
   flex-shrink: 0;
   line-height: 0;
+  border-radius: 50%;
 }
 
 .workspace-usage-meter__track {
