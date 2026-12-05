@@ -8,6 +8,7 @@ import { Wordmark } from "@/components/wordmark";
 import { OpportunitySpaceField } from "@/components/opportunity-space-field";
 import { draftToProfileBody, isTriageDraftComplete, loadTriageDraft } from "@/lib/triage-draft";
 import Link from "next/link";
+import { ConsultationBanner } from "@/components/consultation-banner";
 import { useAuthStatus } from "@/lib/use-auth-status";
 
 interface Card {
@@ -103,6 +104,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
   const [excluded, setExcluded] = useState<ExcludedPath[]>([]);
   const [error, setError] = useState("");
   const [opening, setOpening] = useState(false);
+  const [consultationMode, setConsultationMode] = useState<"none" | "banner" | "redirect">("none");
   const signedIn = useAuthStatus(initialSignedIn);
   const fitBlocked = searchParams.get("fit") === "blocked";
 
@@ -120,16 +122,19 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
         const json = (await response.json()) as {
           cards?: Card[];
           excluded?: ExcludedPath[];
+          consultationMode?: "none" | "banner" | "redirect";
           error?: string;
         };
         if (!response.ok) {
           setError(json.error || "Could not load paths.");
           setCards([]);
           setExcluded([]);
+          setConsultationMode("none");
           return;
         }
         setCards(json.cards ?? []);
         setExcluded(json.excluded ?? []);
+        setConsultationMode(json.consultationMode ?? "none");
         return;
       }
 
@@ -210,9 +215,14 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
         </div>
         {fitBlocked ? (
           <p className="relative z-10 mt-6 text-sm text-danger" role="status">
-            That path did not fit your triage answers. Pick one of the live options below.
+            That path did not fit your triage answers. Pick one of the live options below, or{" "}
+            <Link href="/consultation?source=fit-blocked" className="underline">
+              request a consultation
+            </Link>
+            .
           </p>
         ) : null}
+        {consultationMode === "banner" ? <ConsultationBanner /> : null}
         {error ? (
           <p className="relative z-10 mt-6 text-sm text-danger">
             {error}{" "}

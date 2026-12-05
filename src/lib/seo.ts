@@ -15,6 +15,11 @@ export const OPPORTUNITIES_TITLE = "BizOS opportunity paths | Paths that fit you
 export const OPPORTUNITIES_DESCRIPTION =
   "Review live BizOS paths matched to your space, capital, and interests. Paths that did not fit stay in a short list with reasons. More verticals are coming soon.";
 
+export const CONSULTATION_TITLE = "BizOS consultation intake | Honest follow-up on your idea";
+
+export const CONSULTATION_DESCRIPTION =
+  "Request a BizOS consultation when your idea is more custom than our six live playbooks. Share your goal and we call you back. No checkout or false promises.";
+
 export const DASHBOARD_TITLE = "BizOS workspace | Agent chat, computer, and approvals";
 
 export const DASHBOARD_DESCRIPTION =

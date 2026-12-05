@@ -5,6 +5,12 @@ import {
   sortedEligibleLiveIds,
   type LiveTemplateId,
 } from "@/lib/template-fit";
+import {
+  classifyOffPersona,
+  triageSummaryForIntake,
+  type ConsultationMode,
+  type OffPersonaReason,
+} from "@/lib/off-persona";
 import type { Profile } from "@/lib/types";
 import { TEMPLATES } from "@/lib/templates";
 
@@ -30,6 +36,10 @@ export type OpportunityPreview = {
   cards: OpportunityCard[];
   excluded: ExcludedPath[];
   recommendedId?: string;
+  consultationRecommended: boolean;
+  consultationMode: ConsultationMode;
+  consultationReasons: OffPersonaReason[];
+  triageSummaryForIntake: string;
 };
 
 function cardForTemplateRow(profile: Profile, templateId: string) {
@@ -96,10 +106,16 @@ export function opportunityPreviewForProfile(profile: Profile): OpportunityPrevi
       };
     });
 
+  const offPersona = classifyOffPersona(profile, fit);
+
   return {
     cards: [...eligibleCards, ...soonCards],
     excluded,
     recommendedId: recommended,
+    consultationRecommended: offPersona.consultationRecommended,
+    consultationMode: offPersona.consultationMode,
+    consultationReasons: offPersona.reasons,
+    triageSummaryForIntake: triageSummaryForIntake(profile, offPersona.reasons),
   };
 }
 

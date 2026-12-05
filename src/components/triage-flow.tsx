@@ -8,7 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Wordmark } from "@/components/wordmark";
 import { QUESTIONS } from "@/lib/questions";
-import { clearTriageDraft, loadTriageDraft, saveTriageDraft, type TriageDraft } from "@/lib/triage-draft";
+import {
+  clearTriageDraft,
+  draftToProfileBody,
+  loadTriageDraft,
+  saveTriageDraft,
+  type TriageDraft,
+} from "@/lib/triage-draft";
 import { useAuthStatus } from "@/lib/use-auth-status";
 import { TriageMatchingSplash } from "@/components/triage-matching-splash";
 import { cn } from "@/lib/utils";
@@ -70,9 +76,24 @@ export function TriageFlow({
     setError("");
     saveTriageDraft(next);
     const session = await fetch("/api/session");
-    const query = session.ok ? "?from=command-center" : "";
+    const querySuffix = session.ok ? "?from=command-center" : "";
+    const previewRes = await fetch("/api/opportunities/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(draftToProfileBody(next)),
+    });
+    if (previewRes.ok) {
+      const preview = (await previewRes.json()) as { consultationMode?: string };
+      if (preview.consultationMode === "redirect") {
+        setSaving(false);
+        const params = new URLSearchParams({ source: "triage" });
+        if (session.ok) params.set("from", "command-center");
+        router.push(`/consultation?${params.toString()}`);
+        return;
+      }
+    }
     setSaving(false);
-    router.push(`/opportunities${query}`);
+    router.push(`/opportunities${querySuffix}`);
   }
 
   async function next() {
