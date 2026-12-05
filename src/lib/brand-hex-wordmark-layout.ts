@@ -19,7 +19,7 @@ export type HexFaceTextLayout = {
 export const HEX_BIZ_TEXT_LAYOUT: HexFaceTextLayout = {
   text: "Biz",
   fontSize: 16,
-  x: 6,
+  x: 27,
   y: 70,
   transform: "skewY(28)",
 };
@@ -30,8 +30,8 @@ export const HEX_BIZ_TEXT_LAYOUT: HexFaceTextLayout = {
 export const HEX_OS_TEXT_LAYOUT: HexFaceTextLayout = {
   text: "OS",
   fontSize: 15,
-  x: 48,
-  y: 56,
+  x: 50,
+  y: 130,
   transform: "skewY(-32)",
 };
 
