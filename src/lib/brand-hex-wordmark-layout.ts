@@ -14,13 +14,13 @@ export type HexFaceTextLayout = {
 };
 
 /**
- * Left front plane: "Biz" uses the right-face skew (down-right along the plane).
+ * Left front plane: "biz" uses the right-face skew (down-right along the plane).
  */
 export const HEX_BIZ_TEXT_LAYOUT: HexFaceTextLayout = {
-  text: "Biz",
-  fontSize: 16,
-  x: 27,
-  y: 70,
+  text: "biz",
+  fontSize: 32,
+  x: 8,
+  y: 76,
   transform: "skewY(28)",
 };
 
@@ -29,13 +29,13 @@ export const HEX_BIZ_TEXT_LAYOUT: HexFaceTextLayout = {
  */
 export const HEX_OS_TEXT_LAYOUT: HexFaceTextLayout = {
   text: "OS",
-  fontSize: 15,
+  fontSize: 30,
   x: 50,
-  y: 130,
+  y: 134,
   transform: "skewY(-32)",
 };
 
-/** Clip to left half (inset slightly from crease so Biz does not cross). */
+/** Clip to left half (inset slightly from crease so biz does not cross). */
 export const HEX_LEFT_FACE_CLIP_PATH = `M 0 0 H ${HEX_WORDMARK_CREASE_X} V 108.36 H 0 Z`;
 
 /** Clip to right half from crease. */

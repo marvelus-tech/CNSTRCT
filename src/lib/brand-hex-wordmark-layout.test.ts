@@ -18,9 +18,11 @@ describe("brand-hex-wordmark-layout", () => {
     assert.equal(HEX_WORDMARK_CREASE_X, 50);
   });
 
-  it("labels Biz then OS with caps on OS", () => {
-    assert.equal(HEX_BIZ_TEXT_LAYOUT.text, "Biz");
+  it("labels biz then OS with lowercase biz and caps on OS", () => {
+    assert.equal(HEX_BIZ_TEXT_LAYOUT.text, "biz");
     assert.equal(HEX_OS_TEXT_LAYOUT.text, "OS");
+    assert.equal(HEX_BIZ_TEXT_LAYOUT.fontSize, 32);
+    assert.equal(HEX_OS_TEXT_LAYOUT.fontSize, 30);
     assert.ok(HEX_BIZ_TEXT_LAYOUT.x < HEX_WORDMARK_CREASE_X);
     assert.ok(HEX_OS_TEXT_LAYOUT.x >= HEX_WORDMARK_CREASE_X - 1);
   });

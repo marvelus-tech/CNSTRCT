@@ -48,7 +48,7 @@ test.describe("landing hero cube wordmark experiment", () => {
       return { biz, os };
     });
     expect(labels).not.toBeNull();
-    expect(labels?.biz).toBe("Biz");
+    expect(labels?.biz).toBe("biz");
     expect(labels?.os).toBe("OS");
   });
 
