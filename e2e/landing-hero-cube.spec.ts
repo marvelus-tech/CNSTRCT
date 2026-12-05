@@ -39,6 +39,14 @@ test.describe("landing hero cube wordmark experiment", () => {
     await expect(page.getByTestId("hero-cube-wordmark")).toHaveCount(1);
   });
 
+  test("uses BOTNIST Instrument Serif on cube type", async ({ page }) => {
+    const family = await page.evaluate(() => {
+      const biz = document.querySelector(".hero-cube-wordmark__biz");
+      return biz ? getComputedStyle(biz).fontFamily : "";
+    });
+    expect(family.toLowerCase()).toContain("instrument serif");
+  });
+
   test("reads Biz then OS in document order", async ({ page }) => {
     const labels = await page.evaluate(() => {
       const svg = document.querySelector('[data-testid="hero-cube-wordmark"]');

@@ -1,4 +1,3 @@
-import { Libre_Bodoni } from "next/font/google";
 import {
   BRAND_HEX_PATH,
   BRAND_HEX_VIEWBOX,
@@ -7,14 +6,8 @@ import {
   HEX_LEFT_FACE_CLIP_PATH,
   HEX_RIGHT_FACE_CLIP_PATH,
 } from "@/lib/brand-hex-wordmark-layout";
+import { botnistWordmarkFont } from "@/lib/botnist-wordmark-font";
 import { cn } from "@/lib/utils";
-
-const libreBodoniItalic = Libre_Bodoni({
-  subsets: ["latin"],
-  weight: ["700"],
-  style: ["italic"],
-  display: "swap",
-});
 
 type BizOsCubeWordmarkProps = {
   className?: string;
@@ -35,7 +28,7 @@ export function BizOsCubeWordmark({
     <svg
       className={cn(
         "hero-cube-wordmark block",
-        libreBodoniItalic.className,
+        botnistWordmarkFont.className,
         variant === "compact" && "hero-cube-wordmark--compact",
         className,
       )}
@@ -64,7 +57,7 @@ export function BizOsCubeWordmark({
             className="hero-cube-wordmark__biz"
             fontSize={HEX_BIZ_TEXT_LAYOUT.fontSize}
             fontStyle="italic"
-            fontWeight={700}
+            fontWeight={400}
             transform={HEX_BIZ_TEXT_LAYOUT.transform}
             x={HEX_BIZ_TEXT_LAYOUT.x}
             y={HEX_BIZ_TEXT_LAYOUT.y}
@@ -77,7 +70,7 @@ export function BizOsCubeWordmark({
             className="hero-cube-wordmark__os"
             fontSize={HEX_OS_TEXT_LAYOUT.fontSize}
             fontStyle="italic"
-            fontWeight={700}
+            fontWeight={400}
             letterSpacing="0.04em"
             transform={HEX_OS_TEXT_LAYOUT.transform}
             x={HEX_OS_TEXT_LAYOUT.x}
