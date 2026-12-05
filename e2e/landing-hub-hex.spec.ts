@@ -28,7 +28,7 @@ for (const viewport of TABLET_VIEWPORTS) {
     });
 
     test("connectors planet hex is visible and dark at center", async ({ page }) => {
-      const heading = page.getByRole("heading", { name: /All your favorite tools/i });
+      const heading = page.getByRole("heading", { name: /Your tools, wired into your biz/i });
       await heading.scrollIntoViewIfNeeded();
 
       const planet = page.locator(".connectors-orbit-planet-hex");
@@ -84,7 +84,7 @@ for (const viewport of TABLET_VIEWPORTS) {
     test("connectors orbit moons pass behind and in front of hub by z-index", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
 
-      const heading = page.getByRole("heading", { name: /All your favorite tools/i });
+      const heading = page.getByRole("heading", { name: /Your tools, wired into your biz/i });
       await heading.scrollIntoViewIfNeeded();
 
       const layering = await page.evaluate(() => {
@@ -120,7 +120,7 @@ for (const viewport of TABLET_VIEWPORTS) {
     test("front-arc connector discs paint above hub at overlap", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
 
-      const heading = page.getByRole("heading", { name: /All your favorite tools/i });
+      const heading = page.getByRole("heading", { name: /Your tools, wired into your biz/i });
       await heading.scrollIntoViewIfNeeded();
 
       const paintOrder = await page.evaluate(() => {

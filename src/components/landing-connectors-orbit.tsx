@@ -21,11 +21,7 @@ import {
   positionOnProjectedEllipse,
   thetaAtTime,
 } from "@/lib/connectors-orbit-math";
-import {
-  LANDING_CONNECTORS,
-  LANDING_CONNECTOR_COUNT,
-  LANDING_CONNECTOR_TOOL_NAMES,
-} from "@/lib/landing-connectors";
+import { LANDING_CONNECTORS, LANDING_CONNECTOR_COUNT } from "@/lib/landing-connectors";
 
 type NodeMotion = {
   transform: string;
@@ -34,7 +30,7 @@ type NodeMotion = {
 };
 
 function buildAriaLabel(): string {
-  return `Connected tools orbiting the BizOS hub: ${LANDING_CONNECTOR_TOOL_NAMES.join(", ")}`;
+  return "Apps you can connect orbit the BizOS hub. Logos are decorative.";
 }
 
 function motionAtTheta(theta: number): NodeMotion {

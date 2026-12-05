@@ -2,12 +2,12 @@ export const FAQS = [
   {
     question: "What is BizOS?",
     answer:
-      "BizOS is a business operating system. Free triage matches you to one of six live paths (clipping, local flips, ship flips, liquidation, Amazon reviews, home services leads). A paid plan constructs your biz: public site, command center, and workspace where Bizzie orchestrates specialist bots on a shared Orgo business computer, with Pins for day-zero context and Routines in your time zone.",
+      "BizOS is a business operating system. Free triage matches you to one of six live paths (clipping, local flips, ship flips, liquidation, Amazon reviews, home services leads). A paid plan constructs your biz: public site, command center, and workspace where Bizzie orchestrates specialist bots on a shared business computer, with Pins for day-zero context and Routines in your time zone.",
   },
   {
     question: "Is the questionnaire free?",
     answer:
-      "Yes. Triage, profile, and path recommendations cost nothing. Constructing a live business with your founding crew, workspace, and Orgo computer requires Starter, Pro, or Scale.",
+      "Yes. Triage, profile, and path recommendations cost nothing. Constructing a live business with your founding crew, workspace, and business computer requires Starter, Pro, or Scale.",
   },
   {
     question: "Do I need startup cash?",
