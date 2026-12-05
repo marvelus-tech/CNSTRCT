@@ -577,6 +577,7 @@ h4 {
 .hero-cube-wordmark {
   width: min(72vw, 15rem);
   height: auto;
+  aspect-ratio: 0.92285 / 1;
   overflow: visible;
 }
 

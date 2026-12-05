@@ -1,12 +1,12 @@
 import { Libre_Bodoni } from "next/font/google";
 import {
-  CUBE_LEFT_FACE_PATH,
-  CUBE_RIGHT_FACE_PATH,
-  CUBE_TOP_FACE_PATH,
-  CUBE_BIZ_TEXT_LAYOUT,
-  CUBE_OS_TEXT_LAYOUT,
-  CUBE_WORDMARK_VIEWBOX,
-} from "@/lib/brand-cube-geometry";
+  BRAND_HEX_PATH,
+  BRAND_HEX_VIEWBOX,
+  HEX_BIZ_TEXT_LAYOUT,
+  HEX_OS_TEXT_LAYOUT,
+  HEX_LEFT_FACE_CLIP_PATH,
+  HEX_RIGHT_FACE_CLIP_PATH,
+} from "@/lib/brand-hex-wordmark-layout";
 import { cn } from "@/lib/utils";
 
 const libreBodoniItalic = Libre_Bodoni({
@@ -27,6 +27,10 @@ export function BizOsCubeWordmark({
   variant = "default",
   title = "Biz OS",
 }: BizOsCubeWordmarkProps) {
+  const hexClipId = "biz-os-hex-silhouette-clip";
+  const leftClipId = "biz-os-hex-left-face-clip";
+  const rightClipId = "biz-os-hex-right-face-clip";
+
   return (
     <svg
       className={cn(
@@ -35,42 +39,53 @@ export function BizOsCubeWordmark({
         variant === "compact" && "hero-cube-wordmark--compact",
         className,
       )}
-      viewBox={CUBE_WORDMARK_VIEWBOX}
+      viewBox={BRAND_HEX_VIEWBOX}
       role="img"
       aria-label={title}
       focusable="false"
       data-testid="hero-cube-wordmark"
     >
       <title>{title}</title>
-      <g className="hero-cube-wordmark__faces" fill="#000">
-        <path d={CUBE_TOP_FACE_PATH} />
-        <path d={CUBE_LEFT_FACE_PATH} />
-        <path d={CUBE_RIGHT_FACE_PATH} />
-      </g>
-      <g className="hero-cube-wordmark__type" fill="#fff">
-        <text
-          className="hero-cube-wordmark__biz"
-          fontSize={CUBE_BIZ_TEXT_LAYOUT.fontSize}
-          fontStyle="italic"
-          fontWeight={700}
-          transform={CUBE_BIZ_TEXT_LAYOUT.transform}
-          x={CUBE_BIZ_TEXT_LAYOUT.x}
-          y={CUBE_BIZ_TEXT_LAYOUT.y}
-        >
-          {CUBE_BIZ_TEXT_LAYOUT.text}
-        </text>
-        <text
-          className="hero-cube-wordmark__os"
-          fontSize={CUBE_OS_TEXT_LAYOUT.fontSize}
-          fontStyle="italic"
-          fontWeight={700}
-          letterSpacing="0.06em"
-          transform={CUBE_OS_TEXT_LAYOUT.transform}
-          x={CUBE_OS_TEXT_LAYOUT.x}
-          y={CUBE_OS_TEXT_LAYOUT.y}
-        >
-          {CUBE_OS_TEXT_LAYOUT.text}
-        </text>
+      <defs>
+        <clipPath id={hexClipId}>
+          <path d={BRAND_HEX_PATH} />
+        </clipPath>
+        <clipPath id={leftClipId}>
+          <path d={HEX_LEFT_FACE_CLIP_PATH} />
+        </clipPath>
+        <clipPath id={rightClipId}>
+          <path d={HEX_RIGHT_FACE_CLIP_PATH} />
+        </clipPath>
+      </defs>
+      <path className="hero-cube-wordmark__shape" d={BRAND_HEX_PATH} fill="#000" />
+      <g className="hero-cube-wordmark__type" fill="#fff" clipPath={`url(#${hexClipId})`}>
+        <g clipPath={`url(#${leftClipId})`}>
+          <text
+            className="hero-cube-wordmark__biz"
+            fontSize={HEX_BIZ_TEXT_LAYOUT.fontSize}
+            fontStyle="italic"
+            fontWeight={700}
+            transform={HEX_BIZ_TEXT_LAYOUT.transform}
+            x={HEX_BIZ_TEXT_LAYOUT.x}
+            y={HEX_BIZ_TEXT_LAYOUT.y}
+          >
+            {HEX_BIZ_TEXT_LAYOUT.text}
+          </text>
+        </g>
+        <g clipPath={`url(#${rightClipId})`}>
+          <text
+            className="hero-cube-wordmark__os"
+            fontSize={HEX_OS_TEXT_LAYOUT.fontSize}
+            fontStyle="italic"
+            fontWeight={700}
+            letterSpacing="0.04em"
+            transform={HEX_OS_TEXT_LAYOUT.transform}
+            x={HEX_OS_TEXT_LAYOUT.x}
+            y={HEX_OS_TEXT_LAYOUT.y}
+          >
+            {HEX_OS_TEXT_LAYOUT.text}
+          </text>
+        </g>
       </g>
     </svg>
   );

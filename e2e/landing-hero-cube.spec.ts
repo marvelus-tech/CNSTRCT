@@ -52,6 +52,28 @@ test.describe("landing hero cube wordmark experiment", () => {
     expect(labels?.os).toBe("OS");
   });
 
+  test("Biz sits left of crease and OS on the right face", async ({ page }) => {
+    const sides = await page.evaluate(() => {
+      const svg = document.querySelector('[data-testid="hero-cube-wordmark"]');
+      const biz = svg?.querySelector(".hero-cube-wordmark__biz");
+      const os = svg?.querySelector(".hero-cube-wordmark__os");
+      if (!svg || !biz || !os) return null;
+      const sb = svg.getBoundingClientRect();
+      const creaseX = sb.left + sb.width * 0.5;
+      const bizRect = biz.getBoundingClientRect();
+      const osRect = os.getBoundingClientRect();
+      return {
+        bizCenter: bizRect.left + bizRect.width / 2,
+        osCenter: osRect.left + osRect.width / 2,
+        creaseX,
+      };
+    });
+    expect(sides).not.toBeNull();
+    if (!sides) return;
+    expect(sides.bizCenter).toBeLessThan(sides.creaseX);
+    expect(sides.osCenter).toBeGreaterThan(sides.creaseX - 2);
+  });
+
   test("lead and CTA sit below cube bbox with min gap", async ({ page }) => {
     const metrics = await cubeCopyGap(page);
     expect(metrics.ok, metrics.ok ? "" : metrics.reason).toBe(true);
