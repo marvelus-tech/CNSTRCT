@@ -14,26 +14,25 @@ export type HexFaceTextLayout = {
 };
 
 /**
- * Left front plane: "Biz" runs up-right and ends at the crease (ref: OUTSIDE).
- * Coordinates in BRAND_HEX_VIEWBOX space.
+ * Left front plane: "Biz" uses the right-face skew (down-right along the plane).
  */
 export const HEX_BIZ_TEXT_LAYOUT: HexFaceTextLayout = {
   text: "Biz",
-  fontSize: 15.5,
-  x: 7,
-  y: 72,
-  transform: "skewY(-32)",
+  fontSize: 16,
+  x: 6,
+  y: 70,
+  transform: "skewY(28)",
 };
 
 /**
- * Right front plane: "OS" starts at crease, runs down-right (ref: THE BOX).
+ * Right front plane: "OS" uses the left-face skew (up-right along the plane).
  */
 export const HEX_OS_TEXT_LAYOUT: HexFaceTextLayout = {
   text: "OS",
-  fontSize: 14.5,
-  x: 49,
-  y: 58,
-  transform: "skewY(28)",
+  fontSize: 15,
+  x: 48,
+  y: 56,
+  transform: "skewY(-32)",
 };
 
 /** Clip to left half (inset slightly from crease so Biz does not cross). */
