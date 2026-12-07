@@ -566,7 +566,82 @@ h4 {
   clip-path: polygon(50% -2%, 102% 22%, 102% 78%, 50% 102%, -2% 78%, -2% 22%);
 }
 
-/* Hero experiment: isometric Biz OS cube (NEXT_PUBLIC_HERO_CUBE_WORDMARK=1). */
+/* Hero experiment: Snow White Mac silhouette (NEXT_PUBLIC_HERO_MAC_OS=1). */
+.hero-overlap-brand-stack--mac {
+  --hero-mac-chassis: #e8e4dc;
+  --hero-mac-side: #d4cfc4;
+  --hero-mac-bezel: #c4bfb3;
+  --hero-mac-screen: var(--grok-bot-gray-dark-base);
+  --hero-mac-pedestal: #ddd8ce;
+  --hero-mac-screen-highlight: #3d444c;
+  --hero-mac-width: min(72vw, 14rem);
+  --hero-mac-height: calc(var(--hero-mac-width) * 1.1);
+  padding-inline-end: 0;
+}
+
+.hero-mac-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: min(92vw, 14.5rem);
+}
+
+.hero-mac {
+  display: block;
+  width: var(--hero-mac-width);
+  height: auto;
+  overflow: visible;
+}
+
+.hero-mac__chassis {
+  fill: var(--hero-mac-chassis);
+}
+
+.hero-mac__side {
+  fill: var(--hero-mac-side);
+}
+
+.hero-mac__bezel {
+  fill: var(--hero-mac-bezel);
+}
+
+.hero-mac__screen {
+  fill: var(--hero-mac-screen);
+}
+
+.hero-mac__pedestal {
+  fill: var(--hero-mac-pedestal);
+}
+
+.hero-mac__screen-highlight {
+  fill: var(--hero-mac-screen-highlight);
+}
+
+.hero-overlap-hex-spacer--mac {
+  height: max(clamp(5.5rem, 38vw, 9.5rem), var(--hero-mac-height));
+}
+
+@media (min-width: 640px) {
+  .hero-overlap-brand-stack--mac {
+    --hero-mac-width: min(58vw, 13.5rem);
+  }
+
+  .hero-overlap-hex-spacer--mac {
+    height: max(clamp(6.5rem, 32vw, 11rem), var(--hero-mac-height));
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-overlap-brand-stack--mac {
+    --hero-mac-width: min(48vw, 14rem);
+  }
+
+  .hero-overlap-hex-spacer--mac {
+    height: max(clamp(7rem, 28vw, 12.5rem), var(--hero-mac-height));
+  }
+}
+
+/* Legacy hero cube styles (not wired to landing hero; optional cleanup PR). */
 .hero-cube-wordmark-wrap {
   display: flex;
   justify-content: center;
