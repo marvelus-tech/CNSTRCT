@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Capture hero Mac lockup PNG (computer mesh + alpha only).
+ * Capture hero Mac lockup PNG (RGBA: computer mesh + transparent pixels).
  * Requires server at HERO_BASE_URL with NEXT_PUBLIC_HERO_MAC_OS=1.
  * Usage: node scripts/capture-hero-mac-lockup.mjs /path/to/out.png
  */
 import { chromium } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const baseURL = process.env.HERO_BASE_URL ?? "http://127.0.0.1:3000";
@@ -28,8 +28,23 @@ await expectReady(page);
 const canvas = lockup.locator("canvas");
 await canvas.waitFor({ state: "visible", timeout: 15_000 });
 await page.waitForTimeout(1200);
-await canvas.screenshot({ path: outPath, omitBackground: true });
+
+const dataUrl = await page.evaluate(async () => {
+  const el = document.querySelector('[data-testid="hero-mac-lockup"] canvas');
+  if (!(el instanceof HTMLCanvasElement)) return null;
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return el.toDataURL("image/png");
+});
+
 await browser.close();
+
+if (!dataUrl || !dataUrl.startsWith("data:image/png;base64,")) {
+  console.error("Failed to read RGBA PNG from WebGL canvas (toDataURL).");
+  process.exit(1);
+}
+
+const base64 = dataUrl.slice("data:image/png;base64,".length);
+await writeFile(outPath, Buffer.from(base64, "base64"));
 console.log(`Wrote ${outPath}`);
 
 async function expectReady(page) {

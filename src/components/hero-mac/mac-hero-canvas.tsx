@@ -36,6 +36,7 @@ export function MacHeroCanvas({ reduceMotion, onReady }: MacHeroCanvasProps) {
       gl={{
         antialias: true,
         alpha: true,
+        preserveDrawingBuffer: true,
         powerPreference: "high-performance",
         premultipliedAlpha: false,
       }}
