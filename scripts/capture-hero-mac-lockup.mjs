@@ -19,9 +19,23 @@ await mkdir(path.dirname(outPath), { recursive: true });
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+await page.emulateMedia({ reducedMotion: "no-preference" });
 await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
-const mac = page.locator('[data-testid="hero-mac-lockup"]');
-await mac.waitFor({ state: "visible", timeout: 15_000 });
-await mac.screenshot({ path: outPath });
+const lockup = page.locator('[data-testid="hero-mac-lockup"]');
+await lockup.waitFor({ state: "visible", timeout: 15_000 });
+await expectReady(page);
+await lockup.locator("canvas").waitFor({ state: "visible", timeout: 15_000 });
+await page.waitForTimeout(600);
+await lockup.screenshot({ path: outPath });
 await browser.close();
 console.log(`Wrote ${outPath}`);
+
+async function expectReady(page) {
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="hero-mac-lockup"]')?.getAttribute("data-hero-mac-ready") ===
+      "true",
+    null,
+    { timeout: 20_000 },
+  );
+}

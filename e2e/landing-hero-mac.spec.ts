@@ -6,6 +6,16 @@ const macEnabled =
 
 const MIN_HEX_COPY_GAP_PX = 8;
 
+async function waitForMacHero(page: Page) {
+  const lockup = page.getByTestId("hero-mac-lockup");
+  await expect(lockup).toHaveAttribute("data-hero-mac-ready", "true", { timeout: 20_000 });
+  const canvas = lockup.locator("canvas");
+  const fallback = lockup.locator(".hero-mac--fallback");
+  const canvasCount = await canvas.count();
+  const fallbackCount = await fallback.count();
+  expect(canvasCount + fallbackCount).toBeGreaterThan(0);
+}
+
 async function macCopyGap(page: Page) {
   return page.evaluate((minGap) => {
     const mac = document.querySelector('[data-testid="hero-mac-lockup"]');
@@ -39,22 +49,32 @@ test.describe("landing hero mac lockup experiment", () => {
     const mode = await page.getAttribute('section[aria-label="BizOS introduction"]', "data-hero-lockup");
     expect(mode).toBe("mac");
     await expect(page.getByTestId("hero-mac-lockup")).toHaveCount(1);
+    await waitForMacHero(page);
   });
 
   test("screen is blank (no type inside lockup)", async ({ page }) => {
+    await waitForMacHero(page);
     const text = await page.evaluate(() => {
-      const svg = document.querySelector('[data-testid="hero-mac-lockup"]');
-      if (!svg) return null;
-      const screen = svg.querySelector(".hero-mac__screen");
-      const labels = [...svg.querySelectorAll("text")].map((n) => n.textContent ?? "");
-      return { hasScreen: Boolean(screen), labels };
+      const root = document.querySelector('[data-testid="hero-mac-lockup"]');
+      if (!root) return null;
+      const labels = [...root.querySelectorAll("text")].map((n) => n.textContent ?? "");
+      const visibleText = (root.textContent ?? "").replace(/\s+/g, "").trim();
+      return { labels, visibleText };
     });
     expect(text).not.toBeNull();
-    expect(text?.hasScreen).toBe(true);
     expect(text?.labels.filter((s) => s.trim().length > 0)).toEqual([]);
+    expect(text?.visibleText).toBe("");
+  });
+
+  test("renders WebGL canvas when motion is allowed", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await waitForMacHero(page);
+    await expect(page.getByTestId("hero-mac-lockup").locator("canvas")).toHaveCount(1);
   });
 
   test("lead and CTA sit below mac bbox with min gap", async ({ page }) => {
+    await waitForMacHero(page);
     const metrics = await macCopyGap(page);
     expect(metrics.ok, metrics.ok ? "" : metrics.reason).toBe(true);
     if (!metrics.ok) return;
