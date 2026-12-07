@@ -20,9 +20,9 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
     >
       <defs>
         <linearGradient id="heroMacChassis" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" className="hero-mac__stop-chassis-hi" />
-          <stop offset="48%" className="hero-mac__stop-chassis-mid" />
-          <stop offset="100%" className="hero-mac__stop-chassis-low" />
+          <stop offset="0%" className="hero-mac__stop-chassis-hi" stopColor="#f4f1e8" />
+          <stop offset="48%" className="hero-mac__stop-chassis-mid" stopColor="#e6e1d6" />
+          <stop offset="100%" className="hero-mac__stop-chassis-low" stopColor="#d9d2c6" />
         </linearGradient>
         <linearGradient id="heroMacChassisRim" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#fffdf8" stopOpacity="0.55" />
@@ -30,9 +30,9 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
           <stop offset="100%" stopColor="#6f6860" stopOpacity="0.22" />
         </linearGradient>
         <linearGradient id="heroMacWellShadow" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" className="hero-mac__stop-recess-top" stopOpacity="0.85" />
+          <stop offset="0%" className="hero-mac__stop-recess-top" stopColor="#a8a195" stopOpacity="0.85" />
           <stop offset="55%" stopColor="#8f8980" stopOpacity="0.35" />
-          <stop offset="100%" className="hero-mac__stop-recess-bottom" stopOpacity="0.55" />
+          <stop offset="100%" className="hero-mac__stop-recess-bottom" stopColor="#8f8980" stopOpacity="0.55" />
         </linearGradient>
         <linearGradient id="heroMacGloss" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.38" />
@@ -40,8 +40,8 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="heroMacFaceLow" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" className="hero-mac__stop-chassis-mid" />
-          <stop offset="100%" className="hero-mac__stop-chassis-low" />
+          <stop offset="0%" className="hero-mac__stop-chassis-mid" stopColor="#e6e1d6" />
+          <stop offset="100%" className="hero-mac__stop-chassis-low" stopColor="#d9d2c6" />
         </linearGradient>
         <radialGradient id="heroMacVignette" cx="50%" cy="52%" r="58%">
           <stop offset="58%" stopColor="#000000" stopOpacity="0" />
@@ -198,9 +198,8 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
       {/* Debossed BizOS hex */}
       <g transform="translate(148 748) scale(0.52)" filter="url(#heroMacDeboss)">
         <path
+          className="hero-mac__hex-mark"
           d={BRAND_HEX_PATH}
-          fill="var(--hero-mac-chassis-low)"
-          stroke="var(--hero-mac-chassis-shade)"
           strokeWidth="1.2"
           opacity="0.92"
         />
