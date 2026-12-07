@@ -13,7 +13,14 @@ export default function HeroMacSvgPreviewPage() {
       data-testid="hero-mac-svg-preview"
       className="flex min-h-svh items-center justify-center bg-card"
     >
-      <div style={{ width: 1024, height: 1024 }}>
+      <div
+        style={{
+          width: 1024,
+          height: 1024,
+          // QA route only: soft ground for capture (landing hero keeps opacity 0).
+          ["--hero-mac-ground-opacity" as string]: "0.1",
+        }}
+      >
         <HeroMacIcon />
       </div>
     </div>
