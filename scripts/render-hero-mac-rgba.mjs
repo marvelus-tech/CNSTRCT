@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * DEV ONLY — procedural R3F capture. Production hero uses the user art PNG in public/hero-mac/.
  * Render hero Mac model to RGBA PNG via /hero-mac-rgba (WebGL toDataURL + alpha trim).
  *
  * Usage:

@@ -7,7 +7,7 @@ type BusinessOsMacHeroProps = {
   className?: string;
 };
 
-/** Hero centerpiece: RGBA mini computer cutout (reference product, no branding). */
+/** Hero centerpiece: user-approved RGBA cutout (no branding). Source: hero-computer-user-final.jpg. */
 export function BusinessOsMacHero({ className }: BusinessOsMacHeroProps) {
   return (
     <div
@@ -21,7 +21,7 @@ export function BusinessOsMacHero({ className }: BusinessOsMacHeroProps) {
         src={MAC_HERO_IMAGE}
         alt=""
         width={448}
-        height={506}
+        height={505}
         className="hero-mac hero-mac--png"
         priority
         draggable={false}
