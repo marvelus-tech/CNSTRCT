@@ -14,12 +14,12 @@ const SPEC = {
 
 /** Ref B muted stripes; vertical center lift via per-band linearGradient in defs. */
 const STRIPE_BANDS = [
-  { hi: "#8AB078", lo: "#6E8F62" },
-  { hi: "#DAAA38", lo: "#B89228" },
-  { hi: "#D8862C", lo: "#B86E22" },
-  { hi: "#C54C46", lo: "#A83E3A" },
-  { hi: "#8C528A", lo: "#744272" },
-  { hi: "#508AAC", lo: "#427490" },
+  { hi: "#7E9F71", lo: "#627856", edge: "#566A4E" },
+  { hi: "#C9A034", lo: "#A88828", edge: "#907820" },
+  { hi: "#C88228", lo: "#A86C20", edge: "#925E18" },
+  { hi: "#B84C44", lo: "#9A3E38", edge: "#863632" },
+  { hi: "#825A80", lo: "#6C4C6A", edge: "#5E425C" },
+  { hi: "#4E8CA8", lo: "#407490", edge: "#366480" },
 ] as const;
 
 const chassis = SPEC.chassis;
@@ -30,8 +30,9 @@ const stripeH = display.h / 6;
 const displayBottom = display.y + display.h;
 const chassisBottom = chassis.y + chassis.h;
 const seamY = Math.round(chassis.y + chassis.h * SPEC.chinSplitRatio);
-const hexScale = (chassis.w * 0.062) / 100;
-const glossArcH = display.h * 0.45;
+/** ~Apple-badge width on skeuo ref (~52px @ 1024 vb), centered in hex zone */
+const hexScale = (SPEC.hex.w * 0.66) / 100;
+const glossArcH = display.h * 0.5;
 const chinSideInset = chassis.w * 0.05;
 
 type HeroMacIconProps = {
@@ -53,13 +54,17 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
     >
       <defs>
         <linearGradient id="heroMacHood" x1="18%" y1="0%" x2="82%" y2="100%">
-          <stop offset="0%" stopColor="#B8B3AB" />
-          <stop offset="55%" stopColor="#C4BFB6" />
-          <stop offset="100%" stopColor="#C8C4BC" />
+          <stop offset="0%" stopColor="#A8A39A" />
+          <stop offset="55%" stopColor="#B2ADA4" />
+          <stop offset="100%" stopColor="#B8B3A9" />
         </linearGradient>
         <linearGradient id="heroMacChin" x1="18%" y1="0%" x2="82%" y2="100%">
-          <stop offset="0%" stopColor="#EDEAE4" />
-          <stop offset="100%" stopColor="#F4F3EE" />
+          <stop offset="0%" stopColor="#E6E2DA" />
+          <stop offset="100%" stopColor="#EDE9E2" />
+        </linearGradient>
+        <linearGradient id="heroMacSeamBlend" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#B0AAA2" />
+          <stop offset="100%" stopColor="#DDD8D0" />
         </linearGradient>
         <linearGradient id="heroMacHoodHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.35" />
@@ -78,11 +83,22 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
           <stop offset="0%" stopColor="#141414" />
           <stop offset="100%" stopColor="#1A1A1A" />
         </radialGradient>
-        <radialGradient id="heroMacGlossArc" cx="50%" cy="0%" r="92%">
+        <radialGradient id="heroMacGlossArc" cx="50%" cy="0%" r="85%">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
-          <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.1" />
+          <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.09" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="heroMacGlossWash" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+          <stop offset="42%" stopColor="#FFFFFF" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="heroMacStripeEdgeH" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#000000" stopOpacity="0.22" />
+          <stop offset="14%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="86%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.22" />
+        </linearGradient>
         <radialGradient id="heroMacBarrel" cx="50%" cy="50%" r="48%">
           <stop offset="0%" stopColor="#000000" stopOpacity="0" />
           <stop offset="58%" stopColor="#000000" stopOpacity="0" />
@@ -95,10 +111,11 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
         </radialGradient>
         {STRIPE_BANDS.map((band, i) => (
           <linearGradient key={band.hi} id={`heroMacStripeGrad${i}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={band.lo} />
-            <stop offset="42%" stopColor={band.hi} />
-            <stop offset="58%" stopColor={band.hi} />
-            <stop offset="100%" stopColor={band.lo} />
+            <stop offset="0%" stopColor={band.edge} />
+            <stop offset="22%" stopColor={band.lo} />
+            <stop offset="50%" stopColor={band.hi} />
+            <stop offset="78%" stopColor={band.lo} />
+            <stop offset="100%" stopColor={band.edge} />
           </linearGradient>
         ))}
         <filter id="heroMacRecessInset" x="-35%" y="-35%" width="170%" height="170%">
@@ -114,15 +131,15 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
           </feMerge>
         </filter>
         <filter id="heroMacHexStamp" x="-35%" y="-35%" width="170%" height="170%">
-          <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="blur" />
-          <feOffset dx="1.2" dy="1.4" in="blur" result="offDark" />
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="blur" />
+          <feOffset dx="1.6" dy="2" in="blur" result="offDark" />
           <feComposite in="offDark" in2="SourceAlpha" operator="out" result="inDark" />
-          <feFlood floodColor="#A89E8C" floodOpacity="0.55" result="dark" />
+          <feFlood floodColor="#7A7266" floodOpacity="0.72" result="dark" />
           <feComposite in="dark" in2="inDark" operator="in" result="shadow" />
           <feOffset dx="-0.9" dy="-1" in="SourceAlpha" result="offLight" />
           <feGaussianBlur in="offLight" stdDeviation="0.6" result="blurLight" />
           <feComposite in="blurLight" in2="SourceAlpha" operator="out" result="inLight" />
-          <feFlood floodColor="#FFFFFF" floodOpacity="0.25" result="light" />
+          <feFlood floodColor="#FFFFFF" floodOpacity="0.32" result="light" />
           <feComposite in="light" in2="inLight" operator="in" result="highlight" />
           <feMerge>
             <feMergeNode in="shadow" />
@@ -189,29 +206,38 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
           fill="url(#heroMacChin)"
         />
         <rect
+          x={chassis.x + 16}
+          y={seamY - 2}
+          width={chassis.w - 32}
+          height={4}
+          fill="url(#heroMacSeamBlend)"
+          opacity="0.9"
+        />
+        <rect
           x={chassis.x + 20}
-          y={seamY - 3}
+          y={seamY - 2}
           width={chassis.w - 40}
-          height={3}
+          height={2}
           fill="#000000"
-          opacity="0.12"
+          opacity="0.06"
         />
         <line
-          x1={chassis.x + 24}
+          x1={chassis.x + 28}
           y1={seamY}
-          x2={chassis.x + chassis.w - 24}
+          x2={chassis.x + chassis.w - 28}
           y2={seamY}
-          stroke="#A39E96"
+          stroke="#968F86"
           strokeWidth="1"
+          opacity="0.85"
         />
         <line
-          x1={chassis.x + 24}
+          x1={chassis.x + 28}
           y1={seamY + 1}
-          x2={chassis.x + chassis.w - 24}
+          x2={chassis.x + chassis.w - 28}
           y2={seamY + 1}
           stroke="#FFFFFF"
           strokeWidth="1"
-          opacity="0.35"
+          opacity="0.22"
         />
         <line
           x1={chassis.x + chinSideInset}
@@ -325,26 +351,29 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
         ))}
       </g>
 
-      <g id="hero-mac-L09" clipPath="url(#heroMacDisplayClip)" style={{ mixBlendMode: "multiply" }} opacity={0.4}>
+      <g id="hero-mac-L09" clipPath="url(#heroMacDisplayClip)" style={{ mixBlendMode: "multiply" }} opacity={0.45}>
+        <rect x={display.x} y={display.y} width={display.w} height={display.h} fill="url(#heroMacStripeEdgeH)" />
+      </g>
+
+      <g id="hero-mac-L10" clipPath="url(#heroMacDisplayClip)" style={{ mixBlendMode: "multiply" }} opacity={0.42}>
         <rect x={display.x} y={display.y} width={display.w} height={display.h} fill="url(#heroMacBarrel)" />
       </g>
 
-      <g id="hero-mac-L10" clipPath="url(#heroMacDisplayClip)" style={{ mixBlendMode: "multiply" }} opacity={0.35}>
+      <g id="hero-mac-L11" clipPath="url(#heroMacDisplayClip)" style={{ mixBlendMode: "multiply" }} opacity={0.38}>
         <rect x={display.x} y={display.y} width={display.w} height={display.h} fill="url(#heroMacVignette)" />
       </g>
 
-      <g id="hero-mac-L11" clipPath="url(#heroMacDisplayClip)">
+      <g id="hero-mac-L12" clipPath="url(#heroMacDisplayClip)">
         <g clipPath="url(#heroMacGlossTopClip)">
-          <rect x={display.x} y={display.y} width={display.w} height={glossArcH} fill="url(#heroMacGlossArc)" />
+          <ellipse
+            cx={display.x + display.w / 2}
+            cy={display.y}
+            rx={display.w * 0.54}
+            ry={display.h * 0.68}
+            fill="url(#heroMacGlossArc)"
+          />
+          <rect x={display.x} y={display.y} width={display.w} height={glossArcH} fill="url(#heroMacGlossWash)" />
         </g>
-        <ellipse
-          cx={display.x + display.w * 0.4}
-          cy={display.y + display.h * 0.74}
-          rx={display.w * 0.32}
-          ry={display.h * 0.1}
-          fill="#FFFFFF"
-          opacity="0.08"
-        />
       </g>
 
       <g
@@ -352,88 +381,90 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
         transform={`translate(${hexTx} ${hexTy}) scale(${hexScale})`}
         filter="url(#heroMacHexStamp)"
       >
-        <path d={BRAND_HEX_PATH} fill="#E8E4DC" stroke="none" />
+        <path d={BRAND_HEX_PATH} fill="#C8C2B8" stroke="none" />
       </g>
 
-      <g id="hero-mac-L14" filter="url(#heroMacFloppyInset)">
+      <g id="hero-mac-L14">
         <rect
-          x={SPEC.floppy.x}
-          y={SPEC.floppy.y - 4}
-          width={SPEC.floppy.w}
-          height={SPEC.floppy.h + 8}
-          rx={SPEC.floppy.h / 2 + 4}
-          fill="#C8C2B8"
+          x={SPEC.floppy.x - 1}
+          y={SPEC.floppy.y - 6}
+          width={SPEC.floppy.w + 2}
+          height={SPEC.floppy.h + 12}
+          rx={SPEC.floppy.h / 2 + 6}
+          fill="#BAB4AA"
         />
         <rect
-          x={SPEC.floppy.x + 2}
-          y={SPEC.floppy.y - 3}
-          width={SPEC.floppy.w - 4}
-          height={2}
+          x={SPEC.floppy.x + 3}
+          y={SPEC.floppy.y - 5}
+          width={SPEC.floppy.w - 6}
+          height={4}
+          rx={2}
+          fill="#FFFFFF"
+          opacity="0.38"
+        />
+        <rect
+          x={SPEC.floppy.x + 4}
+          y={SPEC.floppy.y - 2}
+          width={SPEC.floppy.w - 8}
+          height={3}
           rx={1}
           fill="#000000"
+          opacity="0.16"
+        />
+        <g filter="url(#heroMacFloppyInset)">
+          <rect
+            x={SPEC.floppy.x + 6}
+            y={SPEC.floppy.y + 1}
+            width={SPEC.floppy.w - 12}
+            height={SPEC.floppy.h + 2}
+            rx={6}
+            fill="#2C2A28"
+          />
+        </g>
+        <rect
+          x={SPEC.floppy.x + 10}
+          y={SPEC.floppy.y + SPEC.floppy.h + 1}
+          width={SPEC.floppy.w - 20}
+          height={2}
+          rx={1}
+          fill="#FFFFFF"
           opacity="0.14"
         />
         <rect
-          x={SPEC.floppy.x + 2}
-          y={SPEC.floppy.y - 1}
-          width={SPEC.floppy.w - 4}
+          x={SPEC.floppy.x + 18}
+          y={SPEC.floppy.y + SPEC.floppy.h / 2 - 1}
+          width={SPEC.floppy.w - 48}
           height={2}
           rx={1}
-          fill="#FFFFFF"
-          opacity="0.28"
+          fill="#9C9894"
         />
         <rect
-          x={SPEC.floppy.x + 8}
-          y={SPEC.floppy.y + SPEC.floppy.h - 1}
-          width={SPEC.floppy.w - 16}
-          height={2}
-          rx={1}
-          fill="#FFFFFF"
-          opacity="0.18"
-        />
-        <rect
-          x={SPEC.floppy.x + 8}
-          y={SPEC.floppy.y + 1}
-          width={SPEC.floppy.w - 16}
-          height={SPEC.floppy.h - 2}
-          rx={5}
-          fill="#3A3836"
-        />
-        <rect
-          x={SPEC.floppy.x + 20}
-          y={SPEC.floppy.y + SPEC.floppy.h / 2 - 0.75}
-          width={SPEC.floppy.w - 50}
-          height={1.5}
+          x={SPEC.floppy.x + SPEC.floppy.w - 24}
+          y={SPEC.floppy.y + SPEC.floppy.h / 2 - 2.5}
+          width={5}
+          height={5}
           rx={0.75}
-          fill="#A8A4A0"
+          fill="#6A6662"
         />
         <rect
-          x={SPEC.floppy.x + SPEC.floppy.w - 22}
-          y={SPEC.floppy.y + SPEC.floppy.h / 2 - 2}
-          width={4}
-          height={4}
-          rx={0.5}
-          fill="#5C5A58"
-        />
-        <rect
-          x={SPEC.floppy.x + SPEC.floppy.w - 22}
-          y={SPEC.floppy.y + SPEC.floppy.h / 2 - 2}
-          width={4}
-          height={1.25}
-          fill="#9A9692"
-          opacity="0.55"
+          x={SPEC.floppy.x + SPEC.floppy.w - 24}
+          y={SPEC.floppy.y + SPEC.floppy.h / 2 - 2.5}
+          width={5}
+          height={1.5}
+          fill="#B0ACA8"
+          opacity="0.5"
         />
         <circle
-          cx={SPEC.floppy.x + SPEC.floppy.w - 7}
+          cx={SPEC.floppy.x + SPEC.floppy.w - 8}
           cy={SPEC.floppy.y + SPEC.floppy.h / 2}
-          r={1.75}
-          fill="#1A1A1A"
+          r={2.25}
+          fill="#1A1816"
         />
         <circle
-          cx={SPEC.floppy.x + SPEC.floppy.w - 7}
+          cx={SPEC.floppy.x + SPEC.floppy.w - 8}
           cy={SPEC.floppy.y + SPEC.floppy.h / 2}
-          r={0.85}
-          fill="#4A4846"
+          r={1}
+          fill="#5A5654"
         />
       </g>
 
