@@ -583,12 +583,12 @@ h4 {
   --hero-mac-bezel-inner: #7a746c;
   --hero-mac-screen-mid: #1c1f24;
   --hero-mac-screen-edge: #0a0c0f;
-  --hero-mac-stripe-1: #5dbe4b;
-  --hero-mac-stripe-2: #f7d51e;
-  --hero-mac-stripe-3: #f7941d;
-  --hero-mac-stripe-4: #ed1c24;
-  --hero-mac-stripe-5: #9b59b6;
-  --hero-mac-stripe-6: #2f80ed;
+  --hero-mac-stripe-1: #90cb77;
+  --hero-mac-stripe-2: #ffbf1f;
+  --hero-mac-stripe-3: #ff900d;
+  --hero-mac-stripe-4: #e9483e;
+  --hero-mac-stripe-5: #964395;
+  --hero-mac-stripe-6: #66b7e6;
   --hero-mac-ground-opacity: 0.06;
   --hero-mac-pedestal-hi: #ebe6dc;
   --hero-mac-pedestal-low: #d4cec3;
@@ -668,27 +668,27 @@ h4 {
 }
 
 .hero-mac--svg .hero-mac__stripe--1 {
-  fill: #5dbe4b;
+  fill: var(--hero-mac-stripe-1);
 }
 
 .hero-mac--svg .hero-mac__stripe--2 {
-  fill: #f7d51e;
+  fill: var(--hero-mac-stripe-2);
 }
 
 .hero-mac--svg .hero-mac__stripe--3 {
-  fill: #f7941d;
+  fill: var(--hero-mac-stripe-3);
 }
 
 .hero-mac--svg .hero-mac__stripe--4 {
-  fill: #ed1c24;
+  fill: var(--hero-mac-stripe-4);
 }
 
 .hero-mac--svg .hero-mac__stripe--5 {
-  fill: #9b59b6;
+  fill: var(--hero-mac-stripe-5);
 }
 
 .hero-mac--svg .hero-mac__stripe--6 {
-  fill: #2f80ed;
+  fill: var(--hero-mac-stripe-6);
 }
 
 .hero-mac-fallback__chassis {
