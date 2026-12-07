@@ -25,7 +25,7 @@ const lockup = page.locator('[data-testid="hero-mac-lockup"]');
 await lockup.waitFor({ state: "visible", timeout: 15_000 });
 await expectReady(page);
 await lockup.locator("canvas").waitFor({ state: "visible", timeout: 15_000 });
-await page.waitForTimeout(600);
+await page.waitForTimeout(1200);
 await lockup.screenshot({ path: outPath });
 await browser.close();
 console.log(`Wrote ${outPath}`);
