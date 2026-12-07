@@ -88,12 +88,6 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
           <stop offset="55%" stopColor="#000000" stopOpacity="0" />
           <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
         </radialGradient>
-        {STRIPE_BANDS.map((band, i) => (
-          <linearGradient key={band.hi} id={`heroMacStripeGrad${i}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={band.hi} />
-            <stop offset="100%" stopColor={band.lo} />
-          </linearGradient>
-        ))}
         <filter id="heroMacRecessInset" x="-35%" y="-35%" width="170%" height="170%">
           <feGaussianBlur in="SourceAlpha" stdDeviation="4.5" result="blur" />
           <feOffset dx="3.5" dy="4.5" in="blur" result="offsetBlur" />
@@ -266,7 +260,7 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
         />
       </g>
 
-      <g id="hero-mac-L08-L09" clipPath="url(#heroMacDisplayClip)">
+      <g id="hero-mac-L08" clipPath="url(#heroMacDisplayClip)">
         {STRIPE_BANDS.map((band, i) => (
           <rect
             key={band.hi}
@@ -274,20 +268,19 @@ export function HeroMacIcon({ className }: HeroMacIconProps) {
             y={display.y + i * stripeH}
             width={display.w}
             height={i === 5 ? stripeH + 0.5 : stripeH}
-            fill={`url(#heroMacStripeGrad${i})`}
+            fill={band.hi}
+            stroke={band.lo}
+            strokeWidth={0}
             className={`hero-mac__stripe hero-mac__stripe--${i + 1}`}
           />
         ))}
-        <rect
-          x={display.x}
-          y={display.y}
-          width={display.w}
-          height={display.h}
-          fill="url(#heroMacBarrel)"
-        />
       </g>
 
-      <g id="hero-mac-L10" clipPath="url(#heroMacDisplayClip)">
+      <g id="hero-mac-L09" clipPath="url(#heroMacDisplayClip)" style={{ mixBlendMode: "multiply" }} opacity={0.35}>
+        <rect x={display.x} y={display.y} width={display.w} height={display.h} fill="url(#heroMacBarrel)" />
+      </g>
+
+      <g id="hero-mac-L10" clipPath="url(#heroMacDisplayClip)" opacity={0.45}>
         <rect x={display.x} y={display.y} width={display.w} height={display.h} fill="url(#heroMacVignette)" />
       </g>
 
