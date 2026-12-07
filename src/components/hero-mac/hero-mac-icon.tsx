@@ -1,6 +1,32 @@
 import { BRAND_HEX_PATH } from "@/lib/brand-hex-path";
 import { cn } from "@/lib/utils";
 
+/**
+ * HERO_MAC_ICON_SPEC (ref-analysis, v2 primary)
+ * Canvas: viewBox 0 0 1024 1024. Bounds below are normalized (square-fit from 1200×900 ref).
+ *
+ * Layers (paint order): ground → chassisOuter → well/recess → bezelRing → display stripes
+ * → vignette → gloss arc → chin → hex deboss → floppy → rim highlights.
+ *
+ * Normalized bounds [x0,y0,x1,y1]:
+ *   chassisOuter     0.3467, 0.3408, 0.6525, 0.6983  (rx ≈ 0.058 of canvas, ~19% of chassis w)
+ *   wellOuter        0.3492, 0.3375, 0.6508, 0.5617
+ *   bezelRing        0.3892, 0.3825, 0.6117, 0.5458
+ *   display (clip)   0.3942, 0.3950, 0.6058, 0.5333
+ *   gloss arc (est)  0.3942, 0.3950, 0.6058, 0.4525  (apex y ≈ 0.444)
+ *   floppy cluster   0.4983, 0.5875, 0.6175, 0.6008
+ *   hex deboss zone  0.3525, 0.5525, 0.4292, 0.6533
+ *
+ * Insets: well→display ≈ 0.045 per side; stripe bands = 6 equal thirds of display height.
+ *
+ * Stripe colors (v2 eyedropper, center column): #90CB77 #FFBF1F #FF900D #E9483E #964395 #66B7E6
+ * Plan targets (tune ΔE):                  #5DBE4B #F7D51E #F7941D #ED1C24 #9B59B6 #2F80ED
+ *
+ * Chassis plastic (v2): hi #F3F0E9, mid #E6E1D6, low #BDB6A4. Bezel fill target #1A1A1A.
+ *
+ * Root cause (v1 dark hero): className on SVG gradient <stop> does not set stop-color in
+ * browsers; use stopColor or style.stopColor on every stop. See internal/hero-mac-icon-spec.md.
+ */
 type HeroMacIconProps = {
   className?: string;
 };
