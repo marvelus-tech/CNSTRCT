@@ -11,6 +11,7 @@
     "test:hero-e2e": "playwright test e2e/landing-hero.spec.ts",
     "test:hero-mac-e2e": "NEXT_PUBLIC_HERO_MAC_OS=1 pnpm build && NEXT_PUBLIC_HERO_MAC_OS=1 playwright test e2e/landing-hero-mac.spec.ts",
     "convert:hero-mac": "node scripts/convert-user-hero-mac-png.mjs",
+    "capture:hero-mac-svg": "node scripts/capture-hero-mac-svg-preview.mjs",
     "test:how-it-works-e2e": "playwright test e2e/landing-how-it-works.spec.ts --project=mobile",
     "test:landing-hub-hex-e2e": "playwright test e2e/landing-hub-hex.spec.ts --project=desktop",
     "test:proof-chart-e2e": "playwright test e2e/landing-proof-chart.spec.ts --project=mobile",

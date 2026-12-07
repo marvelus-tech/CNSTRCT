@@ -5,14 +5,11 @@ const macEnabled =
   process.env.NEXT_PUBLIC_HERO_MAC_OS === "true";
 
 const MIN_HEX_COPY_GAP_PX = 8;
-const MAC_PNG = "/hero-mac/biz-os-mini-computer-exact.png";
-
 async function waitForMacHero(page: Page) {
   const lockup = page.getByTestId("hero-mac-lockup");
   await expect(lockup).toHaveAttribute("data-hero-mac-ready", "true", { timeout: 20_000 });
-  const img = lockup.locator("img.hero-mac--png");
-  await expect(img).toHaveCount(1);
-  await expect(img).toHaveAttribute("src", /biz-os-mini-computer-exact/);
+  const icon = lockup.locator("svg.hero-mac--svg");
+  await expect(icon).toHaveCount(1);
 }
 
 async function macCopyGap(page: Page) {
@@ -51,7 +48,7 @@ test.describe("landing hero mac lockup experiment", () => {
     await waitForMacHero(page);
   });
 
-  test("shows static PNG cutout without hero wordmark text", async ({ page }) => {
+  test("shows inline SVG icon without hero wordmark text", async ({ page }) => {
     await waitForMacHero(page);
     await expect(page.locator(".hero-overlap-brand")).toHaveCount(0);
     const text = await page.evaluate(() => {
@@ -65,11 +62,13 @@ test.describe("landing hero mac lockup experiment", () => {
     expect(text?.visibleText).toBe("");
   });
 
-  test("does not mount WebGL canvas for mac hero", async ({ page }) => {
+  test("does not mount WebGL canvas or raster hero image", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/", { waitUntil: "networkidle" });
     await waitForMacHero(page);
-    await expect(page.getByTestId("hero-mac-lockup").locator("canvas")).toHaveCount(0);
+    const lockup = page.getByTestId("hero-mac-lockup");
+    await expect(lockup.locator("canvas")).toHaveCount(0);
+    await expect(lockup.locator("img")).toHaveCount(0);
   });
 
   test("lead and CTA sit below mac bbox with min gap", async ({ page }) => {

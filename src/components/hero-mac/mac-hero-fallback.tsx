@@ -1,12 +1,6 @@
-/** Static hero fallback: same RGBA cutout as capture (reduced-motion parity). */
+import { HeroMacIcon } from "@/components/hero-mac/hero-mac-icon";
+
+/** Static hero fallback: same SVG as primary mac lockup. */
 export function MacHeroFallback() {
-  return (
-    <img
-      className="hero-mac hero-mac--fallback hero-mac--fallback-img"
-      src="/hero-mac/biz-os-mini-computer-exact.png"
-      alt=""
-      draggable={false}
-      decoding="async"
-    />
-  );
+  return <HeroMacIcon className="hero-mac--fallback" />;
 }

@@ -582,6 +582,13 @@ h4 {
   --hero-mac-bezel-inner: #7a746c;
   --hero-mac-screen-mid: #1c1f24;
   --hero-mac-screen-edge: #0a0c0f;
+  --hero-mac-stripe-1: #5dbe4b;
+  --hero-mac-stripe-2: #f7d51e;
+  --hero-mac-stripe-3: #f7941d;
+  --hero-mac-stripe-4: #ed1c24;
+  --hero-mac-stripe-5: #9b59b6;
+  --hero-mac-stripe-6: #2f80ed;
+  --hero-mac-ground-opacity: 0.06;
   --hero-mac-pedestal-hi: #ebe6dc;
   --hero-mac-pedestal-low: #d4cec3;
   --hero-mac-pedestal-side-mid: #cdc6bb;
@@ -595,7 +602,7 @@ h4 {
   --hero-mac-chassis-shade: #6f6860;
   --hero-mac-screen-glass: #e8ecf4;
   --hero-mac-width: min(72vw, 14rem);
-  --hero-mac-height: calc(var(--hero-mac-width) * 1.18);
+  --hero-mac-height: var(--hero-mac-width);
   padding-inline-end: 0;
 }
 
@@ -644,6 +651,43 @@ h4 {
   object-position: center;
   pointer-events: none;
   user-select: none;
+}
+
+.hero-mac--svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  max-height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-mac__bezel-ring {
+  fill: var(--hero-mac-screen-edge);
+}
+
+.hero-mac__stripe--1 {
+  fill: var(--hero-mac-stripe-1);
+}
+
+.hero-mac__stripe--2 {
+  fill: var(--hero-mac-stripe-2);
+}
+
+.hero-mac__stripe--3 {
+  fill: var(--hero-mac-stripe-3);
+}
+
+.hero-mac__stripe--4 {
+  fill: var(--hero-mac-stripe-4);
+}
+
+.hero-mac__stripe--5 {
+  fill: var(--hero-mac-stripe-5);
+}
+
+.hero-mac__stripe--6 {
+  fill: var(--hero-mac-stripe-6);
 }
 
 .hero-mac-fallback__chassis {
