@@ -19,7 +19,7 @@ const out =
 const overlayOut = process.argv[3];
 const reference =
   process.argv[4] ??
-  "/cursor/stores/self/media/biz-os-mac-hero/reference-user-target-a.png";
+  "/cursor/stores/self/media/biz-os-mac-hero/reference-user-jpg-icon.jpg";
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1100, height: 1180 } });
