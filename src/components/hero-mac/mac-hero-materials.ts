@@ -1,32 +1,33 @@
 import * as THREE from "three";
 
-/** Warm beige plastic (generic vintage all-in-one, not brand-specific). */
+/** Warm beige-gray mini desktop plastic (generic retro compact unit). */
 export const MAC_PALETTE = {
-  chassis: "#e8e3d8",
-  chassisHi: "#f3f0e8",
-  side: "#c5beb2",
-  sideDeep: "#ada59a",
-  bezel: "#b8b1a5",
-  bezelInner: "#6e6862",
-  crtGlass: "#0c0e12",
-  crtInterior: "#050608",
-  keyCap: "#ddd7cc",
-  keyCapShadow: "#b8b1a4",
-  led: "#6f9348",
+  chassis: "#d8d4cc",
+  chassisHi: "#ebe8e1",
+  side: "#c8c3bb",
+  sideDeep: "#b5afa6",
+  bezel: "#c9c5bd",
+  bezelWell: "#8f8a84",
+  screen: "#080a0d",
+  screenGlass: "#101318",
+  ventSlot: "#6a6560",
+  floppy: "#5c5854",
+  ledRed: "#d94035",
+  pedestal: "#d0ccc4",
 } as const;
 
 export function chassisMaterial() {
   return new THREE.MeshStandardMaterial({
     color: MAC_PALETTE.chassis,
-    roughness: 0.84,
-    metalness: 0.02,
+    roughness: 0.88,
+    metalness: 0.01,
   });
 }
 
 export function sideMaterial() {
   return new THREE.MeshStandardMaterial({
     color: MAC_PALETTE.side,
-    roughness: 0.88,
+    roughness: 0.9,
     metalness: 0.01,
   });
 }
@@ -34,7 +35,7 @@ export function sideMaterial() {
 export function sideDeepMaterial() {
   return new THREE.MeshStandardMaterial({
     color: MAC_PALETTE.sideDeep,
-    roughness: 0.9,
+    roughness: 0.92,
     metalness: 0.01,
   });
 }
@@ -47,49 +48,62 @@ export function bezelMaterial() {
   });
 }
 
-export function bezelInnerMaterial() {
+export function bezelWellMaterial() {
   return new THREE.MeshStandardMaterial({
-    color: MAC_PALETTE.bezelInner,
+    color: MAC_PALETTE.bezelWell,
+    roughness: 0.94,
+    metalness: 0.02,
+  });
+}
+
+export function screenMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: MAC_PALETTE.screen,
+    roughness: 0.35,
+    metalness: 0.08,
+  });
+}
+
+export function screenGlassMaterial() {
+  return new THREE.MeshPhysicalMaterial({
+    color: MAC_PALETTE.screenGlass,
+    roughness: 0.12,
+    metalness: 0.15,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 0.35,
+  });
+}
+
+export function ventSlotMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: MAC_PALETTE.ventSlot,
+    roughness: 0.95,
+    metalness: 0,
+  });
+}
+
+export function floppyMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: MAC_PALETTE.floppy,
     roughness: 0.92,
     metalness: 0.02,
   });
 }
 
-export function crtGlassMaterial() {
-  return new THREE.MeshPhysicalMaterial({
-    color: MAC_PALETTE.crtGlass,
-    roughness: 0.07,
-    metalness: 0.05,
-    transmission: 0.06,
-    thickness: 0.35,
-    clearcoat: 1,
-    clearcoatRoughness: 0.06,
-    ior: 1.48,
-    envMapIntensity: 0.75,
+export function redLedMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: MAC_PALETTE.ledRed,
+    emissive: new THREE.Color(MAC_PALETTE.ledRed),
+    emissiveIntensity: 0.65,
+    roughness: 0.45,
   });
 }
 
-export function crtInteriorMaterial() {
+export function pedestalMaterial() {
   return new THREE.MeshStandardMaterial({
-    color: MAC_PALETTE.crtInterior,
-    roughness: 1,
-    metalness: 0,
-  });
-}
-
-export function keyCapMaterial() {
-  return new THREE.MeshStandardMaterial({
-    color: MAC_PALETTE.keyCap,
-    roughness: 0.8,
+    color: MAC_PALETTE.pedestal,
+    roughness: 0.87,
     metalness: 0.02,
-  });
-}
-
-export function ledMaterial() {
-  return new THREE.MeshStandardMaterial({
-    color: MAC_PALETTE.led,
-    emissive: new THREE.Color(MAC_PALETTE.led),
-    emissiveIntensity: 0.45,
-    roughness: 0.55,
   });
 }

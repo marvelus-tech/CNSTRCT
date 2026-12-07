@@ -3,21 +3,26 @@ export function MacHeroFallback() {
   return (
     <svg
       className="hero-mac hero-mac--fallback"
-      viewBox="0 0 160 172"
+      viewBox="0 0 120 150"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
     >
-      <ellipse className="hero-mac__ground-shadow" cx="78" cy="165" rx="52" ry="7" />
+      <path
+        className="hero-mac-fallback__pedestal"
+        d="M32 120h56c2.2 0 4 1.8 4 4v4H28v-4c0-2.2 1.8-4 4-4z"
+      />
       <path
         className="hero-mac-fallback__side"
-        d="M108 36 L124 42 L122 128 L106 122 Z"
+        d="M78 34 L88 38 L86 112 L76 108 Z"
       />
       <path
         className="hero-mac-fallback__chassis"
-        d="M32 36h68c4 0 8 3.5 8 7.5v44c0 2-1 4-3 5l-14 38c-1 2.5-3.5 4-6 4H47c-2.5 0-5-1.5-6-4l-14-38c-2-1-3-3-3-5V43.5c0-4 4-7.5 8-7.5z"
+        d="M34 32h46c5 0 9 4 9 9v64c0 5-4 9-9 9H34c-5 0-9-4-9-9V41c0-5 4-9 9-9z"
       />
-      <rect className="hero-mac-fallback__bezel" x="48" y="48" width="52" height="52" rx="4" />
-      <rect className="hero-mac-fallback__screen" x="54" y="54" width="40" height="40" rx="2" />
+      <rect className="hero-mac-fallback__bezel" x="42" y="44" width="36" height="36" rx="3" />
+      <rect className="hero-mac-fallback__screen" x="46" y="48" width="28" height="28" rx="1.5" />
+      <rect className="hero-mac-fallback__floppy" x="50" y="88" width="16" height="2.5" rx="0.5" />
+      <rect className="hero-mac-fallback__led" x="68" y="88.2" width="4" height="1.5" rx="0.3" />
     </svg>
   );
 }

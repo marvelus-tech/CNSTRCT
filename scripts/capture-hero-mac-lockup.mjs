@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Capture hero Mac lockup PNG. Requires server at HERO_BASE_URL with NEXT_PUBLIC_HERO_MAC_OS=1.
+ * Capture hero Mac lockup PNG (computer mesh + alpha only).
+ * Requires server at HERO_BASE_URL with NEXT_PUBLIC_HERO_MAC_OS=1.
  * Usage: node scripts/capture-hero-mac-lockup.mjs /path/to/out.png
  */
 import { chromium } from "@playwright/test";
@@ -24,9 +25,10 @@ await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
 const lockup = page.locator('[data-testid="hero-mac-lockup"]');
 await lockup.waitFor({ state: "visible", timeout: 15_000 });
 await expectReady(page);
-await lockup.locator("canvas").waitFor({ state: "visible", timeout: 15_000 });
+const canvas = lockup.locator("canvas");
+await canvas.waitFor({ state: "visible", timeout: 15_000 });
 await page.waitForTimeout(1200);
-await lockup.screenshot({ path: outPath });
+await canvas.screenshot({ path: outPath, omitBackground: true });
 await browser.close();
 console.log(`Wrote ${outPath}`);
 

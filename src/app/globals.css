@@ -588,14 +588,14 @@ h4 {
   --hero-mac-pedestal-side-deep: #b0a89c;
   --hero-mac-pedestal-lip: #f7f4ed;
   --hero-mac-floppy: #b8b1a6;
-  --hero-mac-led: #7a9a52;
-  --hero-mac-led-glow: #9bc26a;
+  --hero-mac-led: #d94035;
+  --hero-mac-led-glow: #d94035;
   --hero-mac-ground-shadow: rgb(34 35 38 / 0.22);
   --hero-mac-recess-shadow: rgb(18 20 24 / 0.45);
   --hero-mac-chassis-shade: #6f6860;
   --hero-mac-screen-glass: #e8ecf4;
   --hero-mac-width: min(72vw, 14rem);
-  --hero-mac-height: calc(var(--hero-mac-width) * 1.12);
+  --hero-mac-height: calc(var(--hero-mac-width) * 1.18);
   padding-inline-end: 0;
 }
 
@@ -613,6 +613,7 @@ h4 {
   max-width: min(92vw, 14.5rem);
   margin-inline: auto;
   overflow: visible;
+  background: transparent;
 }
 
 .hero-mac-canvas {
@@ -620,6 +621,7 @@ h4 {
   width: 100% !important;
   height: 100% !important;
   touch-action: none;
+  background: transparent !important;
 }
 
 .hero-mac {
@@ -653,8 +655,12 @@ h4 {
   fill: var(--hero-mac-screen-mid);
 }
 
-.hero-mac-fallback__deck {
-  fill: var(--hero-mac-bezel-hi);
+.hero-mac-fallback__floppy {
+  fill: var(--hero-mac-bezel-inner);
+}
+
+.hero-mac-fallback__led {
+  fill: var(--hero-mac-led);
 }
 
 .hero-mac__stop-chassis-hi {
