@@ -8,8 +8,8 @@ import { MacHeroModel } from "@/components/hero-mac/mac-hero-model";
 function CameraRig() {
   const camera = useThree((state) => state.camera);
   useEffect(() => {
-    camera.position.set(0.72, 0.42, 2.05);
-    camera.lookAt(-0.02, 0.02, 0);
+    camera.position.set(0.76, 0.46, 1.95);
+    camera.lookAt(0, 0.04, 0);
     camera.updateProjectionMatrix();
   }, [camera]);
   return null;

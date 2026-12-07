@@ -5,15 +5,14 @@ const macEnabled =
   process.env.NEXT_PUBLIC_HERO_MAC_OS === "true";
 
 const MIN_HEX_COPY_GAP_PX = 8;
+const MAC_PNG = "/hero-mac/biz-os-mini-computer-exact.png";
 
 async function waitForMacHero(page: Page) {
   const lockup = page.getByTestId("hero-mac-lockup");
   await expect(lockup).toHaveAttribute("data-hero-mac-ready", "true", { timeout: 20_000 });
-  const canvas = lockup.locator("canvas");
-  const fallback = lockup.locator(".hero-mac--fallback");
-  const canvasCount = await canvas.count();
-  const fallbackCount = await fallback.count();
-  expect(canvasCount + fallbackCount).toBeGreaterThan(0);
+  const img = lockup.locator("img.hero-mac--png");
+  await expect(img).toHaveCount(1);
+  await expect(img).toHaveAttribute("src", /biz-os-mini-computer-exact/);
 }
 
 async function macCopyGap(page: Page) {
@@ -52,8 +51,9 @@ test.describe("landing hero mac lockup experiment", () => {
     await waitForMacHero(page);
   });
 
-  test("screen is blank (no type inside lockup)", async ({ page }) => {
+  test("shows static PNG cutout without hero wordmark text", async ({ page }) => {
     await waitForMacHero(page);
+    await expect(page.locator(".hero-overlap-brand")).toHaveCount(0);
     const text = await page.evaluate(() => {
       const root = document.querySelector('[data-testid="hero-mac-lockup"]');
       if (!root) return null;
@@ -61,16 +61,15 @@ test.describe("landing hero mac lockup experiment", () => {
       const visibleText = (root.textContent ?? "").replace(/\s+/g, "").trim();
       return { labels, visibleText };
     });
-    expect(text).not.toBeNull();
     expect(text?.labels.filter((s) => s.trim().length > 0)).toEqual([]);
     expect(text?.visibleText).toBe("");
   });
 
-  test("renders WebGL canvas when motion is allowed", async ({ page }) => {
+  test("does not mount WebGL canvas for mac hero", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/", { waitUntil: "networkidle" });
     await waitForMacHero(page);
-    await expect(page.getByTestId("hero-mac-lockup").locator("canvas")).toHaveCount(1);
+    await expect(page.getByTestId("hero-mac-lockup").locator("canvas")).toHaveCount(0);
   });
 
   test("lead and CTA sit below mac bbox with min gap", async ({ page }) => {

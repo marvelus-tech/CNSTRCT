@@ -1,49 +1,31 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
-import { MacHeroFallback } from "@/components/hero-mac/mac-hero-fallback";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-const MacHeroCanvas = dynamic(
-  () => import("@/components/hero-mac/mac-hero-canvas").then((mod) => mod.MacHeroCanvas),
-  { ssr: false },
-);
+const MAC_HERO_IMAGE = "/hero-mac/biz-os-mini-computer-exact.png";
 
 type BusinessOsMacHeroProps = {
   className?: string;
 };
 
-/** Vintage all-in-one hero lockup (React Three Fiber with static fallback). */
+/** Hero centerpiece: RGBA mini computer cutout (reference product, no branding). */
 export function BusinessOsMacHero({ className }: BusinessOsMacHeroProps) {
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => {
-      const reduced = media.matches;
-      setReduceMotion(reduced);
-      if (reduced) setReady(true);
-    };
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, []);
-
   return (
     <div
       className={cn("hero-mac-shell", className)}
       data-testid="hero-mac-lockup"
+      data-hero-mac-ready="true"
       role="img"
-      aria-label="BizOS business computer"
-      data-hero-mac-ready={ready ? "true" : "false"}
+      aria-label="Vintage compact business computer"
     >
-      {reduceMotion ? (
-        <MacHeroFallback />
-      ) : (
-        <MacHeroCanvas reduceMotion={false} onReady={() => setReady(true)} />
-      )}
+      <Image
+        src={MAC_HERO_IMAGE}
+        alt=""
+        width={448}
+        height={506}
+        className="hero-mac hero-mac--png"
+        priority
+        draggable={false}
+      />
     </div>
   );
 }

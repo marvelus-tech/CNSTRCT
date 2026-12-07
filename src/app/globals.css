@@ -635,6 +635,17 @@ h4 {
   height: auto;
 }
 
+.hero-mac--fallback-img,
+.hero-mac--png {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
 .hero-mac-fallback__chassis {
   fill: var(--hero-mac-chassis-mid);
 }

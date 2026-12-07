@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 /** Warm beige-gray mini desktop plastic (generic retro compact unit). */
 export const MAC_PALETTE = {
-  chassis: "#d8d4cc",
+  chassis: "#d9d5cd",
   chassisHi: "#ebe8e1",
   side: "#c8c3bb",
   sideDeep: "#b5afa6",
@@ -67,11 +67,11 @@ export function screenMaterial() {
 export function screenGlassMaterial() {
   return new THREE.MeshPhysicalMaterial({
     color: MAC_PALETTE.screenGlass,
-    roughness: 0.12,
-    metalness: 0.15,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.2,
-    envMapIntensity: 0.35,
+    roughness: 0.08,
+    metalness: 0.2,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.12,
+    envMapIntensity: 0.45,
   });
 }
 

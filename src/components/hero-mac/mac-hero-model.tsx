@@ -17,7 +17,7 @@ import {
   ventSlotMaterial,
 } from "@/components/hero-mac/mac-hero-materials";
 
-const VENT_COUNT = 9;
+const VENT_COUNT = 10;
 
 type MacHeroModelProps = {
   reduceMotion?: boolean;
@@ -25,10 +25,10 @@ type MacHeroModelProps = {
 
 function SideVents({ material }: { material: MeshStandardMaterial }) {
   return (
-    <group position={[0.355, -0.1, 0]}>
+    <group position={[0.348, -0.14, 0.02]}>
       {Array.from({ length: VENT_COUNT }, (_, i) => (
-        <mesh key={i} position={[0, -i * 0.034, 0]} material={material} castShadow>
-          <boxGeometry args={[0.022, 0.014, 0.13]} />
+        <mesh key={i} position={[0, -i * 0.031, 0]} material={material}>
+          <boxGeometry args={[0.024, 0.012, 0.12]} />
         </mesh>
       ))}
     </group>
@@ -47,20 +47,20 @@ function DisplayAssembly({
   glassMat: MeshPhysicalMaterial;
 }) {
   return (
-    <group position={[0, 0.2, 0.245]} rotation={[-0.11, 0, 0]}>
-      <RoundedBox args={[0.52, 0.52, 0.045]} radius={0.018} smoothness={5} material={bezelMat} castShadow />
-      <mesh position={[0, 0, -0.008]} material={wellMat}>
-        <boxGeometry args={[0.46, 0.46, 0.028]} />
+    <group position={[0, 0.27, 0.248]} rotation={[-0.13, 0, 0]}>
+      <RoundedBox args={[0.54, 0.58, 0.05]} radius={0.022} smoothness={6} material={bezelMat} />
+      <mesh position={[0, 0, -0.01]} material={wellMat}>
+        <boxGeometry args={[0.49, 0.53, 0.032]} />
       </mesh>
-      <mesh position={[0, 0, 0.006]} material={panelMat}>
-        <boxGeometry args={[0.4, 0.4, 0.012]} />
+      <mesh position={[0, 0, 0.004]} material={panelMat}>
+        <boxGeometry args={[0.45, 0.49, 0.01]} />
       </mesh>
-      <mesh position={[0, 0, 0.014]} material={glassMat}>
-        <boxGeometry args={[0.4, 0.4, 0.004]} />
+      <mesh position={[0, 0, 0.018]} scale={[0.47, 0.48, 0.11]} material={glassMat}>
+        <sphereGeometry args={[0.5, 40, 32, 0, Math.PI * 2, 0, Math.PI * 0.44]} />
       </mesh>
-      <mesh position={[-0.08, 0.1, 0.018]} scale={[0.28, 0.05, 0.01]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color="#e8edf4" transparent opacity={0.1} />
+      <mesh position={[-0.075, 0.095, 0.028]} scale={[0.3, 0.055, 0.02]}>
+        <sphereGeometry args={[1, 12, 12]} />
+        <meshBasicMaterial color="#e6edf6" transparent opacity={0.13} />
       </mesh>
     </group>
   );
@@ -80,47 +80,51 @@ function MacHeroScene() {
   const pedestalMat = useMemo(() => pedestalMaterial(), []);
 
   return (
-    <group position={[0, -0.02, 0]} rotation={[0, -0.44, 0]}>
-      <RoundedBox
-        args={[0.78, 0.1, 0.56]}
-        radius={0.022}
-        smoothness={5}
-        position={[0, -0.46, 0.03]}
-        material={pedestalMat}
-        castShadow
-        receiveShadow
-      />
-      <mesh position={[0, -0.41, 0.22]} material={pedestalMat} castShadow receiveShadow>
-        <boxGeometry args={[0.74, 0.06, 0.12]} />
-      </mesh>
+    <group position={[0, -0.04, 0]} rotation={[0, -0.4, 0]}>
+      <group rotation={[-0.04, 0, 0]}>
+        <RoundedBox
+          args={[0.74, 0.09, 0.52]}
+          radius={0.02}
+          smoothness={5}
+          position={[0, -0.39, 0.04]}
+          material={pedestalMat}
+        />
+        <mesh position={[0, -0.355, 0.2]} material={pedestalMat}>
+          <boxGeometry args={[0.7, 0.048, 0.11]} />
+        </mesh>
 
-      <RoundedBox
-        args={[0.68, 0.88, 0.5]}
-        radius={0.038}
-        smoothness={7}
-        position={[0, 0.02, 0]}
-        material={chassisMat}
-        castShadow
-        receiveShadow
-      />
+        <RoundedBox
+          args={[0.64, 0.84, 0.48]}
+          radius={0.036}
+          smoothness={7}
+          position={[0, 0.02, 0]}
+          material={chassisMat}
+        />
 
-      <mesh position={[0.36, 0.02, -0.01]} material={sideMat} castShadow receiveShadow>
-        <boxGeometry args={[0.1, 0.84, 0.46]} />
-      </mesh>
-      <mesh position={[0.41, 0.02, 0.01]} material={sideDeepMat} castShadow receiveShadow>
-        <boxGeometry args={[0.04, 0.8, 0.42]} />
-      </mesh>
+        <mesh position={[0.34, 0.01, -0.01]} material={sideMat}>
+          <boxGeometry args={[0.09, 0.8, 0.44]} />
+        </mesh>
+        <mesh position={[0.39, 0.01, 0.01]} material={sideDeepMat}>
+          <boxGeometry args={[0.035, 0.76, 0.4]} />
+        </mesh>
+        <mesh position={[0.33, -0.14, 0.02]} material={wellMat}>
+          <boxGeometry args={[0.04, 0.22, 0.14]} />
+        </mesh>
 
-      <SideVents material={ventMat} />
+        <SideVents material={ventMat} />
 
-      <DisplayAssembly bezelMat={bezelMat} wellMat={wellMat} panelMat={panelMat} glassMat={glassMat} />
+        <DisplayAssembly bezelMat={bezelMat} wellMat={wellMat} panelMat={panelMat} glassMat={glassMat} />
 
-      <mesh position={[0, -0.08, 0.252]} material={floppyMat}>
-        <boxGeometry args={[0.2, 0.018, 0.032]} />
-      </mesh>
-      <mesh position={[0.15, -0.08, 0.252]} material={ledMat}>
-        <boxGeometry args={[0.045, 0.01, 0.012]} />
-      </mesh>
+        <mesh position={[0.08, -0.175, 0.252]} material={wellMat}>
+          <boxGeometry args={[0.2, 0.038, 0.018]} />
+        </mesh>
+        <mesh position={[0.08, -0.175, 0.256]} material={floppyMat}>
+          <boxGeometry args={[0.16, 0.011, 0.028]} />
+        </mesh>
+        <mesh position={[0.19, -0.175, 0.257]} material={ledMat}>
+          <boxGeometry args={[0.038, 0.009, 0.01]} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -131,7 +135,7 @@ export function MacHeroModel({ reduceMotion }: MacHeroModelProps) {
   }
 
   return (
-    <Float speed={0.65} rotationIntensity={0.02} floatIntensity={0.04} floatingRange={[0, 0.02]}>
+    <Float speed={0.6} rotationIntensity={0.018} floatIntensity={0.03} floatingRange={[0, 0.018]}>
       <MacHeroScene />
     </Float>
   );
