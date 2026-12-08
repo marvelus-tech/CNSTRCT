@@ -1,19 +1,24 @@
 import Link from "next/link";
 import { BusinessOsMacHero } from "@/components/business-os-mac-hero";
-import { BusinessHexMark } from "@/components/business-hex-mark";
 import { Button } from "@/components/ui/button";
 import { isHeroMacLockupEnabled } from "@/lib/hero-mac-lockup";
 
 function HeroGradientLockup() {
   return (
-    <div className="hero-overlap-brand-stack">
+    <div className="hero-overlap-brand-stack hero-overlap-brand-stack--computer">
       <div className="hero-overlap-brand-core">
         <h1 className="hero-overlap-brand hero-gradient-brand">BizOS</h1>
         <div className="hero-overlap-hex" aria-hidden="true">
-          <BusinessHexMark
+          {/* Decorative cutout. Width is a CSS variable; the file is already a small WebP. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             className="hero-overlap-hex__mark"
-            shapeClassName="hero-brandmark__shape"
+            src="/brand/hero-computer.webp"
+            alt=""
+            width={419}
+            height={480}
             aria-hidden
+            decoding="async"
           />
         </div>
       </div>

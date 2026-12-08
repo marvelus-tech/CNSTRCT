@@ -560,10 +560,24 @@ h4 {
 
 .hero-overlap-hex__mark {
   display: block;
-  width: var(--hero-hex-width, min(42vw, 10.25rem));
-  aspect-ratio: 0.92285 / 1;
-  -webkit-clip-path: polygon(50% -2%, 102% 22%, 102% 78%, 50% 102%, -2% 78%, -2% 22%);
-  clip-path: polygon(50% -2%, 102% 22%, 102% 78%, 50% 102%, -2% 78%, -2% 22%);
+  width: var(--hero-computer-width, min(21vw, 5.125rem));
+  height: auto;
+  aspect-ratio: 419 / 480;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Gradient lockup only. Half the hex mark; Mac and cube stacks keep the hex metrics. */
+.hero-overlap-brand-stack--computer {
+  --hero-computer-width: calc(var(--hero-hex-width) * 0.5);
+  --hero-computer-height: calc(var(--hero-computer-width) * 480 / 419);
+  --hero-hex-height: var(--hero-computer-height);
+  --hero-hex-descent: calc(var(--hero-hex-height) - 0.3 * var(--hero-cap-height) + 0.25rem);
+}
+
+.hero-overlap-brand-stack--computer .hero-overlap-hex-spacer {
+  height: max(clamp(3.25rem, 21vw, 5.5rem), var(--hero-hex-descent));
 }
 
 /* Hero experiment: Snow White Mac silhouette (NEXT_PUBLIC_HERO_MAC_OS=1). */
@@ -905,8 +919,16 @@ h4 {
     --hero-hex-descent: calc(var(--hero-hex-height) - 0.31 * var(--hero-cap-height) + 0.5rem);
   }
 
+  .hero-overlap-brand-stack--computer {
+    --hero-hex-descent: calc(var(--hero-hex-height) - 0.31 * var(--hero-cap-height) + 0.25rem);
+  }
+
   .hero-overlap-hex-spacer {
     height: max(clamp(7rem, 36vw, 12.5rem), var(--hero-hex-descent));
+  }
+
+  .hero-overlap-brand-stack--computer .hero-overlap-hex-spacer {
+    height: max(clamp(3.5rem, 18vw, 6.25rem), var(--hero-hex-descent));
   }
 
   .hero-overlap-hex {
@@ -921,8 +943,16 @@ h4 {
     --hero-hex-descent: calc(var(--hero-hex-height) - 0.33 * var(--hero-cap-height) + 0.5rem);
   }
 
+  .hero-overlap-brand-stack--computer {
+    --hero-hex-descent: calc(var(--hero-hex-height) - 0.33 * var(--hero-cap-height) + 0.25rem);
+  }
+
   .hero-overlap-hex-spacer {
     height: max(clamp(7.5rem, 32vw, 14.5rem), var(--hero-hex-descent));
+  }
+
+  .hero-overlap-brand-stack--computer .hero-overlap-hex-spacer {
+    height: max(clamp(3.75rem, 16vw, 7.25rem), var(--hero-hex-descent));
   }
 
   .hero-overlap-hex {
