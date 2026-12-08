@@ -35,6 +35,16 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("landing hero hex isolation", () => {
+  test("gradient lockup uses the computer image, not the hex svg", async ({ page }) => {
+    const mark = page.locator(".hero-overlap-hex img.hero-overlap-hex__mark");
+    await expect(mark).toHaveCount(1);
+    await expect(mark).toHaveAttribute("alt", "");
+    await expect(mark).toHaveAttribute("aria-hidden", "true");
+    await expect(mark).toHaveAttribute("src", /hero-computer\.webp$/);
+    await expect(page.locator(".hero-overlap-hex svg")).toHaveCount(0);
+    await expect(page.locator("svg.hero-mac--svg")).toHaveCount(0);
+  });
+
   test("lead and CTA sit below hex bbox with min gap", async ({ page }) => {
     const metrics = await hexCopyGap(page);
     expect(metrics.ok, metrics.ok ? "" : metrics.reason).toBe(true);
