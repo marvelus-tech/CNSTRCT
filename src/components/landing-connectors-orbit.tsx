@@ -8,7 +8,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { BusinessHexMark } from "@/components/business-hex-mark";
+import { LandingComputerMark } from "@/components/landing-computer-mark";
 import {
   depthFromTheta,
   ORBIT_HUB_Z_INDEX,
@@ -213,11 +213,7 @@ export function LandingConnectorsOrbit() {
               style={{ zIndex: ORBIT_HUB_Z_INDEX }}
               aria-hidden="true"
             >
-              <BusinessHexMark
-                className="landing-hub-hex-mark connectors-orbit-planet-hex"
-                shapeClassName="bizos-hex-shape--black"
-                aria-hidden
-              />
+              <LandingComputerMark className="landing-hub-hex-mark connectors-orbit-planet-hex" />
             </div>
 
             {LANDING_CONNECTORS.map((connector, index) => {

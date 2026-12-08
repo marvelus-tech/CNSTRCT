@@ -46,5 +46,13 @@ test.describe("landing how it works step rhythm", () => {
     expect(order.y01).toBeLessThan(order.yHex);
     expect(order.yHex).toBeLessThan(order.y02);
     expect(order.y02).toBeLessThan(order.yCluster);
+
+    const clusterMark = page.locator(".founding-team-cluster__hex img");
+    await expect(clusterMark).toHaveCount(1);
+    await expect(clusterMark).toHaveAttribute("src", /hero-computer\.webp$/);
+    await expect(clusterMark).toHaveAttribute("alt", "");
+    await expect(clusterMark).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".founding-team-cluster__hex svg")).toHaveCount(0);
+    await expect(page.locator(".founding-team-cluster .landing-computer-mark__screen")).toHaveCount(0);
   });
 });

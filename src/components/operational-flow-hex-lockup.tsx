@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { BusinessHexMark } from "@/components/business-hex-mark";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { LandingComputerMark } from "@/components/landing-computer-mark";
 import { useTypewriterCycle } from "@/hooks/use-typewriter-cycle";
 import type { OperationalFlowStep } from "@/lib/landing-operational-flow";
 import { cn } from "@/lib/utils";
@@ -13,11 +13,6 @@ type OperationalFlowHexLockupProps = {
 export function OperationalFlowHexLockup({ steps }: OperationalFlowHexLockupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
-  const rawId = useId();
-  const gradientId = useMemo(
-    () => `operational-flow-hex-gradient-${rawId.replace(/:/g, "")}`,
-    [rawId],
-  );
 
   const labels = useMemo(() => steps.map((s) => s.label), [steps]);
   const labelMinCh = useMemo(
@@ -63,18 +58,9 @@ export function OperationalFlowHexLockup({ steps }: OperationalFlowHexLockupProp
           ))}
         </ol>
 
-        <BusinessHexMark
+        <LandingComputerMark
           className="operational-flow-lockup__hex shrink-0"
-          shapeClassName="operational-flow-lockup__shape"
-          shapeStyle={{ fill: `url(#${gradientId})` }}
-          aria-hidden
-          defs={
-            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor={stop0} className="operational-flow-lockup__stop" />
-              <stop offset="50%" stopColor={stop1} className="operational-flow-lockup__stop" />
-              <stop offset="100%" stopColor={stop2} className="operational-flow-lockup__stop" />
-            </linearGradient>
-          }
+          screenStops={[stop0, stop1, stop2]}
         />
 
         <div
