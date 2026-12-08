@@ -1093,24 +1093,6 @@ h4 {
   }
 }
 
-@keyframes how-step-hex-solo-drift {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  35% {
-    transform: translate(5px, -4px) rotate(0.5deg);
-  }
-  70% {
-    transform: translate(-4px, 5px) rotate(-0.4deg);
-  }
-}
-
-.how-step-hex-solo__mark {
-  animation: how-step-hex-solo-drift 9.5s ease-in-out infinite;
-  animation-delay: -2.2s;
-}
-
 .how-step-cluster-stage {
   width: 100%;
 }
@@ -1234,7 +1216,6 @@ h4 {
     transition: none;
   }
 
-  .how-step-hex-solo__mark,
   .founding-team-cluster__bot--left,
   .founding-team-cluster__bot--right,
   .founding-team-cluster__bot--bottom {
