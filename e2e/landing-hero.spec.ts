@@ -242,7 +242,7 @@ test.describe("landing hero hex isolation", () => {
 
     expect(metrics.ok, metrics.ok ? "" : metrics.reason).toBe(true);
     if (!metrics.ok) return;
-    expect(metrics.text).toBe("BizOS");
+    expect(metrics.text).toBe("bizOS");
     expect(metrics.aria).toBe("true");
     expect(metrics.h1).toBe("BizOS");
     expect(metrics.h1Family.toLowerCase()).not.toContain("vt323");

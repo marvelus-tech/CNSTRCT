@@ -31,7 +31,7 @@ function HeroGradientLockup() {
               decoding="async"
             />
             <div className={`hero-crt-terminal ${heroCrtFace.className}`} aria-hidden="true">
-              BizOS<span className="hero-crt-terminal__cursor" />
+              bizOS<span className="hero-crt-terminal__cursor" />
             </div>
           </div>
         </div>
