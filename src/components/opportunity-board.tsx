@@ -195,7 +195,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
         <div className="flex items-center gap-4 text-sm text-muted">
           {fromCommandCenter ? (
             <Link href="/command-center" className="underline">
-              Command center
+              Cmd center
             </Link>
           ) : null}
           <Link href="/triage" className="underline">

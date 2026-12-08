@@ -3,7 +3,7 @@ import { Wordmark } from "@/components/wordmark";
 
 export const metadata = {
   title: "How BizOS works",
-  description: "Account, command center, workspace, and your public business site.",
+  description: "Account, Cmd center, workspace, and your public business site.",
 };
 
 export default function ProductFlowPage() {
@@ -16,7 +16,7 @@ export default function ProductFlowPage() {
           <strong className="text-foreground">Account.</strong> Sign in with a magic link or demo session. Your profile and businesses live in Neon on production.
         </li>
         <li>
-          <strong className="text-foreground">Command center.</strong> List ventures, start a new business, and see setup status for team tools, prospecting, and agent computers.
+          <strong className="text-foreground">Cmd center.</strong> List ventures, start a new business, and see setup status for team tools, prospecting, and agent computers.
         </li>
         <li>
           <strong className="text-foreground">Workspace.</strong> Chat with your orchestrator and specialists on BizOS. Shell commands run on your business agent computers.
@@ -33,7 +33,7 @@ export default function ProductFlowPage() {
       </p>
       <p className="mt-4">
         <Link href="/command-center" className="text-sm underline">
-          Back to command center
+          Back to Cmd center
         </Link>
       </p>
     </div>

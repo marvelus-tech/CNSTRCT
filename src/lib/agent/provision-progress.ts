@@ -121,7 +121,7 @@ export function mapProvisionProgress(
 
   let detail: string;
   if (status === "ready") {
-    detail = "Everything is connected. Open the command center to work with your team.";
+    detail = "Everything is connected. Open the Cmd center to work with your team.";
   } else if (status === "failed" || status === "partial") {
     const failedSteps = steps.filter((step) => step.state === "failed");
     if (failedSteps.length > 0) {
@@ -131,7 +131,7 @@ export function mapProvisionProgress(
     }
   } else if (orgoActive) {
     detail =
-      "Agent computers are starting; this usually takes 2–5 minutes. You can open the command center while this finishes.";
+      "Agent computers are starting; this usually takes 2–5 minutes. You can open the Cmd center while this finishes.";
   } else {
     detail = "We're wiring team tools, prospecting, and agent computers.";
   }

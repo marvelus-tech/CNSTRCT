@@ -14,7 +14,7 @@ export function LandingSiteNav({ initialSignedIn }: { initialSignedIn: boolean }
         </Link>
       ) : (
         <Link href="/command-center" className="text-muted">
-          Command center
+          Cmd center
         </Link>
       )}
       <Link href="/triage" className="font-medium">

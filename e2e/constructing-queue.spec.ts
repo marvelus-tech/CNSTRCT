@@ -32,7 +32,7 @@ test.describe("constructing queue splash", () => {
           provisionStatus: "provisioning",
           progress: {
             headline: "Setting up your biz",
-            detail: "Agent computers are starting; this usually takes 2–5 minutes. You can open the command center while this finishes.",
+            detail: "Agent computers are starting; this usually takes 2–5 minutes. You can open the Cmd center while this finishes.",
             steps: [
               { id: "composio", label: "Team tools", state: "done" },
               { id: "treg", label: "Prospecting", state: "done" },

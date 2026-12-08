@@ -221,7 +221,7 @@ function ConstructingInner() {
         <p className="mt-3 text-sm text-muted">
           {businessId
             ? provisionStatusCopy(provisionStatus, progress)
-            : "This usually takes a few seconds. Then you land in your command center."}
+            : "This usually takes a few seconds. Then you land in your Cmd center."}
         </p>
         <ConstructingQueueSplash
           labels={queueLabels}
@@ -245,7 +245,7 @@ function ConstructingInner() {
               {retrying ? "Trying again…" : "Try again"}
             </Button>
             <Link href={`/command-center?new=${businessId}`} className="text-sm text-muted underline">
-              Open command center anyway
+              Open Cmd center anyway
             </Link>
           </div>
         ) : null}

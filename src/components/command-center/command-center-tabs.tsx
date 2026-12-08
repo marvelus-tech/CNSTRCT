@@ -60,7 +60,7 @@ export function CommandCenterTabs({
     <div
       ref={tablistRef}
       role="tablist"
-      aria-label="Command center sections"
+      aria-label="Cmd center sections"
       className="flex gap-0 border-b border-border"
       onKeyDown={onKeyDown}
     >

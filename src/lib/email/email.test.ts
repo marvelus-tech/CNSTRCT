@@ -53,6 +53,6 @@ test("sendTransactional returns not_configured without API key", async () => {
 test("welcomeEmailContent includes site URL", () => {
   const { subject, text, html } = welcomeEmailContent({ siteUrl: "https://cnstrct-mu.vercel.app/command-center" });
   assert.match(subject, /Welcome/);
-  assert.match(text, /command center/);
+  assert.match(text, /Cmd center/);
   assert.match(html, /cnstrct-mu\.vercel\.app/);
 });
