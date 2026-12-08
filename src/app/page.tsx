@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LandingHero } from "@/components/landing-hero";
+import { LandingAlwaysOn } from "@/components/landing-always-on";
 import { LandingFoundingTeam } from "@/components/landing-founding-team";
 import { LandingOperationalFlow } from "@/components/landing-operational-flow";
 import { LandingConnectors } from "@/components/landing-connectors";
@@ -60,6 +61,7 @@ export default async function HomePage() {
       </div>
       <main>
         <LandingFoundingTeam />
+        <LandingAlwaysOn />
         <LandingOperationalFlow />
         <LandingProofStrip />
         <LandingConnectors />
