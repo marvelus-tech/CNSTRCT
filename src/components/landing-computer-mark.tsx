@@ -1,15 +1,27 @@
 import type { CSSProperties } from "react";
+import { VT323 } from "next/font/google";
 import { cn } from "@/lib/utils";
 
 const HERO_COMPUTER_SRC = "/brand/hero-computer.webp";
+
+/** Same terminal face as the hero glass. One weight. */
+const crtTerminalFace = VT323({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 type LandingComputerMarkProps = {
   className?: string;
   /**
    * Active step's 3-stop fill. Only the operating loop passes this.
-   * Founding team and the orbit hub stay the plain render.
+   * Founding team and the orbit hub do not get this wash.
    */
   screenStops?: readonly [string, string, string];
+  /**
+   * Phosphor "bizOS" on this cutout's glass. Connectors orbit hub only.
+   */
+  crtTerminal?: boolean;
 };
 
 /**
@@ -17,7 +29,11 @@ type LandingComputerMarkProps = {
  * The image is taller than that box, so it is contained and centered.
  * Width classes on the caller stay the layout size.
  */
-export function LandingComputerMark({ className, screenStops }: LandingComputerMarkProps) {
+export function LandingComputerMark({
+  className,
+  screenStops,
+  crtTerminal = false,
+}: LandingComputerMarkProps) {
   const screenStyle = screenStops
     ? ({
         "--flow-screen-0": screenStops[0],
@@ -42,6 +58,15 @@ export function LandingComputerMark({ className, screenStops }: LandingComputerM
         />
         {screenStyle ? (
           <span className="landing-computer-mark__screen" style={screenStyle} aria-hidden="true" />
+        ) : null}
+        {crtTerminal ? (
+          <div
+            className={`hero-crt-terminal connectors-orbit-crt ${crtTerminalFace.className}`}
+            aria-hidden="true"
+          >
+            bizOS
+            <span className="hero-crt-terminal__cursor" />
+          </div>
         ) : null}
       </div>
     </div>
