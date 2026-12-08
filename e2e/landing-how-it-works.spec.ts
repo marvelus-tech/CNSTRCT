@@ -47,6 +47,13 @@ test.describe("landing how it works step rhythm", () => {
     expect(order.yHex).toBeLessThan(order.y02);
     expect(order.y02).toBeLessThan(order.yCluster);
 
+    const soloMark = page.locator(".how-step-hex-solo__mark img");
+    await expect(soloMark).toHaveCount(1);
+    await expect(soloMark).toHaveAttribute("src", /hero-computer\.webp$/);
+    await expect(soloMark).toHaveAttribute("alt", "");
+    await expect(page.locator(".how-step-hex-solo__mark svg")).toHaveCount(0);
+    await expect(page.locator(".how-step-hex-solo .landing-computer-mark__screen")).toHaveCount(0);
+
     const clusterMark = page.locator(".founding-team-cluster__hex img");
     await expect(clusterMark).toHaveCount(1);
     await expect(clusterMark).toHaveAttribute("src", /hero-computer\.webp$/);

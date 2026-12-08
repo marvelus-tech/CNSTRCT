@@ -23,8 +23,16 @@ for (const viewport of TABLET_VIEWPORTS) {
       const box = await solo.boundingBox();
       expect(box?.width).toBeDefined();
       const width = box!.width;
-      expect(width, `solo hex width at ${viewport.label}px`).toBeGreaterThanOrEqual(60);
+      expect(width, `solo mark width at ${viewport.label}px`).toBeGreaterThanOrEqual(60);
       expect(width).toBeLessThanOrEqual(100);
+
+      const mark = solo.locator("img");
+      await expect(mark).toHaveCount(1);
+      await expect(mark).toHaveAttribute("src", /hero-computer\.webp$/);
+      await expect(mark).toHaveAttribute("alt", "");
+      await expect(mark).toHaveAttribute("aria-hidden", "true");
+      await expect(solo.locator("svg")).toHaveCount(0);
+      await expect(solo.locator(".landing-computer-mark__screen")).toHaveCount(0);
     });
 
     test("connectors planet is the computer and covers the orbit center", async ({ page }) => {
