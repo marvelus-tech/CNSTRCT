@@ -1,5 +1,5 @@
-import { BusinessHexMark } from "@/components/business-hex-mark";
 import { FoundingTeamCluster } from "@/components/founding-team-cluster";
+import { LandingComputerMark } from "@/components/landing-computer-mark";
 import { LandingSection } from "@/components/landing-section";
 
 const STEPS = [
@@ -32,11 +32,7 @@ export function LandingFoundingTeam() {
               <p className="how-step-lead mt-2 max-w-lg">{stepOne.body}</p>
             </div>
             <div className="how-step-hex-solo rise min-w-0 md:col-start-1 md:row-start-1">
-              <BusinessHexMark
-                className="landing-hub-hex-mark how-step-hex-solo__mark"
-                shapeClassName="bizos-hex-shape--black"
-                aria-hidden
-              />
+              <LandingComputerMark className="landing-hub-hex-mark how-step-hex-solo__mark" />
             </div>
           </li>
 

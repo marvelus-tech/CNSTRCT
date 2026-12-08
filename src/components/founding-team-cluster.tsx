@@ -1,20 +1,16 @@
 "use client";
 
-import { BusinessHexMark } from "@/components/business-hex-mark";
 import { GrokBotFace } from "@/components/grok-bot-face";
+import { LandingComputerMark } from "@/components/landing-computer-mark";
 
-/** Sized to cluster stage; hub hex uses --landing-hub-hex-size. */
+/** Sized to cluster stage; hub mark uses --landing-hub-hex-size. */
 const BOT_SIZE = 54;
 
 export function FoundingTeamCluster() {
   return (
     <div className="founding-team-cluster" aria-hidden="true">
       <div className="founding-team-cluster__hex-wrap">
-        <BusinessHexMark
-          className="landing-hub-hex-mark founding-team-cluster__hex"
-          shapeClassName="bizos-hex-shape--black"
-          aria-hidden
-        />
+        <LandingComputerMark className="landing-hub-hex-mark founding-team-cluster__hex" />
       </div>
       <div className="founding-team-cluster__bot founding-team-cluster__bot--left">
         <GrokBotFace seed={0} lookBias="right" size={BOT_SIZE} tone="gray-mid" />

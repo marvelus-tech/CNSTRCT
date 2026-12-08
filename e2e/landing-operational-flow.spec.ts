@@ -10,7 +10,16 @@ test.describe("landing operational flow section", () => {
     await section.scrollIntoViewIfNeeded();
 
     await expect(section.getByText("Out of the box", { exact: true })).toBeVisible();
-    await expect(section.getByTestId("operational-flow-lockup")).toBeVisible();
+    const lockup = section.getByTestId("operational-flow-lockup");
+    await expect(lockup).toBeVisible();
+
+    const mark = lockup.locator(".operational-flow-lockup__hex img");
+    await expect(mark).toHaveCount(1);
+    await expect(mark).toHaveAttribute("src", /hero-computer\.webp$/);
+    await expect(mark).toHaveAttribute("alt", "");
+    await expect(mark).toHaveAttribute("aria-hidden", "true");
+    await expect(lockup.locator(".operational-flow-lockup__hex svg")).toHaveCount(0);
+    await expect(lockup.locator(".landing-computer-mark__screen")).toBeVisible();
   });
 
   test("typewriter lockup eventually shows a flow step label", async ({ page }) => {

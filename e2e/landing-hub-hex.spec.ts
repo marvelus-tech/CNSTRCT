@@ -23,11 +23,19 @@ for (const viewport of TABLET_VIEWPORTS) {
       const box = await solo.boundingBox();
       expect(box?.width).toBeDefined();
       const width = box!.width;
-      expect(width, `solo hex width at ${viewport.label}px`).toBeGreaterThanOrEqual(60);
+      expect(width, `solo mark width at ${viewport.label}px`).toBeGreaterThanOrEqual(60);
       expect(width).toBeLessThanOrEqual(100);
+
+      const mark = solo.locator("img");
+      await expect(mark).toHaveCount(1);
+      await expect(mark).toHaveAttribute("src", /hero-computer\.webp$/);
+      await expect(mark).toHaveAttribute("alt", "");
+      await expect(mark).toHaveAttribute("aria-hidden", "true");
+      await expect(solo.locator("svg")).toHaveCount(0);
+      await expect(solo.locator(".landing-computer-mark__screen")).toHaveCount(0);
     });
 
-    test("connectors planet hex is visible and dark at center", async ({ page }) => {
+    test("connectors planet is the computer and covers the orbit center", async ({ page }) => {
       const heading = page.getByRole("heading", { name: /Your tools, wired into your biz/i });
       await heading.scrollIntoViewIfNeeded();
 
@@ -41,13 +49,12 @@ for (const viewport of TABLET_VIEWPORTS) {
         const hex = document.querySelector(".connectors-orbit-planet-hex");
         const arena = document.querySelector(".connectors-orbit-arena");
         if (!hex || !arena) {
-          return { ok: false as const, reason: "missing orbit hex or arena" };
+          return { ok: false as const, reason: "missing orbit mark or arena" };
         }
 
+        const img = hex.querySelector("img");
         const rect = hex.getBoundingClientRect();
         const opacity = Number.parseFloat(getComputedStyle(hex).opacity);
-        const path = hex.querySelector("path");
-        const fill = path ? getComputedStyle(path).fill : "";
         const arenaRect = arena.getBoundingClientRect();
         const arenaCx = arenaRect.left + arenaRect.width / 2;
         const arenaCy = arenaRect.top + arenaRect.height / 2;
@@ -62,7 +69,11 @@ for (const viewport of TABLET_VIEWPORTS) {
           width: rect.width,
           height: rect.height,
           opacity,
-          fill,
+          src: img?.getAttribute("src") ?? "",
+          alt: img?.getAttribute("alt") ?? null,
+          ariaHidden: img?.getAttribute("aria-hidden") ?? "",
+          hasHexPath: hex.querySelector("path") != null,
+          hasScreen: hex.querySelector(".landing-computer-mark__screen") != null,
           coversArenaCenter,
           planetZ: getComputedStyle(hex.closest(".connectors-orbit-planet")!).zIndex,
         };
@@ -75,10 +86,15 @@ for (const viewport of TABLET_VIEWPORTS) {
       expect(metrics.height).toBeGreaterThan(48);
       expect(metrics.opacity).toBeGreaterThan(0);
       expect(Number.parseInt(metrics.planetZ, 10)).toBe(10);
-      expect(metrics.fill).toMatch(/rgb\(0,\s*0,\s*0\)|#000000|#000/i);
-      expect(metrics.coversArenaCenter, `planet hex should span orbit center at ${viewport.label}px`).toBe(
-        true,
-      );
+      expect(metrics.src).toMatch(/hero-computer\.webp$/);
+      expect(metrics.alt).toBe("");
+      expect(metrics.ariaHidden).toBe("true");
+      expect(metrics.hasHexPath).toBe(false);
+      expect(metrics.hasScreen).toBe(false);
+      expect(
+        metrics.coversArenaCenter,
+        `planet computer should span orbit center at ${viewport.label}px`,
+      ).toBe(true);
     });
 
     test("connectors orbit moons pass behind and in front of hub by z-index", async ({ page }) => {
