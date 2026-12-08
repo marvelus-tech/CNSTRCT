@@ -194,4 +194,77 @@ test.describe("landing hero hex isolation", () => {
     expect(metrics.insetH1End).toBeGreaterThanOrEqual(2);
     expect(metrics.insetSectionEnd).toBeGreaterThanOrEqual(8);
   });
+
+  test("CRT line stays inside the glass and the h1 stays the name", async ({ page }) => {
+    const metrics = await page.evaluate(() => {
+      const img = document.querySelector(".hero-overlap-hex__mark");
+      const term = document.querySelector(".hero-crt-terminal");
+      const cursor = document.querySelector(".hero-crt-terminal__cursor");
+      const h1 = document.querySelector(".hero-overlap-brand");
+      const frame = document.querySelector(".hero-overlap-hex__screen");
+      if (!img || !term || !cursor || !h1 || !frame) {
+        return { ok: false as const, reason: "missing crt terminal" };
+      }
+      const sb = frame.getBoundingClientRect();
+      const ib = img.getBoundingClientRect();
+      const cb = cursor.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(term);
+      const ink = range.getBoundingClientRect();
+      const glass = {
+        left: sb.left + (47 / 419) * sb.width,
+        top: sb.top + (60 / 480) * sb.height,
+        right: sb.left + ((47 + 239) / 419) * sb.width,
+        bottom: sb.top + ((60 + 207) / 480) * sb.height,
+      };
+      const termStyle = getComputedStyle(term);
+      const cursorStyle = getComputedStyle(cursor);
+      return {
+        ok: true as const,
+        text: (term.textContent ?? "").replace(/\s/g, ""),
+        aria: term.getAttribute("aria-hidden"),
+        h1: h1.textContent,
+        h1Family: getComputedStyle(h1).fontFamily,
+        termFamily: termStyle.fontFamily,
+        textAlign: termStyle.textAlign,
+        bg: termStyle.backgroundColor,
+        weight: termStyle.fontWeight,
+        timing: cursorStyle.animationTimingFunction,
+        duration: cursorStyle.animationDuration,
+        insetLeft: ink.left - glass.left,
+        insetRight: glass.right - ink.right,
+        insetTop: ink.top - glass.top,
+        insetBottom: glass.bottom - ink.bottom,
+        frameMatchesImage: Math.abs(sb.width - ib.width) < 1 && Math.abs(sb.height - ib.height) < 1,
+        cursorInGlass: cb.left >= glass.left - 0.5 && cb.right <= glass.right + 0.5 && cb.bottom <= glass.bottom + 0.5,
+      };
+    });
+
+    expect(metrics.ok, metrics.ok ? "" : metrics.reason).toBe(true);
+    if (!metrics.ok) return;
+    expect(metrics.text).toBe("BizOS");
+    expect(metrics.aria).toBe("true");
+    expect(metrics.h1).toBe("BizOS");
+    expect(metrics.h1Family.toLowerCase()).not.toContain("vt323");
+    expect(metrics.termFamily.toLowerCase()).toContain("vt323");
+    expect(metrics.textAlign).toBe("left");
+    expect(metrics.bg).toBe("rgba(0, 0, 0, 0)");
+    expect(metrics.weight).toBe("400");
+    expect(metrics.duration).toBe("1s");
+    expect(metrics.timing).toContain("steps");
+    expect(metrics.frameMatchesImage).toBe(true);
+    expect(metrics.cursorInGlass).toBe(true);
+    expect(metrics.insetLeft).toBeGreaterThan(1);
+    expect(metrics.insetRight).toBeGreaterThan(4);
+    expect(metrics.insetTop).toBeGreaterThan(1);
+    expect(metrics.insetBottom).toBeGreaterThan(4);
+  });
+
+  test("reduced motion leaves the CRT cursor solid", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const cursor = page.locator(".hero-crt-terminal__cursor");
+    await expect(cursor).toHaveCSS("animation-name", "none");
+    await expect(cursor).toHaveCSS("opacity", "1");
+  });
 });

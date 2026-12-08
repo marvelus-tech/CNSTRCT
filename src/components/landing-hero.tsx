@@ -1,7 +1,15 @@
 import Link from "next/link";
+import { VT323 } from "next/font/google";
 import { BusinessOsMacHero } from "@/components/business-os-mac-hero";
 import { Button } from "@/components/ui/button";
 import { isHeroMacLockupEnabled } from "@/lib/hero-mac-lockup";
+
+/** Terminal face for the CRT glass only. One weight. The gradient h1 stays the page name. */
+const heroCrtFace = VT323({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 function HeroGradientLockup() {
   return (
@@ -9,17 +17,23 @@ function HeroGradientLockup() {
       <div className="hero-overlap-brand-core">
         <h1 className="hero-overlap-brand hero-gradient-brand">BizOS</h1>
         <div className="hero-overlap-hex" aria-hidden="true">
-          {/* Decorative cutout. Width is a CSS variable; the file is already a small WebP. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="hero-overlap-hex__mark"
-            src="/brand/hero-computer.webp"
-            alt=""
-            width={419}
-            height={480}
-            aria-hidden
-            decoding="async"
-          />
+          {/* Frame matches the cutout so the glass overlay scales with the image. */}
+          <div className="hero-overlap-hex__screen">
+            {/* Decorative cutout. Width is a CSS variable; the file is already a small WebP. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="hero-overlap-hex__mark"
+              src="/brand/hero-computer.webp"
+              alt=""
+              width={419}
+              height={480}
+              aria-hidden
+              decoding="async"
+            />
+            <div className={`hero-crt-terminal ${heroCrtFace.className}`} aria-hidden="true">
+              BizOS<span className="hero-crt-terminal__cursor" />
+            </div>
+          </div>
         </div>
       </div>
       <div className="hero-overlap-hex-spacer" aria-hidden="true" />
