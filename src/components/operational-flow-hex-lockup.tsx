@@ -15,10 +15,6 @@ export function OperationalFlowHexLockup({ steps }: OperationalFlowHexLockupProp
   const [inView, setInView] = useState(true);
 
   const labels = useMemo(() => steps.map((s) => s.label), [steps]);
-  const labelMinCh = useMemo(
-    () => Math.max(...steps.map((s) => s.label.length), 1),
-    [steps],
-  );
 
   useEffect(() => {
     const node = rootRef.current;
@@ -63,24 +59,40 @@ export function OperationalFlowHexLockup({ steps }: OperationalFlowHexLockupProp
           screenStops={[stop0, stop1, stop2]}
         />
 
-        <div
-          className="operational-flow-lockup__label-wrap min-h-[2.75rem] min-w-0 shrink text-left"
-          style={{ minWidth: `${labelMinCh}ch` }}
-        >
-          <p
-            className={cn(
-              "operational-flow-lockup__label m-0 text-xl font-semibold tracking-tight text-foreground md:text-2xl",
-              reducedMotion && "operational-flow-lockup__label--reduced-crossfade",
-            )}
-            key={reducedMotion ? `${stepIndex}-${announcedLabel}` : undefined}
-          >
-            <span aria-hidden>{visibleText}</span>
-            {showCaret ? (
-              <span className="operational-flow-lockup__caret" aria-hidden>
-                |
+        {/*
+          Centered shrink-wrapped row. The slot is the widest full label plus
+          the caret, at the title size, so a typed prefix cannot widen the row
+          and slide the computer.
+        */}
+        <div className="operational-flow-lockup__label-wrap min-h-[2.75rem] w-max shrink-0 text-left text-xl font-semibold tracking-tight text-foreground md:text-2xl">
+          <div className="grid">
+            {steps.map((step) => (
+              <span
+                key={step.id}
+                className="operational-flow-lockup__label-sizer col-start-1 row-start-1 whitespace-nowrap"
+                aria-hidden
+              >
+                {step.label}
+                <span className="operational-flow-lockup__caret">|</span>
               </span>
-            ) : null}
-          </p>
+            ))}
+            <p
+              className={cn(
+                "operational-flow-lockup__label col-start-1 row-start-1 m-0 whitespace-nowrap",
+                reducedMotion && "operational-flow-lockup__label--reduced-crossfade",
+              )}
+              key={reducedMotion ? `${stepIndex}-${announcedLabel}` : undefined}
+            >
+              <span className="operational-flow-lockup__typed" aria-hidden>
+                {visibleText}
+              </span>
+              {showCaret ? (
+                <span className="operational-flow-lockup__caret" aria-hidden>
+                  |
+                </span>
+              ) : null}
+            </p>
+          </div>
           <span className="sr-only" aria-live="polite">
             {announcedLabel}
           </span>

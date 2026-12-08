@@ -2018,6 +2018,16 @@ h4 {
   }
 }
 
+/* Hidden copies of each full label share the typed line's cell and hold its width. */
+.operational-flow-lockup__label-sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.operational-flow-lockup__label-sizer .operational-flow-lockup__caret {
+  animation: none;
+}
+
 .operational-flow-lockup__caret {
   display: inline-block;
   margin-left: 0.05em;
