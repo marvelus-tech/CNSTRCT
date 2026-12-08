@@ -34,7 +34,7 @@ function CommandCenterInner() {
 
   const applyBusinessFetch = (result: BusinessesFetchResult, options?: { silent?: boolean }) => {
     if (result.kind === "unauthorized") {
-      setError("Sign in to open your command center.");
+      setError("Sign in to open your Cmd center.");
       setBusinesses([]);
     } else if (result.kind === "error") {
       setError(result.message);

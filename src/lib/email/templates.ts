@@ -22,7 +22,7 @@ export function deskReadyEmailContent(input: DeskReadyEmailInput) {
     "Open your workspace:",
     input.workspaceUrl,
     "",
-    "Command center:",
+    "Cmd center:",
     input.commandCenterUrl,
   ]
     .filter(Boolean)
@@ -35,7 +35,7 @@ export function deskReadyEmailContent(input: DeskReadyEmailInput) {
   <p>Your BizOS workspace for <strong>${input.businessName}</strong> is ready.</p>
   ${pinHtml}
   <p><a href="${input.workspaceUrl}">Open your workspace</a></p>
-  <p><a href="${input.commandCenterUrl}">Back to command center</a></p>
+  <p><a href="${input.commandCenterUrl}">Back to Cmd center</a></p>
 </body>
 </html>`;
   return { subject, text, html };
@@ -46,7 +46,7 @@ export function welcomeEmailContent(input: WelcomeEmailInput) {
   const text = [
     "Welcome to BizOS.",
     "",
-    "Your account is ready. Open your command center to create a business workspace:",
+    "Your account is ready. Open your Cmd center to create a business workspace:",
     input.siteUrl,
     "",
     "If you did not sign up, you can ignore this message.",
@@ -56,7 +56,7 @@ export function welcomeEmailContent(input: WelcomeEmailInput) {
 <head><meta charset="utf-8"><title>${subject}</title></head>
 <body style="font-family:system-ui,sans-serif;line-height:1.5;color:#111;">
   <p>Welcome to BizOS.</p>
-  <p>Your account is ready. <a href="${input.siteUrl}">Open your command center</a> to create a business workspace.</p>
+  <p>Your account is ready. <a href="${input.siteUrl}">Open your Cmd center</a> to create a business workspace.</p>
   <p style="color:#555;font-size:14px;">If you did not sign up, you can ignore this message.</p>
 </body>
 </html>`;

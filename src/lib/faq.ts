@@ -2,7 +2,7 @@ export const FAQS = [
   {
     question: "What is BizOS?",
     answer:
-      "BizOS is a business operating system. Free triage matches you to one of six live paths (clipping, local flips, ship flips, liquidation, Amazon reviews, home services leads). A paid plan constructs your biz: public site, command center, and workspace where Bizzie orchestrates specialist bots on a shared business computer, with Pins for day-zero context and Routines in your time zone.",
+      "BizOS is a business operating system. Free triage matches you to one of six live paths (clipping, local flips, ship flips, liquidation, Amazon reviews, home services leads). A paid plan constructs your biz: public site, Cmd center, and workspace where Bizzie orchestrates specialist bots on a shared business computer, with Pins for day-zero context and Routines in your time zone.",
   },
   {
     question: "Is the questionnaire free?",

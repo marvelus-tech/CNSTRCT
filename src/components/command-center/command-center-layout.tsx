@@ -24,7 +24,7 @@ export function CommandCenterLayout({
         <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-10">
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
             <Wordmark href="/command-center" />
-            <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">Command Center</h1>
+            <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">Cmd center</h1>
           </div>
           <div className="mt-3">
             <CommandCenterTabs activeTab={activeTab} onChange={onTabChange} />

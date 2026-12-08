@@ -168,7 +168,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
               <ol className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                 <li className="shrink-0">
                   <Link href="/command-center" className="text-muted underline-offset-2 hover:text-foreground hover:underline">
-                    Command Center
+                    Cmd center
                   </Link>
                 </li>
               </ol>
