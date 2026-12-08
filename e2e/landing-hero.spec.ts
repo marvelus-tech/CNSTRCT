@@ -198,8 +198,8 @@ test.describe("landing hero hex isolation", () => {
   test("CRT line stays inside the glass and the h1 stays the name", async ({ page }) => {
     const metrics = await page.evaluate(() => {
       const img = document.querySelector(".hero-overlap-hex__mark");
-      const term = document.querySelector(".hero-crt-terminal");
-      const cursor = document.querySelector(".hero-crt-terminal__cursor");
+      const term = document.querySelector(".hero-overlap-hex .hero-crt-terminal");
+      const cursor = document.querySelector(".hero-overlap-hex .hero-crt-terminal__cursor");
       const h1 = document.querySelector(".hero-overlap-brand");
       const frame = document.querySelector(".hero-overlap-hex__screen");
       if (!img || !term || !cursor || !h1 || !frame) {
@@ -263,7 +263,7 @@ test.describe("landing hero hex isolation", () => {
   test("reduced motion leaves the CRT cursor solid", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/", { waitUntil: "networkidle" });
-    const cursor = page.locator(".hero-crt-terminal__cursor");
+    const cursor = page.locator(".hero-overlap-hex .hero-crt-terminal__cursor");
     await expect(cursor).toHaveCSS("animation-name", "none");
     await expect(cursor).toHaveCSS("opacity", "1");
   });

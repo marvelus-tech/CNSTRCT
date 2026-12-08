@@ -213,7 +213,10 @@ export function LandingConnectorsOrbit() {
               style={{ zIndex: ORBIT_HUB_Z_INDEX }}
               aria-hidden="true"
             >
-              <LandingComputerMark className="landing-hub-hex-mark connectors-orbit-planet-hex" />
+              <LandingComputerMark
+                className="landing-hub-hex-mark connectors-orbit-planet-hex"
+                crtTerminal
+              />
             </div>
 
             {LANDING_CONNECTORS.map((connector, index) => {

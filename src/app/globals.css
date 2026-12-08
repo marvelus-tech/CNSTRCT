@@ -714,6 +714,19 @@ h4 {
   }
 }
 
+/*
+ * Connectors orbit hub only. Same glass box and phosphor line as the hero.
+ * 12.9cqw is 0.129 of the frame (the 419-wide image), so the word scales down
+ * with this smaller cutout. No fill, so the tube is not washed.
+ */
+.landing-computer-mark__frame:has(.connectors-orbit-crt) {
+  container-type: inline-size;
+}
+
+.connectors-orbit-crt {
+  font-size: 12.9cqw;
+}
+
 /* Gradient lockup only. Half the hex mark; Mac and cube stacks keep the hex metrics. */
 .hero-overlap-brand-stack--computer {
   --hero-computer-width: calc(var(--hero-hex-width) * 0.5);
