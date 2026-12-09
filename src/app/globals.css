@@ -1123,12 +1123,6 @@ h4 {
   fill: #000;
 }
 
-.how-step-index {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--accent);
-}
-
 .how-step-title {
   font-size: 1.4rem;
   font-weight: 600;
@@ -1166,8 +1160,10 @@ h4 {
 
 @media (min-width: 768px) {
   .how-step-hex-solo {
+    /* The mark is only hex-wide. Pin that box to the cell's end so the
+       unused half of the left column is not a void beside the copy. */
     margin-inline: 0;
-    justify-content: flex-end;
+    justify-self: end;
   }
 }
 
@@ -1178,6 +1174,12 @@ h4 {
 @media (min-width: 768px) {
   .how-step-cluster-stage {
     justify-self: start;
+  }
+
+  /* auto margins center the cluster in the right cell. Drop them so it
+     sits on the cell start, one column gap from the copy. */
+  .how-step-cluster-stage .founding-team-cluster {
+    margin-inline: 0;
   }
 }
 

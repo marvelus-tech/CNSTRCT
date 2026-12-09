@@ -37,9 +37,9 @@ Single centered column (`max-w-3xl`): brand stack (single `h1` **BizOS** at `z-i
 
 ## How it works rhythm (`LandingFoundingTeam`)
 
-- **Mobile:** each step reads as index + title + lead, then that step’s visual (01 + solo hex, 02 + founding cluster). Step 1 DOM order is copy before hex.
-- **Desktop (`md+`):** two-column stagger; step 1 hex left / copy right (`md:col-start-*`); step 2 copy left / cluster right (unchanged).
-- **Hub hex token:** `--landing-hub-hex-size` (4.125rem → 5.875rem at `sm` / `md` / `lg`) sizes the step 01 solo mark, founding cluster hub, and connectors planet footprint. Tablet QA: 744×1133, 820×1180.
+- **Mobile:** each step reads as title + lead, then that step’s visual (solo computer, then founding cluster). Step 1 DOM order is copy before the computer.
+- **Desktop (`md+`):** two-column stagger; step 1 computer left / copy right (`md:col-start-*`, computer pinned to the cell end); step 2 copy left / cluster right (cluster pinned to the cell start). Column gap only, no step numerals.
+- **Hub hex token:** `--landing-hub-hex-size` (4.125rem → 5.875rem at `sm` / `md` / `lg`) sizes the step 1 solo mark, founding cluster hub, and connectors planet footprint. Tablet QA: 744×1133, 820×1180.
 - **Regression:** `pnpm test:how-it-works-e2e` asserts vertical order at 390px; `pnpm test:landing-hub-hex-e2e` asserts solo + connectors hub width and visibility at 744px and 820px.
 
 ## Copy strings (landing `/`)
@@ -57,7 +57,7 @@ Single centered column (`max-w-3xl`): brand stack (single `h1` **BizOS** at `z-i
 | Proof stat 3 | **2.4×** — AI leaders' revenue growth vs. laggards |
 | Proof sources | McKinsey State of AI (2026), Deloitte State of AI in the Enterprise (2026), BCG Applied AI Index (2026), US Census Bureau Business Formation Statistics |
 | Connectors H2 | All your favorite tools, accessible to your biz |
-| Steps section | **How it works** (`h2` Match, then start.); 01 Custom Business / 02 Start your business |
+| Steps section | **How it works** (`h2` Match, then start.); Custom Business / Start your business |
 | FAQ eyebrow | FAQ |
 | FAQ title | Questions people ask first |
 | FAQ chatbot Q | Why bots instead of a chatbot? |
