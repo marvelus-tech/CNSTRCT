@@ -16,20 +16,20 @@ export default async function ContactPage() {
   const user = await currentUser();
 
   return (
-    <div className="min-h-full bg-card">
+    <div className="flex min-h-svh flex-col bg-card">
       <header className="landing-site-header contact-site-header flex shrink-0 items-center justify-between border-b border-border bg-card px-4 py-4 sm:px-5 md:px-10">
         <Wordmark />
         <LandingSiteNav initialSignedIn={Boolean(user)} />
       </header>
-      <main className="contact-main px-4 pb-10 pt-6 sm:px-5 md:px-10">
+      <main className="contact-main flex flex-1 flex-col px-4 pb-10 pt-6 sm:px-5 md:px-10">
         <h1 className="mx-auto max-w-4xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Contact us
         </h1>
-        <div className="mx-auto mt-6 max-w-4xl">
+        <div className="mx-auto mt-6 w-full max-w-4xl">
           <ContactFeedbackScreen />
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter className="mt-auto border-t-0 bg-card" />
     </div>
   );
 }
