@@ -10,18 +10,18 @@ export type GrokBotTone = "orange" | "green" | "purple" | "gray-dark" | "gray-mi
 
 export const GROK_BOT_TONES = ["orange", "green", "purple", "gray-dark", "gray-mid"] as const satisfies readonly GrokBotTone[];
 
-/** Diagonal pill tilt — ~26° clockwise from vertical (reference gaze). */
-export const GROK_EYE_TILT_DEG = 26;
+/** Diagonal pill tilt — 45° clockwise from vertical (reference capture). */
+export const GROK_EYE_TILT_DEG = 45;
 export const GROK_EYE_WIDTH = 9;
-/** Resting pill length ≈28% of 100-unit disc diameter; aspect ~1:3.1 */
-export const GROK_EYE_HEIGHT_REST = 28;
+/** Resting pill length in viewBox units (reference capture). */
+export const GROK_EYE_HEIGHT_REST = 17;
 
-/** Resting pill centers in viewBox 0–100; upper-left quadrant, inner brow slightly above outer. */
+/** Resting pill centers in viewBox 0–100; upper-left quadrant, inner brow above outer. */
 export const GROK_EYE_REST = {
-  /** Outer (screen-left): near left rim, lower in the quadrant. */
-  outer: { cx: 21, cy: 40 },
-  /** Inner (screen-right): toward vertical center, modestly higher than outer. */
-  inner: { cx: 29, cy: 36 },
+  /** Outer (screen-left pill). */
+  outer: { cx: 33.8416, cy: 36.832 },
+  /** Inner (screen-right pill). */
+  inner: { cx: 44.1584, cy: 31.4704 },
 } as const;
 
 export type GrokEyeAabb = {
@@ -211,11 +211,11 @@ function seededUnit(seed: number, salt: number): number {
 function biasGaze(bias: LookBias): { x: number; y: number } {
   switch (bias) {
     case "left":
-      return { x: -1, y: -0.6 };
+      return { x: -6, y: 0 };
     case "right":
-      return { x: 1.2, y: -0.4 };
+      return { x: 2, y: -0.4 };
     case "up":
-      return { x: -0.6, y: -1.5 };
+      return { x: -4, y: -2 };
   }
 }
 

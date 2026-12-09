@@ -22,8 +22,19 @@ test("GrokBotFace resting eyes use upper-left reference layout", () => {
   );
 
   assert.match(html, new RegExp(`rotate\\(${GROK_EYE_TILT_DEG}\\)`));
-  assert.match(html, new RegExp(`translate\\(${GROK_EYE_REST.outer.cx} ${GROK_EYE_REST.outer.cy}\\)`));
-  assert.match(html, new RegExp(`translate\\(${GROK_EYE_REST.inner.cx} ${GROK_EYE_REST.inner.cy}\\)`));
+  assert.match(
+    html,
+    new RegExp(
+      `translate\\(${String(GROK_EYE_REST.outer.cx)} ${String(GROK_EYE_REST.outer.cy)}\\)`,
+    ),
+  );
+  assert.match(
+    html,
+    new RegExp(
+      `translate\\(${String(GROK_EYE_REST.inner.cx)} ${String(GROK_EYE_REST.inner.cy)}\\)`,
+    ),
+  );
+  assert.match(html, /grok-bot-face__eyes[^>]*transform="translate\(-6 0\)"/);
   assert.match(html, new RegExp(`width="${GROK_EYE_WIDTH}"`));
   assert.match(html, new RegExp(`height="${GROK_EYE_HEIGHT_REST}"`));
   assert.ok(!html.includes("grok-eye-recess"), "eye recess drop shadow filter removed");
@@ -41,20 +52,15 @@ test("grokEyeBounds resting pose matches reference edge insets", () => {
     bounds.outerLeftRimInset >= GROK_EYE_WIDTH * 0.35,
     "outer pill inset from left rim (~½ pill width)",
   );
-  assert.ok(
-    bounds.outerTopRimInset >= GROK_EYE_HEIGHT_REST * 0.65,
-    "outer pill top ~one pill-length from disc top",
-  );
+  assert.ok(bounds.outerTopRimInset >= 8, "outer pill clears upper disc rim per reference capture");
 
   const centerGap = Math.hypot(
     GROK_EYE_REST.inner.cx - GROK_EYE_REST.outer.cx,
     GROK_EYE_REST.inner.cy - GROK_EYE_REST.outer.cy,
   );
-  assert.ok(
-    centerGap >= GROK_EYE_WIDTH * 0.85 && centerGap <= GROK_EYE_WIDTH * 1.6,
-    "inter-pill center gap ≈ one pill width",
-  );
+  assert.ok(centerGap >= 9 && centerGap <= 14, "inter-pill center gap matches reference spacing");
 
   const heightRatio = GROK_EYE_HEIGHT_REST / 100;
-  assert.ok(heightRatio >= 0.25 && heightRatio <= 0.33, "pill length 25–33% of disc diameter");
+  assert.ok(heightRatio >= 0.14 && heightRatio <= 0.22, "pill length ~17% of disc diameter");
+  assert.equal(GROK_EYE_TILT_DEG, 45);
 });
