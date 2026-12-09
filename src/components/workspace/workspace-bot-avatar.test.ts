@@ -20,6 +20,10 @@ test("GrokBotFace renders spherical disc with dimensional gradients", () => {
   assert.doesNotMatch(html, /BRAND_HEX/);
   assert.match(html, /radialGradient/);
   assert.match(html, /data-grok-tone="orange"/);
+  assert.match(html, /data-grok-eye-layout="upper-left"/);
+  assert.match(html, /grok-bot-face__eye-slot--left/);
+  assert.match(html, /grok-bot-face__eye-slot--right/);
+  assert.match(html, /rotate\(45\)/);
   assert.match(html, /grok-bot-face__eye/);
 });
 
