@@ -33,6 +33,7 @@
   --grok-bot-purple-sheen: #8b5cf6;
   --grok-bot-purple-rim: #542d85;
   --grok-bot-purple-highlight: #c4b5fd;
+  --grok-mark-paper: #f6f4ef;
   --border: #d2d3d8;
   --danger: #9f1239;
   --proof-chart-bfs-stroke: hsl(226 58% 48%);
@@ -1370,10 +1371,10 @@ h4 {
 }
 
 .grok-bot-face__eye {
-  fill: #fff;
+  fill: var(--grok-mark-paper);
 }
 
-/* Light gray body: dark capsules read better than white on mid-gray */
+/* Light gray body: dark capsules read better than paper on mid-gray */
 .grok-bot-face--tone-gray-mid .grok-bot-face__eye {
   fill: #12151a;
 }

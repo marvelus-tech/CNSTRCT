@@ -1,44 +1,35 @@
-# Grok bot eye handoff (authoritative)
+# Grok mark spec (authoritative)
 
-**Target reference (orb + eyes):** `media/grokbot-reference/target-orb-and-eyes.png` in project store — dark sphere with soft **lower-right** gray highlight; two **identical parallel white pills** in the upper-left, tilt ~35–40° clockwise from vertical; **left pill higher** and nearer the rim; gap ≈ one pill width.
+**Single module:** `src/lib/grok-mark-spec.ts` — used by `GrokBotFace`, `GrokHeroDecal`, tests, proof scripts.
 
-Supplement: `authoritative-eye-ref.jpg` for flat pill silhouette only. **Do not** ship asymmetric 8×15 / 8×23 from #209 (reads “poked in the eye” at FAB sizes).
+## viewBox `0 0 100 100`
 
-## Resting eye geometry (viewBox 0–100, disc r=50 at 50,50)
+### Disc
+- `<circle cx="50" cy="50" r="46" />` (not r=50)
 
-| Constant | Value |
-|----------|-------|
-| `GROK_EYE_TILT_DEG` | **37** |
-| `GROK_EYE_WIDTH` | **8** |
-| `GROK_EYE_HEIGHT_REST` | **23** (same on both pills, ~23% diameter) |
-| `GROK_EYE_REST.outer` (screen-left) | **cx 25.4, cy 28.6** |
-| `GROK_EYE_REST.inner` (screen-right) | **cx 34.2, cy 31.6** |
-| `GROK_EYE_MIN_HEIGHT_RATIO` | **0.72** (blink / expression floor) |
+### Eyes (asymmetric — do not equalize width)
 
-Pills: rounded rects, `rx = width/2`. Flat white fill, no recess shadow.
+| Side | x | y | w | h | rx | rotate(deg cx cy) |
+|------|---|---|---|---|----|-------------------|
+| Left | 17.47 | 16.51 | 6.75 | 21.93 | 3.37 | **25.2** 20.845 27.475 |
+| Right | 35.44 | 20.75 | 10.23 | 21.29 | 5.11 | **26.66** 40.555 31.395 |
 
-### Geometry notes
+Markup pattern:
+```xml
+<rect x="…" y="…" width="…" height="…" rx="…" transform="rotate(deg rotateCx rotateCy)" />
+```
 
-- Shared tilt; long axes parallel.
-- **Identical** width and height at rest — no inner/outer height split.
-- Left (outer) **higher** (`cy` smaller), nearer top-left rim.
-- Inter-pill center gap ≈ **1× pill width** (see `grokEyeBounds().centerGap`).
-- Expressions scale **height only**; width fixed. **Squint removed** from idle cycle; floor via `GROK_EYE_MIN_HEIGHT_RATIO`.
+Right pill ~**1.52×** wider; left higher and nearer rim.
 
-## Orb (gray-dark)
+### Ink disc shading
+- Body radial: **cx 34% cy 30% r 78%**
+- Paper highlight: **cx 68% cy 72% r 48%**
+- Eye fill paper: **`#f6f4ef`** (`--grok-mark-paper`)
 
-CSS tokens in `globals.css`: lighter **upper-left sheen**, darker **rim**, **lower-right** highlight via stacked SVG radial gradients + `.grok-bot-face__disc-highlight` (visible at 20–48px).
+### Hero decal (`GrokHeroDecal`)
+White disc + `<mask>` with eye rects as **black** holes (same geometry).
 
-## Gaze at rest
+### Animation (GrokBotFace)
+Expressions scale **height only** per eye; `x`, `width`, `rx`, and `rotate(…)` fixed; `y` recenters on `rotateCy`.
 
-`lookBias="left"`: eyes group `translate(0, 0)`; subtle wander only after mount.
-
-## Tests
-
-`grokEyeBounds()` — symmetric heights, tilt 35–40°, upper-left quadrant, rim insets, center gap.
-
-## Proof
-
-`scripts/grok-orb-curious-proof.mjs` → `/opt/cursor/artifacts/grok-orb-curious-proof.png`
-
-Updated: 10 Dec 2026 — symmetric curious pills + stronger gray-dark orb (post-#209 tune).
+Updated: 10 Dec 2026 — authoritative mark replaces symmetric pill handoff.
