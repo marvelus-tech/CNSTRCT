@@ -1,11 +1,18 @@
 import Link from "next/link";
-import { VT323 } from "next/font/google";
+import { Oxanium, VT323 } from "next/font/google";
 import { BusinessOsMacHero } from "@/components/business-os-mac-hero";
 import { Button } from "@/components/ui/button";
 import { isHeroMacLockupEnabled } from "@/lib/hero-mac-lockup";
 
 /** Terminal face for the CRT glass only. One weight. The gradient h1 stays the page name. */
 const heroCrtFace = VT323({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+/** Sharper LCD face for the hero primary CTA only. One weight. The CRT stays VT323. */
+const heroCtaFace = Oxanium({
   weight: "400",
   subsets: ["latin"],
   display: "swap",
@@ -70,7 +77,7 @@ export function LandingHero() {
             Start a custom biz with AI working on your behalf from day one.
           </p>
           <div className="mt-8 flex justify-center">
-            <Button size="lg" asChild>
+            <Button size="lg" asChild className={`hero-primary-cta ${heroCtaFace.className}`}>
               <Link href="/triage">Start a BIZ</Link>
             </Button>
           </div>

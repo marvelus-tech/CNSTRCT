@@ -581,6 +581,74 @@ h4 {
   margin-top: max(0.5rem, clamp(0.75rem, 2.5vw, 1.25rem));
 }
 
+/*
+ * Hero primary CTA only. Matte black raised button:
+ * flat fill, black rim, a 1px lighter strip on the top and left, a 1px darker strip on the bottom and right.
+ * Strips stay flat so hover can lighten the fill without a gloss.
+ */
+.hero-primary-cta {
+  --hero-cta-fill: #1a1a1a;
+  --hero-cta-fill-hover: #282828;
+  --hero-cta-light: #4a4a4a;
+  --hero-cta-dark: #080808;
+  --hero-cta-bevel: 1px;
+  box-sizing: border-box;
+  /* Beat the shared lg size so this one control can sit a little under 148x48. */
+  height: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.55rem 1.85rem;
+  border: 3px solid #000;
+  border-radius: 0;
+  background-color: var(--hero-cta-fill);
+  background-image:
+    linear-gradient(var(--hero-cta-light), var(--hero-cta-light)),
+    linear-gradient(var(--hero-cta-light), var(--hero-cta-light)),
+    linear-gradient(var(--hero-cta-dark), var(--hero-cta-dark)),
+    linear-gradient(var(--hero-cta-dark), var(--hero-cta-dark));
+  background-repeat: no-repeat;
+  background-size:
+    100% var(--hero-cta-bevel),
+    var(--hero-cta-bevel) 100%,
+    100% var(--hero-cta-bevel),
+    var(--hero-cta-bevel) 100%;
+  background-position:
+    top left,
+    top left,
+    bottom left,
+    top right;
+  box-shadow: none;
+  color: #fff;
+  font-weight: 400;
+  font-size: 15px;
+  font-synthesis: none;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition: background-color 80ms linear;
+}
+
+.hero-primary-cta:hover {
+  background-color: var(--hero-cta-fill-hover);
+}
+
+.hero-primary-cta:active {
+  background-image:
+    linear-gradient(var(--hero-cta-dark), var(--hero-cta-dark)),
+    linear-gradient(var(--hero-cta-dark), var(--hero-cta-dark)),
+    linear-gradient(var(--hero-cta-light), var(--hero-cta-light)),
+    linear-gradient(var(--hero-cta-light), var(--hero-cta-light));
+}
+
+.hero-primary-cta:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
 .hero-overlap-brand-stack {
   --hero-font-size: clamp(3.75rem, 15.5vw, 8.75rem);
   --hero-cap-height: calc(var(--hero-font-size) * 0.92);
