@@ -25,7 +25,7 @@ export function WorkspaceCrewStrip({
         ))}
         <li title="Mira · Coming soon">
           <div className="workspace-bot-avatar" aria-hidden>
-            <GrokBotFace size={20} seed={2} lookBias="left" tone="gray-mid" />
+            <GrokBotFace size={20} seed={2} lookBias="left" tone="purple" />
           </div>
         </li>
       </ul>

@@ -76,7 +76,7 @@ export function WorkspaceCrewRoster({
         >
           <div className="flex min-w-0 items-center gap-3">
             <div className="workspace-bot-avatar" aria-hidden>
-              <GrokBotFace size={20} seed={2} lookBias="left" tone="gray-mid" />
+              <GrokBotFace size={20} seed={2} lookBias="left" tone="purple" />
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">Mira</p>
