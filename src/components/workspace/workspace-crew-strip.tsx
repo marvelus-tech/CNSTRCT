@@ -1,4 +1,5 @@
 import type { DeskPayload } from "@/lib/desk";
+import { GrokBotFace } from "@/components/grok-bot-face";
 import { WorkspaceBotAvatar } from "@/components/workspace/workspace-bot-avatar";
 import { computeWorkspaceUsage, type WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 
@@ -22,6 +23,11 @@ export function WorkspaceCrewStrip({
             <WorkspaceBotAvatar role={agent.role} mini />
           </li>
         ))}
+        <li title="Mira · Coming soon">
+          <div className="workspace-bot-avatar" aria-hidden>
+            <GrokBotFace size={20} seed={2} lookBias="left" tone="purple" />
+          </div>
+        </li>
       </ul>
       <p className="shrink-0 text-[0.6875rem] text-muted">Credits {usage.tokenPct}%</p>
     </div>

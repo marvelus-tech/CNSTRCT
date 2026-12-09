@@ -29,6 +29,10 @@
   --grok-bot-gray-mid-sheen: #b8c0ca;
   --grok-bot-gray-mid-rim: #6f7782;
   --grok-bot-gray-mid-highlight: #d4dae2;
+  --grok-bot-purple-base: #6d28d9;
+  --grok-bot-purple-sheen: #a855f7;
+  --grok-bot-purple-rim: #5b21b6;
+  --grok-bot-purple-highlight: #d8b4fe;
   --border: #d2d3d8;
   --danger: #9f1239;
   --proof-chart-bfs-stroke: hsl(226 58% 48%);

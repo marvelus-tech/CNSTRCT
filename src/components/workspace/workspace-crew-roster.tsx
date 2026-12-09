@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GrokBotFace } from "@/components/grok-bot-face";
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceBotAvatar } from "@/components/workspace/workspace-bot-avatar";
 import {
@@ -68,7 +69,24 @@ export function WorkspaceCrewRoster({
             </li>
           );
         })}
+        <li
+          className="flex items-center justify-between gap-3"
+          aria-disabled
+          title="Mira is not available yet"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="workspace-bot-avatar" aria-hidden>
+              <GrokBotFace size={20} seed={2} lookBias="left" tone="purple" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">Mira</p>
+              <p className="text-xs text-muted">Coming soon</p>
+            </div>
+          </div>
+          <p className="shrink-0 text-right text-xs uppercase tracking-wide text-muted">Marketing</p>
+        </li>
       </ul>
+      <p className="mt-2 text-xs text-muted">Extra bots will be available as a paid add-on later.</p>
       {desk.tasks.length ? (
         <ul className="mt-4 space-y-2 border-t border-border pt-3 text-xs text-muted">
           {desk.tasks.slice(0, 4).map((task) => (
