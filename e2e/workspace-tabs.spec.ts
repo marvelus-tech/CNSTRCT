@@ -38,6 +38,7 @@ async function openChatDrawer(page: import("@playwright/test").Page) {
   await expect(fab).toHaveAttribute("aria-expanded", "false");
   await fab.click();
   await expect(fab).toHaveAttribute("aria-expanded", "true");
+  await expect(fab).toBeHidden();
   await expect(page.locator("#workspace-chat-panel")).toHaveAttribute("aria-hidden", "false");
 }
 

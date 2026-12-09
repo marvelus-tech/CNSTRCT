@@ -280,11 +280,13 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         ref={chatFabRef}
         type="button"
         id={WORKSPACE_CHAT_FAB_ID}
-        className={cn("workspace-chat-fab", chatOpen && "workspace-chat-fab--active")}
+        className={cn("workspace-chat-fab", chatOpen && "workspace-chat-fab--drawer-open")}
         aria-label="Chat"
         title="Chat"
         aria-expanded={chatOpen}
+        aria-hidden={chatOpen}
         aria-controls={WORKSPACE_CHAT_PANEL_ID}
+        tabIndex={chatOpen ? -1 : 0}
         onClick={toggleChat}
       >
         <MessageCircle className="size-5 shrink-0" aria-hidden />

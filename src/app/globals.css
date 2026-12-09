@@ -2219,11 +2219,9 @@ h4 {
   outline-offset: 2px;
 }
 
-.workspace-chat-fab--active {
-  border-color: var(--foreground);
-  box-shadow:
-    0 0 0 2px var(--background),
-    0 0 0 3px var(--foreground);
+.workspace-chat-fab--drawer-open {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .workspace-chat-drawer {
