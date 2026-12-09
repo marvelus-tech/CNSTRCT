@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Globe } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Globe, MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
@@ -12,9 +12,8 @@ import { WorkspaceBusinessIdentity } from "@/components/workspace/workspace-busi
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
 import {
   WorkspaceIconRail,
+  WORKSPACE_CHAT_FAB_ID,
   WORKSPACE_CHAT_PANEL_ID,
-  WORKSPACE_CHAT_TAB_ID,
-  type WorkspaceView,
 } from "@/components/workspace/workspace-icon-rail";
 import { WorkspaceOpsTabPanel, type WorkspaceOpsTab, OPS_TAB_ORDER } from "@/components/workspace/workspace-tabs";
 import { ConnectionsPanel } from "@/components/workspace/panels/connections-panel";
@@ -27,18 +26,25 @@ import { LeadsPanel } from "@/components/workspace/panels/leads-panel";
 import { TasksPanel } from "@/components/workspace/panels/tasks-panel";
 import type { WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 import type { DeskPayload } from "@/lib/desk";
+import { cn } from "@/lib/utils";
 
-function isOpsView(view: WorkspaceView): view is WorkspaceOpsTab {
-  return view !== "chat";
+function crewTrayExpanded(): boolean {
+  if (typeof document === "undefined") return false;
+  const trigger = document.querySelector('[data-testid="workspace-orchestrator-crew-trigger"]');
+  return trigger?.getAttribute("aria-expanded") === "true";
 }
 
 export function WorkspaceShell({ businessId }: { businessId: string }) {
   const [desk, setDesk] = useState<DeskPayload | null>(null);
   const [billing, setBilling] = useState<WorkspaceBillingStatus | null>(null);
   const [error, setError] = useState("");
-  const [view, setView] = useState<WorkspaceView>("chat");
+  const [view, setView] = useState<WorkspaceOpsTab>("connections");
+  const [chatOpen, setChatOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const chatFabRef = useRef<HTMLButtonElement>(null);
+  const chatCloseRef = useRef<HTMLButtonElement>(null);
+
   const reload = useCallback(async () => {
     const [deskRes, billingRes] = await Promise.all([
       fetch(`/api/desk?businessId=${encodeURIComponent(businessId)}`),
@@ -66,6 +72,28 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
     if (typeof window === "undefined") return;
     if (window.location.hash === "#connections") setView("connections");
   }, []);
+
+  const closeChat = useCallback(() => {
+    setChatOpen(false);
+    requestAnimationFrame(() => chatFabRef.current?.focus());
+  }, []);
+
+  const toggleChat = useCallback(() => {
+    setChatOpen((open) => !open);
+  }, []);
+
+  useEffect(() => {
+    if (!chatOpen) return;
+    requestAnimationFrame(() => chatCloseRef.current?.focus());
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (crewTrayExpanded()) return;
+      event.preventDefault();
+      closeChat();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [chatOpen, closeChat]);
 
   const agent = desk?.agents.find((item) => item.role === "orchestrator") ?? desk?.agents[0];
   const scout = desk?.agents.find((item) => item.role === "scout");
@@ -151,14 +179,12 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   }
 
   const sitePath = `/b/${desk.business.slug}`;
-  const opsActive = isOpsView(view) ? view : "connections";
   const showOrgoGate = desk.provisioning != null && !desk.provisioning.orgoToolsReady;
-  const scrollMode = view === "chat" ? "chat" : "page";
 
   return (
     <div
       className="workspace-shell flex flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]"
-      data-workspace-scroll-mode={scrollMode}
+      data-workspace-scroll-mode="page"
     >
       <header className="z-10 shrink-0 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -174,7 +200,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
               </ol>
             </nav>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-3 text-right">
+          <div className="flex flex-wrap items-center justify-end gap-2 text-right sm:gap-3">
+            <WorkspaceIconRail activeTab={view} onChange={setView} desk={desk} />
             <Button variant="ghost" size="sm" className="shrink-0 normal-case tracking-normal" asChild>
               <Link
                 href={sitePath}
@@ -202,77 +229,101 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
       <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
         <div className="workspace-stage__bezel">
-          <WorkspaceIconRail view={view} onChange={setView} desk={desk} />
           <div className="workspace-stage__surface">
             <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
-              {view === "chat" ? (
-                <div
-                  role="tabpanel"
-                  id={WORKSPACE_CHAT_PANEL_ID}
-                  aria-labelledby={WORKSPACE_CHAT_TAB_ID}
-                  className="flex min-h-0 flex-1 flex-col outline-none"
-                  tabIndex={0}
-                >
-                  <ChatPanel
-                    desk={desk}
-                    agent={agent}
-                    billing={billing}
-                    text={text}
-                    busy={busy}
-                    onTextChange={setText}
-                    onSend={() => void send()}
-                    onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
-                  />
-                </div>
-              ) : (
-                <div className="workspace-icon-frame__ops" data-testid="workspace-ops-panel">
-                  {OPS_TAB_ORDER.map((tab) => (
-                    <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={opsActive}>
-                      {tab === "connections" ? (
-                        <ConnectionsPanel
-                          desk={desk}
-                          businessId={businessId}
-                          busy={busy}
-                          onError={setError}
-                          onBusy={setBusy}
-                        />
-                      ) : null}
-                      {tab === "pins" ? (
-                        <PinsPanel
-                          desk={desk}
-                          businessId={businessId}
-                          busy={busy}
-                          onReload={() => void reload()}
-                          onError={setError}
-                          onBusy={setBusy}
-                        />
-                      ) : null}
-                      {tab === "computers" ? <ComputersPanel desk={desk} /> : null}
-                      {tab === "routines" ? (
-                        <RoutinesPanel
-                          desk={desk}
-                          businessId={businessId}
-                          busy={busy}
-                          onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)}
-                          onRoutinesPausedChange={() => void reload()}
-                        />
-                      ) : null}
-                      {tab === "tasks" ? <TasksPanel desk={desk} /> : null}
-                      {tab === "audit" ? (
-                        <AuditPanel desk={desk} businessId={businessId} onError={setError} />
-                      ) : null}
-                      {tab === "leads" ? <LeadsPanel desk={desk} /> : null}
-                    </WorkspaceOpsTabPanel>
-                  ))}
-                </div>
-              )}
+              <div className="workspace-icon-frame__ops" data-testid="workspace-ops-panel">
+                {OPS_TAB_ORDER.map((tab) => (
+                  <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={view}>
+                    {tab === "connections" ? (
+                      <ConnectionsPanel
+                        desk={desk}
+                        businessId={businessId}
+                        busy={busy}
+                        onError={setError}
+                        onBusy={setBusy}
+                      />
+                    ) : null}
+                    {tab === "pins" ? (
+                      <PinsPanel
+                        desk={desk}
+                        businessId={businessId}
+                        busy={busy}
+                        onReload={() => void reload()}
+                        onError={setError}
+                        onBusy={setBusy}
+                      />
+                    ) : null}
+                    {tab === "computers" ? <ComputersPanel desk={desk} /> : null}
+                    {tab === "routines" ? (
+                      <RoutinesPanel
+                        desk={desk}
+                        businessId={businessId}
+                        busy={busy}
+                        onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)}
+                        onRoutinesPausedChange={() => void reload()}
+                      />
+                    ) : null}
+                    {tab === "tasks" ? <TasksPanel desk={desk} /> : null}
+                    {tab === "audit" ? (
+                      <AuditPanel desk={desk} businessId={businessId} onError={setError} />
+                    ) : null}
+                    {tab === "leads" ? <LeadsPanel desk={desk} /> : null}
+                  </WorkspaceOpsTabPanel>
+                ))}
+              </div>
             </main>
           </div>
         </div>
       </div>
 
+      <button
+        ref={chatFabRef}
+        type="button"
+        id={WORKSPACE_CHAT_FAB_ID}
+        className={cn("workspace-chat-fab", chatOpen && "workspace-chat-fab--active")}
+        aria-label="Chat"
+        title="Chat"
+        aria-expanded={chatOpen}
+        aria-controls={WORKSPACE_CHAT_PANEL_ID}
+        onClick={toggleChat}
+      >
+        <MessageCircle className="size-5 shrink-0" aria-hidden />
+      </button>
+
+      <aside
+        id={WORKSPACE_CHAT_PANEL_ID}
+        role="dialog"
+        aria-label="Chat"
+        aria-modal="true"
+        aria-hidden={!chatOpen}
+        className={cn("workspace-chat-drawer", chatOpen && "workspace-chat-drawer--open")}
+      >
+        <div className="workspace-chat-drawer__inner flex min-h-0 flex-1 flex-col">
+          <ChatPanel
+            desk={desk}
+            agent={agent}
+            billing={billing}
+            text={text}
+            busy={busy}
+            onTextChange={setText}
+            onSend={() => void send()}
+            onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
+            drawerCloseSlot={
+              <button
+                ref={chatCloseRef}
+                type="button"
+                className="workspace-chat-drawer__close"
+                aria-label="Close chat"
+                onClick={closeChat}
+              >
+                <X className="size-4 shrink-0" aria-hidden />
+              </button>
+            }
+          />
+        </div>
+      </aside>
+
       {error ? <p className="px-4 pb-4 text-sm text-danger md:px-8">{error}</p> : null}
-      <SiteFooter className="shrink-0" />
     </div>
   );
 }

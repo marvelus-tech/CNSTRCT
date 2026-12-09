@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  WORKSPACE_RAIL_TAB_ORDER,
-  WORKSPACE_CHAT_TAB_ID,
+  WORKSPACE_OPS_TAB_ORDER,
+  WORKSPACE_CHAT_FAB_ID,
+  WORKSPACE_CHAT_PANEL_ID,
 } from "../components/workspace/workspace-icon-rail";
 import {
   OPS_TAB_ORDER,
@@ -19,10 +20,11 @@ import {
 } from "../components/workspace/workspace-utils";
 import type { DeskPayload } from "./desk";
 
-test("workspace icon rail order is chat then ops tabs", () => {
+test("workspace header ops order matches ops tabs", () => {
   assert.equal(OPS_TAB_ORDER.length, 7);
-  assert.deepEqual(WORKSPACE_RAIL_TAB_ORDER, ["chat", ...OPS_TAB_ORDER]);
-  assert.equal(WORKSPACE_CHAT_TAB_ID, "workspace-icon-chat-tab");
+  assert.deepEqual(WORKSPACE_OPS_TAB_ORDER, OPS_TAB_ORDER);
+  assert.equal(WORKSPACE_CHAT_FAB_ID, "workspace-chat-fab");
+  assert.equal(WORKSPACE_CHAT_PANEL_ID, "workspace-chat-panel");
 });
 
 test("workspace ops tabs expose stable a11y ids", () => {

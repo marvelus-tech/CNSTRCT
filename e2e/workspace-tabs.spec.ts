@@ -33,8 +33,16 @@ async function provisionWorkspace(
   return { businessId: body.businessId, businessName: body.business?.name ?? "Austin Home Match" };
 }
 
+async function openChatDrawer(page: import("@playwright/test").Page) {
+  const fab = page.locator("#workspace-chat-fab");
+  await expect(fab).toHaveAttribute("aria-expanded", "false");
+  await fab.click();
+  await expect(fab).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#workspace-chat-panel")).toHaveAttribute("aria-hidden", "false");
+}
+
 test.describe("workspace SI tabs", () => {
-  test("icon rail defaults to chat and ops icons switch panels", async ({ page }) => {
+  test("header ops default to connections; chat drawer toggles", async ({ page }) => {
     const { businessId, businessName } = await provisionWorkspace(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
@@ -43,19 +51,22 @@ test.describe("workspace SI tabs", () => {
     await expect(page.getByRole("status", { name: "Active model provider" })).toHaveCount(0);
 
     const businessIdentity = page.getByTestId("workspace-business-identity");
-    await expect(businessIdentity).toBeVisible();
+    await expect(businessIdentity).toBeVisible({ timeout: 15_000 });
     await expect(businessIdentity).toContainText(businessName);
 
     const stage = page.getByTestId("workspace-stage");
     await expect(stage).toBeVisible();
-    await expect(stage.locator(".workspace-icon-rail")).toBeVisible();
-    const iconRail = stage.getByRole("tablist", { name: "Workspace" });
-    await expect(iconRail).toHaveAttribute("aria-orientation", "horizontal");
-    await expect(iconRail.getByRole("tab")).toHaveCount(8);
+    await expect(stage.locator(".workspace-icon-rail")).toHaveCount(0);
 
-    const chatTab = page.locator("#workspace-icon-chat-tab");
-    await expect(chatTab).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator("#workspace-chat-panel")).toBeVisible();
+    const iconRail = page.getByRole("tablist", { name: "Workspace" });
+    await expect(iconRail).toHaveAttribute("aria-orientation", "horizontal");
+    await expect(iconRail.getByRole("tab")).toHaveCount(7);
+
+    const connectionsTab = page.locator("#workspace-ops-connections-tab");
+    await expect(connectionsTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("AI model", { exact: true })).toBeVisible();
+
+    await openChatDrawer(page);
 
     const chatCapsule = page.locator(".workspace-chat-capsule");
     const crewTrigger = page.getByTestId("workspace-orchestrator-crew-trigger");
@@ -79,14 +90,15 @@ test.describe("workspace SI tabs", () => {
     await page.getByTestId("workspace-chat-send").click();
     await expect(page.getByText("Hello from e2e")).toBeVisible({ timeout: 15_000 });
 
+    await page.getByRole("button", { name: "Close chat" }).click();
+    await expect(page.locator("#workspace-chat-fab")).toHaveAttribute("aria-expanded", "false");
+
     await page.getByRole("tab", { name: "Pins", exact: true }).click();
     await expect(page.getByText("Pins your crew maintains")).toBeVisible();
     await expect(page.locator("#workspace-ops-pins-tab")).toHaveAttribute("aria-selected", "true");
 
     await page.getByRole("tab", { name: "Connections" }).click();
-    const connectionsTab = page.locator("#workspace-ops-connections-tab");
     await expect(connectionsTab).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("AI model", { exact: true })).toBeVisible();
     await expect(page.getByText("Scripted demo replies on this environment.")).toBeVisible();
     await expect(page.getByText("Agent capabilities")).toBeVisible();
     await expect(page.getByText("Agent Mail")).toBeVisible();
@@ -97,9 +109,10 @@ test.describe("workspace SI tabs", () => {
     await leadsTab.click();
     await expect(leadsTab).toHaveAttribute("aria-selected", "true");
 
-    await page.getByRole("tab", { name: "Chat" }).click();
-    await expect(chatTab).toHaveAttribute("aria-selected", "true");
+    await openChatDrawer(page);
     await expect(page.getByText("Hello from e2e")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#workspace-chat-fab")).toBeFocused({ timeout: 5_000 });
   });
 
   test("chat surfaces approval actions when a specialist waits for OK", async ({ page }) => {
@@ -107,6 +120,7 @@ test.describe("workspace SI tabs", () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
+    await openChatDrawer(page);
 
     const composer = page.getByPlaceholder(/Command .+…/);
     await composer.fill("Find tradies and draft outreach");
@@ -124,7 +138,7 @@ test.describe("workspace SI tabs", () => {
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole("tab", { name: "Connections" }).click();
+    await expect(page.locator("#workspace-ops-connections-tab")).toHaveAttribute("aria-selected", "true");
     await expect(page.locator(".workspace-shell")).toHaveAttribute("data-workspace-scroll-mode", "page");
 
     const opsRoot = page.getByTestId("workspace-ops-panel");
@@ -153,7 +167,7 @@ test.describe("workspace SI tabs", () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator(".workspace-shell")).toHaveAttribute("data-workspace-scroll-mode", "chat");
+    await openChatDrawer(page);
 
     const shellHeader = page.locator(".workspace-shell > header");
     await expect(shellHeader).toBeVisible();

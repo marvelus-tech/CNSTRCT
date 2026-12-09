@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceAgentTabs } from "@/components/workspace/workspace-agent-tabs";
 import { WorkspaceCrewRoster } from "@/components/workspace/workspace-crew-roster";
@@ -17,6 +17,7 @@ export function ChatPanel({
   onTextChange,
   onSend,
   onDecide,
+  drawerCloseSlot,
 }: {
   desk: DeskPayload;
   agent: DeskPayload["agents"][number];
@@ -31,6 +32,7 @@ export function ChatPanel({
     decision: "allow" | "deny" | "edit",
     draft?: Record<string, string>,
   ) => void;
+  drawerCloseSlot?: ReactNode;
 }) {
   const usage = computeWorkspaceUsage(desk, billing);
   const businessId = desk.business?.id ?? "";
@@ -63,7 +65,8 @@ export function ChatPanel({
 
   return (
     <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-0 flex-1 flex-col bg-transparent">
-      <header className="workspace-chat-header shrink-0 border-b border-border px-4 pb-3 pt-4 md:pt-5">
+      <header className="workspace-chat-header relative shrink-0 border-b border-border px-4 pb-3 pt-4 md:pt-5">
+        {drawerCloseSlot ? <div className="absolute right-3 top-3 z-10">{drawerCloseSlot}</div> : null}
         <div ref={crewRootRef} className="workspace-chat-capsule">
           <WorkspaceAgentTabs
             desk={desk}
