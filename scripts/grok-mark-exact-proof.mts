@@ -4,13 +4,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { GrokBotFace } from "../src/components/grok-bot-face.tsx";
-import { GrokHeroDecal } from "../src/components/grok-hero-decal.tsx";
+import { GrokBotFace } from "../src/components/grok-bot-face";
+import { GrokHeroDecal } from "../src/components/grok-hero-decal";
 import {
   GROK_MARK_DISC,
   GROK_TARGET_ORB_REF_MAP,
   grokMarkEyeSvg,
-} from "../src/lib/grok-mark-spec.ts";
+} from "../src/lib/grok-mark-spec";
 
 const targetRef =
   process.env.GROK_ORB_REF ??
