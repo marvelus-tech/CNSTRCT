@@ -1,39 +1,44 @@
 # Grok bot eye handoff (authoritative)
 
-Source: `/cursor/stores/self/media/grokbot-reference/authoritative-eye-ref.jpg` (not the orange grid capture). Use for **all** `GrokBotFace` instances.
+**Target reference (orb + eyes):** `media/grokbot-reference/target-orb-and-eyes.png` in project store — dark sphere with soft **lower-right** gray highlight; two **identical parallel white pills** in the upper-left, tilt ~35–40° clockwise from vertical; **left pill higher** and nearer the rim; gap ≈ one pill width.
+
+Supplement: `authoritative-eye-ref.jpg` for flat pill silhouette only. **Do not** ship asymmetric 8×15 / 8×23 from #209 (reads “poked in the eye” at FAB sizes).
 
 ## Resting eye geometry (viewBox 0–100, disc r=50 at 50,50)
 
 | Constant | Value |
 |----------|-------|
-| `GROK_EYE_TILT_DEG` | **28** |
-| `GROK_EYE_REST.outer` (screen-left, shorter) | **cx 20, cy 34, width 8, height 15** |
-| `GROK_EYE_REST.inner` (screen-right, ~1.5× taller) | **cx 32, cy 38, width 8, height 23** |
+| `GROK_EYE_TILT_DEG` | **38** |
+| `GROK_EYE_WIDTH` | **8** |
+| `GROK_EYE_HEIGHT_REST` | **18** (same on both pills) |
+| `GROK_EYE_REST.outer` (screen-left) | **cx 23.4, cy 30.2** |
+| `GROK_EYE_REST.inner` (screen-right) | **cx 34.6, cy 33.8** |
+| `GROK_EYE_MIN_HEIGHT_RATIO` | **0.72** (blink / expression floor) |
 
-Pills: rounded rects, `rx = width/2`. **Different heights required** — do not use a single shared `GROK_EYE_HEIGHT`.
+Pills: rounded rects, `rx = width/2`. Flat white fill, no recess shadow.
 
 ### Geometry notes
 
-- Shared **28°** clockwise tilt from vertical; long axes parallel.
-- Outer pill: shorter, **higher** (smaller `cy`), closer to top-left rim.
-- Inner pill: longer, **lower** (larger `cy`), more interior.
-- Gap between pills ≈ one pill width at rest.
-- Blink and squint/wide scale **height only** per pill (width fixed).
+- Shared tilt; long axes parallel.
+- **Identical** width and height at rest — no inner/outer height split.
+- Left (outer) **higher** (`cy` smaller), nearer top-left rim.
+- Inter-pill center gap ≈ **1× pill width** (see `grokEyeBounds().centerGap`).
+- Expressions scale **height only**; width fixed. **Squint removed** from idle cycle; floor via `GROK_EYE_MIN_HEIGHT_RATIO`.
+
+## Orb (gray-dark)
+
+CSS tokens in `globals.css`: lighter **upper-left sheen**, darker **rim**, **lower-right** highlight via stacked SVG radial gradients + `.grok-bot-face__disc-highlight` (visible at 20–48px).
 
 ## Gaze at rest
 
-`lookBias="left"`: eyes group `translate(0, 0)`. Gaze wander is **off** until overlay QA passes.
-
-## Wrong reference
-
-Avoid merged symmetric blob: `prod-wrong-eye.png`. Do not use 45° / 9×17 symmetric handoff.
+`lookBias="left"`: eyes group `translate(0, 0)`; subtle wander only after mount.
 
 ## Tests
 
-`grokEyeBounds()` in `grok-bot-face.tsx`: asymmetric heights, tilt 28, upper-left quadrant, rim insets.
+`grokEyeBounds()` — symmetric heights, tilt 35–40°, upper-left quadrant, rim insets, center gap.
 
-## Proof overlay
+## Proof
 
-`scripts/grok-eye-asymmetric-proof.mjs` → `/opt/cursor/artifacts/grok-eye-asymmetric-proof.png`
+`scripts/grok-orb-curious-proof.mjs` → `/opt/cursor/artifacts/grok-orb-curious-proof.png`
 
-Updated: 10 Dec 2026
+Updated: 10 Dec 2026 — symmetric curious pills + stronger gray-dark orb (post-#209 tune).

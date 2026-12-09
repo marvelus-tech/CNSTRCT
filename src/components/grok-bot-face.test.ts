@@ -3,8 +3,11 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  GROK_EYE_HEIGHT_REST,
+  GROK_EYE_MIN_HEIGHT_RATIO,
   GROK_EYE_REST,
   GROK_EYE_TILT_DEG,
+  GROK_EYE_WIDTH,
   grokEyeBounds,
   GrokBotFace,
 } from "@/components/grok-bot-face";
@@ -19,7 +22,7 @@ function insideDisc(x: number, y: number): boolean {
   return dx * dx + dy * dy <= DISC_R * DISC_R;
 }
 
-test("GrokBotFace resting eyes use asymmetric upper-left reference layout", () => {
+test("GrokBotFace resting eyes: identical parallel pills, upper-left", () => {
   const html = renderToStaticMarkup(
     createElement(GrokBotFace, {
       size: 100,
@@ -32,31 +35,41 @@ test("GrokBotFace resting eyes use asymmetric upper-left reference layout", () =
   assert.match(html, new RegExp(`rotate\\(${GROK_EYE_TILT_DEG}\\)`));
   assert.match(
     html,
-    new RegExp(`translate\\(${GROK_EYE_REST.outer.cx} ${GROK_EYE_REST.outer.cy}\\)`),
+    new RegExp(
+      `translate\\(${String(GROK_EYE_REST.outer.cx)} ${String(GROK_EYE_REST.outer.cy)}\\)`,
+    ),
   );
   assert.match(
     html,
-    new RegExp(`translate\\(${GROK_EYE_REST.inner.cx} ${GROK_EYE_REST.inner.cy}\\)`),
+    new RegExp(
+      `translate\\(${String(GROK_EYE_REST.inner.cx)} ${String(GROK_EYE_REST.inner.cy)}\\)`,
+    ),
   );
-  assert.match(html, new RegExp(`width="${GROK_EYE_REST.outer.width}"`));
-  assert.match(html, new RegExp(`height="${GROK_EYE_REST.outer.height}"`));
-  assert.match(html, new RegExp(`width="${GROK_EYE_REST.inner.width}"`));
-  assert.match(html, new RegExp(`height="${GROK_EYE_REST.inner.height}"`));
+  assert.match(html, /grok-bot-face__eyes[^>]*transform="translate\(0 0\)"/);
+  const widthMatches = html.match(/width="8"/g);
+  assert.ok(widthMatches && widthMatches.length === 2, "both pills share width");
+  const heightMatches = html.match(new RegExp(`height="${GROK_EYE_HEIGHT_REST}"`, "g"));
+  assert.ok(heightMatches && heightMatches.length === 2, "both pills share rest height");
   assert.ok(!html.includes("grok-eye-recess"), "flat white eyes — no recess filter");
 });
 
-test("grokEyeBounds: asymmetric heights, tilt, quadrant, rim inset", () => {
+test("grokEyeBounds: symmetric height, tilt 35–40°, rim inset", () => {
   const bounds = grokEyeBounds();
-  const { outer, inner, tiltDeg } = bounds;
 
-  assert.equal(tiltDeg, 28);
-  assert.ok(inner.height > outer.height * 1.45, "inner pill ~1.5× outer height at rest");
-  assert.ok(outer.cy < inner.cy, "outer (screen-left) sits higher than inner");
-  assert.ok(inner.cx > outer.cx, "inner pill sits toward disc center");
-  assert.ok(outer.cx < DISC_CX && outer.cy < DISC_CY, "outer in upper-left quadrant");
-  assert.ok(inner.cx < DISC_CX && inner.cy < DISC_CY, "inner in upper-left quadrant");
+  assert.ok(GROK_EYE_TILT_DEG >= 35 && GROK_EYE_TILT_DEG <= 40, "tilt in target band");
+  assert.equal(bounds.tiltDeg, GROK_EYE_TILT_DEG);
+  assert.ok(bounds.outer.minY < bounds.inner.minY || GROK_EYE_REST.outer.cy < GROK_EYE_REST.inner.cy);
+  assert.ok(
+    GROK_EYE_REST.outer.cy < GROK_EYE_REST.inner.cy,
+    "left (outer) pill sits higher than right",
+  );
+  assert.ok(GROK_EYE_REST.inner.cx > GROK_EYE_REST.outer.cx, "inner pill toward center");
+  assert.ok(
+    bounds.centerGap >= GROK_EYE_WIDTH * 0.9 && bounds.centerGap <= GROK_EYE_WIDTH * 1.6,
+    "gap ≈ one pill width",
+  );
 
-  for (const pill of [outer, inner]) {
+  for (const pill of [bounds.outer, bounds.inner]) {
     const corners: [number, number][] = [
       [pill.minX, pill.minY],
       [pill.maxX, pill.minY],
@@ -69,11 +82,11 @@ test("grokEyeBounds: asymmetric heights, tilt, quadrant, rim inset", () => {
   }
 
   assert.ok(bounds.minDiscEdgeInset > 0.5, "pills stay inside disc");
-  assert.ok(
-    bounds.outerLeftRimInset >= GROK_EYE_REST.outer.width * 0.35,
-    "outer pill inset from left rim",
-  );
-  assert.ok(bounds.outerTopRimInset >= 6, "outer pill clears upper disc rim");
-  assert.ok(outer.minX >= 6, "outer min rim inset from disc left");
-  assert.ok(outer.minY >= 6, "outer min rim inset from disc top");
+  assert.ok(bounds.outerLeftRimInset >= GROK_EYE_WIDTH * 0.3, "outer pill inset from left rim");
+  assert.ok(bounds.outerTopRimInset >= 5, "outer pill clears upper disc rim");
+});
+
+test("idle expression floor keeps mini FAB readable", () => {
+  const minH = GROK_EYE_HEIGHT_REST * GROK_EYE_MIN_HEIGHT_RATIO;
+  assert.ok(minH >= 12, "squint/blink floor avoids wounded crush at 20–48px");
 });

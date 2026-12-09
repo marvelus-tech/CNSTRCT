@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { GrokBotFace } from "@/components/grok-bot-face";
+import { GROK_EYE_TILT_DEG, GrokBotFace } from "@/components/grok-bot-face";
 import { toneForRole, WorkspaceBotAvatar } from "./workspace-bot-avatar";
 
 test("GrokBotFace renders spherical disc with dimensional gradients", () => {
@@ -23,7 +23,7 @@ test("GrokBotFace renders spherical disc with dimensional gradients", () => {
   assert.match(html, /data-grok-eye-layout="upper-left"/);
   assert.match(html, /grok-bot-face__eye-slot--left/);
   assert.match(html, /grok-bot-face__eye-slot--right/);
-  assert.match(html, /rotate\(28\)/);
+  assert.match(html, new RegExp(`rotate\\(${GROK_EYE_TILT_DEG}\\)`));
   assert.match(html, /grok-bot-face__eye/);
 });
 

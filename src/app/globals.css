@@ -21,10 +21,10 @@
   --grok-bot-green-sheen: #1a7a52;
   --grok-bot-green-rim: #084a2e;
   --grok-bot-green-highlight: #2d9a68;
-  --grok-bot-gray-dark-base: #1a1d21;
-  --grok-bot-gray-dark-sheen: #3d444c;
-  --grok-bot-gray-dark-rim: #121416;
-  --grok-bot-gray-dark-highlight: #5c6570;
+  --grok-bot-gray-dark-base: #1c2026;
+  --grok-bot-gray-dark-sheen: #464f59;
+  --grok-bot-gray-dark-rim: #0e1014;
+  --grok-bot-gray-dark-highlight: #7a8694;
   --grok-bot-gray-mid-base: #8b939e;
   --grok-bot-gray-mid-sheen: #b8c0ca;
   --grok-bot-gray-mid-rim: #6f7782;
@@ -1356,7 +1356,13 @@ h4 {
 }
 
 .grok-bot-face__disc-highlight {
+  mix-blend-mode: screen;
+  opacity: 0.92;
+}
+
+.grok-bot-face--tone-gray-dark .grok-bot-face__disc-highlight {
   mix-blend-mode: soft-light;
+  opacity: 1;
 }
 
 .grok-bot-face__disc-rim {
