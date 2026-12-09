@@ -35,6 +35,18 @@ Single centered column (`max-w-3xl`): brand stack (single `h1` **BizOS** at `z-i
 
 `LandingSection` (`src/components/landing-section.tsx`): horizontal `px-4 sm:px-5 md:px-10`; vertical padding from CSS tokens `--landing-section-pad-y` (5rem) and `--landing-section-pad-y-md` (6.5rem) via `.landing-section-shell`. First main block (`How it works`) may set `afterHero` for an extra `--landing-section-after-hero-extra` top inset below the hero viewport. Unified `bg-card` (same as hero / `--card` `#f5f5f7`, lightest grey — not `--background` `#e8e9ec`); no section `border-y` dividers. Variants `default` | `card` | `plain` remain for API compat and resolve to the same surface. Inner `max-w-6xl`. Plan cards and controls keep their own borders; FAQ uses spacing only (no `divide-y`). Landing footer: `SiteFooter` with `border-t-0 bg-card`.
 
+## Section order (`src/app/page.tsx`)
+
+Hero, How it works (`LandingFoundingTeam`), Always on, **Phone updates** (`LandingPhoneNotifications`, `#phone-updates`), Out of the box (`LandingOperationalFlow`), Proof, Connectors, Pricing, FAQ.
+
+## Phone updates band (`LandingPhoneNotifications`)
+
+- **Placement:** After Always on, before Out of the box.
+- **Panel:** Full-width inset rounded card with organic blurred gradient backdrop (`.landing-phone-band*`), white copy on the panel.
+- **Layout:** Copy left / phone stage right from `md+`; stacked copy then phone at 390px.
+- **Motion:** `IntersectionObserver` on the stage; two notification cards always visible, third cycles every ~5.5s (opacity / slide). Background drift ~21s when motion allowed. `prefers-reduced-motion`: three static cards, no backdrop drift.
+- **E2E:** `playwright test e2e/landing-phone-notifications.spec.ts` at 1280 and 390.
+
 ## How it works rhythm (`LandingFoundingTeam`)
 
 - **Mobile:** each step reads as title + lead, then that step’s visual (solo computer, then founding cluster). Step 1 DOM order is copy before the computer.
@@ -56,6 +68,12 @@ Single centered column (`max-w-3xl`): brand stack (single `h1` **BizOS** at `z-i
 | Proof stat 2 | **28%** — Reporting AI revenue gains |
 | Proof stat 3 | **2.4×** — AI leaders' revenue growth vs. laggards |
 | Proof sources | McKinsey State of AI (2026), Deloitte State of AI in the Enterprise (2026), BCG Applied AI Index (2026), US Census Bureau Business Formation Statistics |
+| Phone updates eyebrow | From your phone |
+| Phone updates H2 | Run a new business from your phone. |
+| Phone updates lead | bizOS keeps the work moving while you are away. Updates land like phone alerts when outreach, content, and spend shift. |
+| Phone alert 1 | **12 local shops contacted** — Outreach drafts are ready for your sign-off. |
+| Phone alert 2 | **Your post is live** — Social post published on the schedule you approved. |
+| Phone alert 3 | **Ad spend nudged up** — bizOS raised daily budget within your cap. |
 | Connectors H2 | All your favorite tools, accessible to your biz |
 | Steps section | **How it works** (`h2` Match, then start.); Custom Business / Start your business |
 | FAQ eyebrow | FAQ |
