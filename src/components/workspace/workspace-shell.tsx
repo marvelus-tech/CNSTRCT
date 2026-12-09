@@ -214,7 +214,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
       </header>
 
       <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
-        <div className="workspace-stage__bezel">
+        <div className="workspace-stage__bezel" data-workspace-ops-tab={view}>
           <div className="workspace-stage__surface">
             <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
               <div className="workspace-icon-frame__ops" data-testid="workspace-ops-panel">

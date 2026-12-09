@@ -49,7 +49,7 @@ export function WorkspaceCapabilityRow({
             type="button"
             size="sm"
             variant="ghost"
-            className="h-8 shrink-0 px-3"
+            className="workspace-capability-cta h-8 shrink-0 px-3"
             disabled={busy || !cta.enabled}
             onClick={onPrimaryAction}
           >

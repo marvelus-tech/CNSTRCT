@@ -17,7 +17,16 @@ export function WorkspaceModelProviderRow({ provider }: { provider: DeskPayload[
   return (
     <li className="workspace-capability-row flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-1 gap-3">
-        <div className="workspace-capability-row__icon workspace-capability-row__icon--brand flex shrink-0 items-center justify-center p-1.5">
+        <div
+          className={cn(
+            "workspace-capability-row__icon flex shrink-0 items-center justify-center",
+            provider.vendor === "xai"
+              ? "workspace-capability-row__icon--wordmark"
+              : provider.vendor === "mock"
+                ? ""
+                : "workspace-capability-row__icon--brand p-1.5",
+          )}
+        >
           {provider.vendor === "mock" ? (
             <Bot className="size-4 text-muted" aria-hidden />
           ) : (
@@ -27,8 +36,8 @@ export function WorkspaceModelProviderRow({ provider }: { provider: DeskPayload[
               width={provider.vendor === "xai" ? 48 : 20}
               height={20}
               className={cn(
-                "workspace-model-provider__wordmark max-h-5 w-auto object-contain text-foreground",
-                provider.vendor === "xai" && "dark:invert",
+                "workspace-model-provider__wordmark max-h-5 w-auto object-contain",
+                provider.vendor === "xai" && "workspace-model-provider__wordmark--grok",
               )}
             />
           )}
