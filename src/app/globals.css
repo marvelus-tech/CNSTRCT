@@ -3347,3 +3347,255 @@ h4 {
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
 }
+
+
+/* Contact page glass form stage */
+.contact-page {
+  width: 100%;
+}
+
+.contact-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+  background: #111318;
+  aspect-ratio: 16 / 10;
+  min-height: 22rem;
+  box-shadow:
+    0 1.5rem 3rem color-mix(in srgb, #000 18%, transparent),
+    0 0 0 1px color-mix(in srgb, #fff 6%, transparent) inset;
+}
+
+.contact-stage__scenes {
+  position: absolute;
+  inset: 0;
+}
+
+.contact-stage__scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+
+.contact-stage__scene[data-active="true"] {
+  opacity: 1;
+}
+
+.contact-stage__scene img {
+  object-fit: cover;
+  filter: saturate(1.05) brightness(0.92);
+}
+
+.contact-stage__chrome {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, #fff 78%, transparent);
+  background: color-mix(in srgb, #000 42%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, #fff 10%, transparent);
+}
+
+.contact-stage__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.contact-stage__menu span:first-child {
+  font-weight: 600;
+  color: #fff;
+}
+
+.contact-stage__status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.contact-glass-card {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 8%;
+  translate: -50% 0;
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-radius: 1.1rem;
+  border: 1px solid color-mix(in srgb, #fff 42%, transparent);
+  background: color-mix(in srgb, #f8f9fc 74%, transparent);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 1.25rem 2.5rem color-mix(in srgb, #000 22%, transparent);
+}
+
+.contact-glass-card__titlebar {
+  margin-bottom: 0.75rem;
+}
+
+.contact-glass-card__dots {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.contact-glass-card__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+}
+
+.contact-glass-card__dot--red {
+  background: #ff5f57;
+}
+
+.contact-glass-card__dot--amber {
+  background: #febc2e;
+}
+
+.contact-glass-card__dot--green {
+  background: #28c840;
+}
+
+.contact-glass-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.contact-field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--foreground);
+}
+
+.contact-field--static {
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.contact-field__label {
+  color: var(--muted);
+}
+
+.contact-field__optional {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.contact-field__value {
+  font-weight: 500;
+}
+
+.contact-field__control {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+  background: transparent;
+  padding: 0.2rem 0 0.45rem;
+  font: inherit;
+  color: var(--foreground);
+  outline: none;
+  border-radius: 0;
+}
+
+.contact-field__control:focus-visible {
+  border-bottom-color: var(--foreground);
+  box-shadow: 0 1px 0 0 var(--foreground);
+}
+
+.contact-field--select .contact-field__control {
+  appearance: none;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 12px) calc(50% + 2px),
+    calc(100% - 7px) calc(50% + 2px);
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 1.25rem;
+}
+
+.contact-field__control--textarea {
+  resize: vertical;
+  min-height: 3.5rem;
+}
+
+.contact-submit {
+  margin-top: 0.25rem;
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #fff;
+  background: #111318;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.contact-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.contact-submit:not(:disabled):hover {
+  opacity: 0.9;
+}
+
+.contact-glass-card__trust {
+  margin: 0;
+  text-align: center;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.contact-glass-card__success {
+  padding: 0.5rem 0 0.25rem;
+  text-align: center;
+}
+
+.contact-glass-card__success-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.contact-form-error {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--danger);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-stage__scene {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .contact-stage {
+    min-height: 28rem;
+  }
+
+  .contact-glass-card {
+    bottom: 10%;
+  }
+}

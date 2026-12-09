@@ -25,6 +25,11 @@ export const DASHBOARD_TITLE = "BizOS workspace | Agent chat, computer, and appr
 export const DASHBOARD_DESCRIPTION =
   "Run your BizOS business from one screen. Read the agent chat, open the sandbox computer, and approve or reject each drafted note before it is marked sent.";
 
+export const CONTACT_TITLE = "BizOS contact us | Feedback, questions, and partnerships";
+
+export const CONTACT_DESCRIPTION =
+  "Reach the BizOS team with product feedback, setup questions, or partnership ideas. We read every note and reply when we can. Your details stay with us.";
+
 export const CALLBACK_TITLE = "BizOS sign-in | Finish your email magic link today";
 
 export const CALLBACK_DESCRIPTION =
