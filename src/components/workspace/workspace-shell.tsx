@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { X } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { ChatPanel } from "@/components/workspace/chat-panel";
+import { WorkspaceChatFabVisual } from "@/components/workspace/workspace-chat-fab-visual";
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
 import { WorkspaceBusinessIdentity } from "@/components/workspace/workspace-business-identity";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
@@ -279,7 +280,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         tabIndex={chatOpen ? -1 : 0}
         onClick={toggleChat}
       >
-        <MessageCircle className="size-5 shrink-0" aria-hidden />
+        <WorkspaceChatFabVisual />
       </button>
 
       <aside
