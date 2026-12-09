@@ -65,7 +65,7 @@ export function ConnectionsPanel({
   }
 
   return (
-    <div className="space-y-8 text-sm">
+    <div className="workspace-connections-panel space-y-8 text-sm">
       <section aria-labelledby="workspace-connections-ai-model">
         <p id="workspace-connections-ai-model" className="hud-readout text-muted">
           AI model
