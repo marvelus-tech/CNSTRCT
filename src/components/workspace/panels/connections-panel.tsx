@@ -65,23 +65,21 @@ export function ConnectionsPanel({
   }
 
   return (
-    <div className="space-y-4 text-sm">
+    <div className="space-y-8 text-sm">
       <section aria-labelledby="workspace-connections-ai-model">
         <p id="workspace-connections-ai-model" className="hud-readout text-muted">
           AI model
         </p>
-        <ul className="mt-2 space-y-2">
+        <ul className="workspace-capability-list mt-3">
           <WorkspaceModelProviderRow provider={desk.modelProvider} />
         </ul>
       </section>
-
-      <hr className="workspace-connections-hairline border-0 border-t border-border" />
 
       <section aria-labelledby="workspace-connections-agent-capabilities">
         <p id="workspace-connections-agent-capabilities" className="hud-readout text-muted">
           Agent capabilities
         </p>
-        <ul className="mt-2 space-y-2">
+        <ul className="workspace-capability-list mt-3">
           {desk.connections.agentCapabilities.map((cap) => {
             const meta = AGENT_CAPABILITY_META[cap.id];
             return (
@@ -104,14 +102,12 @@ export function ConnectionsPanel({
         </ul>
       </section>
 
-      <hr className="workspace-connections-hairline border-0 border-t border-border" />
-
       <section aria-labelledby="workspace-connections-owner-integrations">
         <p id="workspace-connections-owner-integrations" className="hud-readout text-muted">
           Owner integrations
         </p>
         <p className="mt-1 text-xs text-muted">Send as you via OAuth. Not the same as agent-owned mail.</p>
-        <ul className="mt-2 space-y-2">
+        <ul className="workspace-capability-list mt-3">
           {desk.connections.ownerIntegrations.map((row) => {
             const cta = row.connectable ? capabilityPrimaryCta(row.state) : null;
             const showConnect =
@@ -132,9 +128,9 @@ export function ConnectionsPanel({
         </ul>
       </section>
 
-      <details className="rounded-none border border-border bg-background p-3">
-        <summary className="cursor-pointer text-xs font-medium text-foreground">Advanced scopes</summary>
-        <ul className="mt-2 space-y-2 text-xs text-muted">
+      <details className="workspace-connections-advanced">
+        <summary className="workspace-connections-advanced__summary">Advanced scopes</summary>
+        <ul className="workspace-connections-advanced__list text-xs text-muted">
           {desk.connections.scopes.map((scope) => (
             <li key={scope.role}>
               {scope.role}: {scope.tools.length ? scope.tools.join(", ") : "no team tools"} ({scope.session})
