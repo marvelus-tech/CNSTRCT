@@ -3,8 +3,8 @@
 import { GrokBotFace, type GrokBotTone } from "@/components/grok-bot-face";
 
 export function toneForRole(role: string): GrokBotTone {
-  if (role === "orchestrator") return "orange";
-  if (role === "scout") return "gray-mid";
+  if (role === "orchestrator") return "gray-dark";
+  if (role === "scout") return "orange";
   return "green";
 }
 
