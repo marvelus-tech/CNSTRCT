@@ -17,7 +17,7 @@ export function LandingFoundingTeam() {
   const [stepOne, stepTwo] = STEPS;
 
   return (
-    <LandingSection variant="default" afterHero aria-label="How BizOS works">
+    <LandingSection variant="default" aria-label="How BizOS works">
       <div className="mx-auto max-w-3xl">
         <div className="rise">
           <p className="landing-eyebrow">How it works</p>

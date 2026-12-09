@@ -33,11 +33,11 @@ Single centered column (`max-w-3xl`): brand stack (single `h1` **BizOS** at `z-i
 
 ## Layout wrapper
 
-`LandingSection` (`src/components/landing-section.tsx`): horizontal `px-4 sm:px-5 md:px-10`; vertical padding from CSS tokens `--landing-section-pad-y` (5rem) and `--landing-section-pad-y-md` (6.5rem) via `.landing-section-shell`. First main block (`How it works`) may set `afterHero` for an extra `--landing-section-after-hero-extra` top inset below the hero viewport. Unified `bg-card` (same as hero / `--card` `#f5f5f7`, lightest grey — not `--background` `#e8e9ec`); no section `border-y` dividers. Variants `default` | `card` | `plain` remain for API compat and resolve to the same surface. Inner `max-w-6xl`. Plan cards and controls keep their own borders; FAQ uses spacing only (no `divide-y`). Landing footer: `SiteFooter` with `border-t-0 bg-card`.
+`LandingSection` (`src/components/landing-section.tsx`): horizontal `px-4 sm:px-5 md:px-10`; vertical padding from CSS tokens `--landing-section-pad-y` (5rem) and `--landing-section-pad-y-md` (6.5rem) via `.landing-section-shell`. First main block (`LandingLaunchOutcome`) sets `afterHero` for an extra `--landing-section-after-hero-extra` top inset below the hero viewport. Unified `bg-card` (same as hero / `--card` `#f5f5f7`, lightest grey — not `--background` `#e8e9ec`); no section `border-y` dividers. Variants `default` | `card` | `plain` remain for API compat and resolve to the same surface. Inner `max-w-6xl`. Plan cards and controls keep their own borders; FAQ uses spacing only (no `divide-y`). Landing footer: `SiteFooter` with `border-t-0 bg-card`.
 
 ## Section order (`src/app/page.tsx`)
 
-Hero, How it works (`LandingFoundingTeam`), Always on, **Phone updates** (`LandingPhoneNotifications`, `#phone-updates`), Out of the box (`LandingOperationalFlow`), Proof, Connectors, Pricing, FAQ.
+Hero, **Launch outcome** (`LandingLaunchOutcome`), How it works (`LandingFoundingTeam`), Always on, **Phone updates** (`LandingPhoneNotifications`, `#phone-updates`), Out of the box (`LandingOperationalFlow`), Proof, Connectors, Pricing, FAQ.
 
 ## Phone updates band (`LandingPhoneNotifications`)
 
@@ -62,6 +62,8 @@ Hero, How it works (`LandingFoundingTeam`), Always on, **Phone updates** (`Landi
 | Hero H1 | Gradient **BizOS** in overlap stage (single `h1`, hex on top) |
 | Hero lead | Start a custom biz with AI working on your behalf from day one. |
 | Hero CTA | Start a BIZ |
+| Launch outcome H2 | Your founding team helps you launch your biz, reach customers, and grow revenue. |
+| Launch outcome lead | Set a goal in your workspace. bizOS figures out what to do next, drafts outreach and content, and queues every send for your approval before it ships. |
 | Proof H2 | AI is default. New businesses are forming faster than ever. |
 | Proof chart | `LandingProofTrendChart`: narrow centered figure (`max-w-md` / `max-w-lg`), dual-line SVG (McKinsey AI % + Census BFS), sparse x ticks 2017/2020/2023/2026, faint 0 baseline only (no Y tick labels), sr-only legend + data table, endpoint labels at 2026 line ends (`89%` / `AI adoption (2026)` above AI dot; `5.7M` / `New applications, US (2026)` below BFS dot), AI stroke gradient ends green (`#16a34a`), `prefers-reduced-motion` respected |
 | Proof stat 1 | **89%** — Orgs using AI in at least one function |

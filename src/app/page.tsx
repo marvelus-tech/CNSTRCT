@@ -4,6 +4,7 @@ import { LandingHero } from "@/components/landing-hero";
 import { LandingAlwaysOn } from "@/components/landing-always-on";
 import { LandingPhoneNotifications } from "@/components/landing-phone-notifications";
 import { LandingFoundingTeam } from "@/components/landing-founding-team";
+import { LandingLaunchOutcome } from "@/components/landing-launch-outcome";
 import { LandingOperationalFlow } from "@/components/landing-operational-flow";
 import { LandingConnectors } from "@/components/landing-connectors";
 import { LandingPricing } from "@/components/landing-pricing";
@@ -61,6 +62,7 @@ export default async function HomePage() {
         <LandingHero />
       </div>
       <main>
+        <LandingLaunchOutcome />
         <LandingFoundingTeam />
         <LandingAlwaysOn />
         <LandingPhoneNotifications />
