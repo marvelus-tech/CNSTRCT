@@ -1,11 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const HEADLINE = "Run a new business from your phone.";
-const NOTIFICATION_TITLES = [
-  "12 local shops contacted",
-  "Your post is live",
-  "Ad spend nudged up",
-] as const;
+const NOTIFICATION_TITLES = ["12 shops contacted", "Post is live", "Budget moved"] as const;
 
 test.describe("landing phone notifications band", () => {
   test.beforeEach(async ({ page }) => {
@@ -45,8 +41,8 @@ test.describe("landing phone notifications band", () => {
     const animationName = await colorField.evaluate((el) => getComputedStyle(el).animationName);
     expect(animationName === "none" || animationName === "").toBe(true);
 
-    await expect(section.getByText("12 local shops contacted")).toBeVisible();
-    await expect(section.getByText("Your post is live")).toBeVisible();
-    await expect(section.getByText("Ad spend nudged up")).toBeVisible();
+    await expect(section.getByText("12 shops contacted")).toBeVisible();
+    await expect(section.getByText("Post is live")).toBeVisible();
+    await expect(section.getByText("Budget moved")).toBeVisible();
   });
 });

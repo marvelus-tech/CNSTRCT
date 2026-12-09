@@ -16,22 +16,22 @@ export const LANDING_PHONE_NOTIFICATIONS_COPY = {
 export const LANDING_PHONE_NOTIFICATIONS: readonly LandingPhoneNotification[] = [
   {
     id: "shops-contacted",
-    title: "12 local shops contacted",
-    body: "Outreach drafts are ready for your sign-off.",
+    title: "12 shops contacted",
+    body: "Outreach drafts ready for your sign-off.",
     time: "2m ago",
     status: "ok",
   },
   {
     id: "post-live",
-    title: "Your post is live",
-    body: "Social post published on the schedule you approved.",
+    title: "Post is live",
+    body: "Published on the schedule you approved.",
     time: "14m ago",
     status: "ok",
   },
   {
     id: "budget-nudge",
-    title: "Ad spend nudged up",
-    body: "bizOS raised daily budget within your cap.",
+    title: "Budget moved",
+    body: "bizOS raised daily spend within your cap.",
     time: "1h ago",
     status: "amber",
   },

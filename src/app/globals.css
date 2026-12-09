@@ -2382,8 +2382,6 @@ h4 {
   line-height: 1.2;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .landing-phone-band__notification-text {

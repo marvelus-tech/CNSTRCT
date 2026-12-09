@@ -71,9 +71,9 @@ Hero, How it works (`LandingFoundingTeam`), Always on, **Phone updates** (`Landi
 | Phone updates eyebrow | From your phone |
 | Phone updates H2 | Run a new business from your phone. |
 | Phone updates lead | bizOS keeps the work moving while you are away. Updates land like phone alerts when outreach, content, and spend shift. |
-| Phone alert 1 | **12 local shops contacted** — Outreach drafts are ready for your sign-off. |
-| Phone alert 2 | **Your post is live** — Social post published on the schedule you approved. |
-| Phone alert 3 | **Ad spend nudged up** — bizOS raised daily budget within your cap. |
+| Phone alert 1 | **12 shops contacted** — Outreach drafts ready for your sign-off. |
+| Phone alert 2 | **Post is live** — Published on the schedule you approved. |
+| Phone alert 3 | **Budget moved** — bizOS raised daily spend within your cap. |
 | Connectors H2 | All your favorite tools, accessible to your biz |
 | Steps section | **How it works** (`h2` Match, then start.); Custom Business / Start your business |
 | FAQ eyebrow | FAQ |
