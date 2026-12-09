@@ -4,7 +4,6 @@ import { useCallback, useRef } from "react";
 import {
   CalendarClock,
   ClipboardList,
-  MessageCircle,
   Monitor,
   Pin,
   Plug2,
@@ -22,12 +21,10 @@ import {
   workspaceOpsTabId,
 } from "@/components/workspace/workspace-tabs";
 
-export type WorkspaceView = "chat" | WorkspaceOpsTab;
-
-export const WORKSPACE_RAIL_TAB_ORDER: WorkspaceView[] = ["chat", ...OPS_TAB_ORDER];
+export const WORKSPACE_OPS_TAB_ORDER = OPS_TAB_ORDER;
 
 export const WORKSPACE_CHAT_PANEL_ID = "workspace-chat-panel";
-export const WORKSPACE_CHAT_TAB_ID = "workspace-icon-chat-tab";
+export const WORKSPACE_CHAT_FAB_ID = "workspace-chat-fab";
 
 const OPS_ICONS: Record<WorkspaceOpsTab, LucideIcon> = {
   connections: Plug2,
@@ -57,40 +54,38 @@ function opsAriaLabel(tab: WorkspaceOpsTab, desk: DeskPayload): string {
   return `${base}, ${badge} ${noun}`;
 }
 
-/** Horizontal workspace section tabs (chat + ops). */
+/** Ops section tabs in the workspace header (circular outline buttons). */
 export function WorkspaceIconRail({
-  view,
+  activeTab,
   onChange,
   desk,
 }: {
-  view: WorkspaceView;
-  onChange: (view: WorkspaceView) => void;
+  activeTab: WorkspaceOpsTab;
+  onChange: (tab: WorkspaceOpsTab) => void;
   desk: DeskPayload;
 }) {
   const tablistRef = useRef<HTMLDivElement>(null);
 
-  const focusTab = useCallback((tab: WorkspaceView) => {
-    const id = tab === "chat" ? WORKSPACE_CHAT_TAB_ID : workspaceOpsTabId(tab);
-    tablistRef.current?.querySelector<HTMLButtonElement>(`#${id}`)?.focus();
+  const focusTab = useCallback((tab: WorkspaceOpsTab) => {
+    tablistRef.current?.querySelector<HTMLButtonElement>(`#${workspaceOpsTabId(tab)}`)?.focus();
   }, []);
 
   function onKeyDown(event: React.KeyboardEvent) {
-    const index = WORKSPACE_RAIL_TAB_ORDER.indexOf(view);
+    const index = OPS_TAB_ORDER.indexOf(activeTab);
     if (index < 0) return;
-    let next: WorkspaceView | null = null;
+    let next: WorkspaceOpsTab | null = null;
     switch (event.key) {
       case "ArrowRight":
-        next = WORKSPACE_RAIL_TAB_ORDER[(index + 1) % WORKSPACE_RAIL_TAB_ORDER.length]!;
+        next = OPS_TAB_ORDER[(index + 1) % OPS_TAB_ORDER.length]!;
         break;
       case "ArrowLeft":
-        next =
-          WORKSPACE_RAIL_TAB_ORDER[(index - 1 + WORKSPACE_RAIL_TAB_ORDER.length) % WORKSPACE_RAIL_TAB_ORDER.length]!;
+        next = OPS_TAB_ORDER[(index - 1 + OPS_TAB_ORDER.length) % OPS_TAB_ORDER.length]!;
         break;
       case "Home":
-        next = WORKSPACE_RAIL_TAB_ORDER[0]!;
+        next = OPS_TAB_ORDER[0]!;
         break;
       case "End":
-        next = WORKSPACE_RAIL_TAB_ORDER[WORKSPACE_RAIL_TAB_ORDER.length - 1]!;
+        next = OPS_TAB_ORDER[OPS_TAB_ORDER.length - 1]!;
         break;
       default:
         return;
@@ -101,64 +96,42 @@ export function WorkspaceIconRail({
   }
 
   return (
-    <div className="workspace-icon-rail__track border-b border-border bg-muted/30 px-2 pb-2 pt-2 md:px-3">
-      <div className="workspace-icon-rail__cluster min-w-0 flex-1">
-        <div
-          ref={tablistRef}
-          role="tablist"
-          aria-label="Workspace"
-          aria-orientation="horizontal"
-          className="workspace-icon-rail"
-          onKeyDown={onKeyDown}
-        >
-          {WORKSPACE_RAIL_TAB_ORDER.map((tab) => {
-            if (tab === "chat") {
-              const selected = view === "chat";
-              return (
-                <button
-                  key="chat"
-                  type="button"
-                  role="tab"
-                  id={WORKSPACE_CHAT_TAB_ID}
-                  aria-selected={selected}
-                  aria-controls={WORKSPACE_CHAT_PANEL_ID}
-                  tabIndex={selected ? 0 : -1}
-                  aria-label="Chat"
-                  onClick={() => onChange("chat")}
-                  className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
-                >
-                  <MessageCircle className="size-5 shrink-0" aria-hidden />
-                </button>
-              );
-            }
-
-            const selected = view === tab;
-            const badge = opsTabBadge(tab, desk);
-            const Icon = OPS_ICONS[tab];
-            return (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                id={workspaceOpsTabId(tab)}
-                aria-selected={selected}
-                aria-controls={workspaceOpsPanelId(tab)}
-                tabIndex={selected ? 0 : -1}
-                aria-label={opsAriaLabel(tab, desk)}
-                onClick={() => onChange(tab)}
-                className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
-              >
-                <Icon className="size-5 shrink-0" aria-hidden />
-                {badge !== null ? (
-                  <span className="workspace-icon-tab-badge" aria-hidden>
-                    {badge > 9 ? "9+" : badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+    <div
+      ref={tablistRef}
+      role="tablist"
+      aria-label="Workspace"
+      aria-orientation="horizontal"
+      className="workspace-header-ops workspace-icon-rail"
+      onKeyDown={onKeyDown}
+    >
+      {OPS_TAB_ORDER.map((tab) => {
+        const selected = activeTab === tab;
+        const badge = opsTabBadge(tab, desk);
+        const Icon = OPS_ICONS[tab];
+        const label = OPS_LABELS[tab];
+        return (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            id={workspaceOpsTabId(tab)}
+            aria-selected={selected}
+            aria-controls={workspaceOpsPanelId(tab)}
+            tabIndex={selected ? 0 : -1}
+            aria-label={opsAriaLabel(tab, desk)}
+            title={label}
+            onClick={() => onChange(tab)}
+            className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
+          >
+            <Icon className="size-5 shrink-0" aria-hidden />
+            {badge !== null ? (
+              <span className="workspace-icon-tab-badge" aria-hidden>
+                {badge > 9 ? "9+" : badge}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
     </div>
   );
 }
