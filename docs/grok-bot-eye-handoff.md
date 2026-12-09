@@ -14,10 +14,13 @@
 | Left | 17.47 | 16.51 | 6.75 | 21.93 | 3.37 | **25.2** 20.845 27.475 |
 | Right | 35.44 | 20.75 | 10.23 | 21.29 | 5.11 | **26.66** 40.555 31.395 |
 
-Markup pattern:
+Markup pattern (faithful render — **rotate on `<g>`, not on `<rect>`**):
 ```xml
-<rect x="…" y="…" width="…" height="…" rx="…" transform="rotate(deg rotateCx rotateCy)" />
+<g transform="rotate(deg rotateCx rotateCy)">
+  <rect x="…" y="…" width="…" height="…" rx="…" />
+</g>
 ```
+Blink/expression: scale **height** only; `x`, `width`, `rx`, and `g` rotate fixed; `y = rotateCy - height/2`.
 
 Right pill ~**1.52×** wider; left higher and nearer rim.
 

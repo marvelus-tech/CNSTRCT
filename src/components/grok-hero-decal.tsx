@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import {
   GROK_MARK_DISC,
   GROK_MARK_EYES,
-  grokMarkEyeAtHeight,
-  grokMarkEyeTransform,
+  grokMarkEyeGroupTransform,
+  grokMarkEyeRectAtHeight,
 } from "@/lib/grok-mark-spec";
 
 type GrokHeroDecalProps = {
@@ -41,18 +41,18 @@ export function GrokHeroDecal({
             fill="white"
           />
           {GROK_MARK_EYES.map((eye) => {
-            const geom = grokMarkEyeAtHeight(eye, eye.height);
+            const geom = grokMarkEyeRectAtHeight(eye, eye.height);
             return (
-              <rect
-                key={eye.side}
-                x={geom.x}
-                y={geom.y}
-                width={geom.width}
-                height={geom.height}
-                rx={geom.rx}
-                fill="black"
-                transform={grokMarkEyeTransform(eye)}
-              />
+              <g key={eye.side} transform={grokMarkEyeGroupTransform(eye)}>
+                <rect
+                  x={geom.x}
+                  y={geom.y}
+                  width={geom.width}
+                  height={geom.height}
+                  rx={geom.rx}
+                  fill="black"
+                />
+              </g>
             );
           })}
         </mask>
