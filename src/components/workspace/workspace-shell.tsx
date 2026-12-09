@@ -182,7 +182,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   return (
     <div
-      className="workspace-shell flex flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]"
+      className="workspace-shell flex min-h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]"
       data-workspace-scroll-mode="page"
     >
       <header className="z-10 shrink-0 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
@@ -262,6 +262,10 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
         </div>
       </div>
 
+      {error ? <p className="px-4 pb-4 text-sm text-danger md:px-8">{error}</p> : null}
+
+      <SiteFooter className="mt-auto shrink-0" />
+
       <button
         ref={chatFabRef}
         type="button"
@@ -310,8 +314,6 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           />
         </div>
       </aside>
-
-      {error ? <p className="px-4 pb-4 text-sm text-danger md:px-8">{error}</p> : null}
     </div>
   );
 }
