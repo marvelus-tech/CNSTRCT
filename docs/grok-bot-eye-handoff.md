@@ -1,39 +1,35 @@
-# Grok bot eye handoff (authoritative)
+# Grok mark spec (authoritative)
 
-Source: `/cursor/stores/self/media/grokbot-reference/authoritative-eye-ref.jpg` (not the orange grid capture). Use for **all** `GrokBotFace` instances.
+**Single module:** `src/lib/grok-mark-spec.ts` — used by `GrokBotFace`, `GrokHeroDecal`, tests, proof scripts.
 
-## Resting eye geometry (viewBox 0–100, disc r=50 at 50,50)
+## viewBox `0 0 100 100`
 
-| Constant | Value |
-|----------|-------|
-| `GROK_EYE_TILT_DEG` | **28** |
-| `GROK_EYE_REST.outer` (screen-left, shorter) | **cx 20, cy 34, width 8, height 15** |
-| `GROK_EYE_REST.inner` (screen-right, ~1.5× taller) | **cx 32, cy 38, width 8, height 23** |
+### Disc
+- `<circle cx="50" cy="50" r="46" />` (not r=50)
 
-Pills: rounded rects, `rx = width/2`. **Different heights required** — do not use a single shared `GROK_EYE_HEIGHT`.
+### Eyes (asymmetric — do not equalize width)
 
-### Geometry notes
+| Side | x | y | w | h | rx | rotate(deg cx cy) |
+|------|---|---|---|---|----|-------------------|
+| Left | 17.47 | 16.51 | 6.75 | 21.93 | 3.37 | **25.2** 20.845 27.475 |
+| Right | 35.44 | 20.75 | 10.23 | 21.29 | 5.11 | **26.66** 40.555 31.395 |
 
-- Shared **28°** clockwise tilt from vertical; long axes parallel.
-- Outer pill: shorter, **higher** (smaller `cy`), closer to top-left rim.
-- Inner pill: longer, **lower** (larger `cy`), more interior.
-- Gap between pills ≈ one pill width at rest.
-- Blink and squint/wide scale **height only** per pill (width fixed).
+Markup pattern:
+```xml
+<rect x="…" y="…" width="…" height="…" rx="…" transform="rotate(deg rotateCx rotateCy)" />
+```
 
-## Gaze at rest
+Right pill ~**1.52×** wider; left higher and nearer rim.
 
-`lookBias="left"`: eyes group `translate(0, 0)`. Gaze wander is **off** until overlay QA passes.
+### Ink disc shading
+- Body radial: **cx 34% cy 30% r 78%**
+- Paper highlight: **cx 68% cy 72% r 48%**
+- Eye fill paper: **`#f6f4ef`** (`--grok-mark-paper`)
 
-## Wrong reference
+### Hero decal (`GrokHeroDecal`)
+White disc + `<mask>` with eye rects as **black** holes (same geometry).
 
-Avoid merged symmetric blob: `prod-wrong-eye.png`. Do not use 45° / 9×17 symmetric handoff.
+### Animation (GrokBotFace)
+Expressions scale **height only** per eye; `x`, `width`, `rx`, and `rotate(…)` fixed; `y` recenters on `rotateCy`.
 
-## Tests
-
-`grokEyeBounds()` in `grok-bot-face.tsx`: asymmetric heights, tilt 28, upper-left quadrant, rim insets.
-
-## Proof overlay
-
-`scripts/grok-eye-asymmetric-proof.mjs` → `/opt/cursor/artifacts/grok-eye-asymmetric-proof.png`
-
-Updated: 10 Dec 2026
+Updated: 10 Dec 2026 — authoritative mark replaces symmetric pill handoff.
