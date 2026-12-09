@@ -1359,7 +1359,22 @@ h4 {
   mix-blend-mode: soft-light;
 }
 
+.grok-bot-face__disc-rim {
+  pointer-events: none;
+}
+
 .grok-bot-face__eye {
+  fill: #fff;
+}
+
+/* Light gray body: dark capsules read better than white on mid-gray */
+.grok-bot-face--tone-gray-mid .grok-bot-face__eye {
+  fill: #12151a;
+}
+
+.grok-bot-face--tone-orange .grok-bot-face__eye,
+.grok-bot-face--tone-green .grok-bot-face__eye,
+.grok-bot-face--tone-purple .grok-bot-face__eye {
   fill: #fff;
 }
 

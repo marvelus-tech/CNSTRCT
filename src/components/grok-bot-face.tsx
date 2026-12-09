@@ -6,15 +6,21 @@ import { cn } from "@/lib/utils";
 type LookBias = "left" | "right" | "up";
 type ExpressionMode = "normal" | "wide" | "squint" | "focus" | "tilt";
 
-export type GrokBotTone = "orange" | "green" | "gray-dark" | "gray-mid" | "purple";
+export type GrokBotTone = "orange" | "green" | "purple" | "gray-dark" | "gray-mid";
 
-export const GROK_BOT_TONES = [
-  "orange",
-  "green",
-  "gray-dark",
-  "gray-mid",
-  "purple",
-] as const satisfies readonly GrokBotTone[];
+export const GROK_BOT_TONES = ["orange", "green", "purple", "gray-dark", "gray-mid"] as const satisfies readonly GrokBotTone[];
+
+/** Diagonal pill tilt — ~30–35° clockwise from vertical (reference gaze). */
+export const GROK_EYE_TILT_DEG = 33;
+export const GROK_EYE_WIDTH = 9;
+
+/** Resting pill centers in viewBox 0–100; upper-left quadrant, inner brow above outer. */
+export const GROK_EYE_REST = {
+  /** Outer (screen-left): near rim, lower — bottom reads near horizontal midline. */
+  outer: { cx: 19, cy: 42 },
+  /** Inner (screen-right): nearer vertical center, higher — ~one pill width gap from outer. */
+  inner: { cx: 31, cy: 27 },
+} as const;
 
 type GrokBotFaceProps = {
   size?: number;
@@ -50,19 +56,19 @@ function toneGradientStops(tone: GrokBotTone): {
         rim: "var(--grok-bot-green-rim)",
         highlight: "var(--grok-bot-green-highlight)",
       };
-    case "gray-mid":
-      return {
-        sheen: "var(--grok-bot-gray-mid-sheen)",
-        base: "var(--grok-bot-gray-mid-base)",
-        rim: "var(--grok-bot-gray-mid-rim)",
-        highlight: "var(--grok-bot-gray-mid-highlight)",
-      };
     case "purple":
       return {
         sheen: "var(--grok-bot-purple-sheen)",
         base: "var(--grok-bot-purple-base)",
         rim: "var(--grok-bot-purple-rim)",
         highlight: "var(--grok-bot-purple-highlight)",
+      };
+    case "gray-mid":
+      return {
+        sheen: "var(--grok-bot-gray-mid-sheen)",
+        base: "var(--grok-bot-gray-mid-base)",
+        rim: "var(--grok-bot-gray-mid-rim)",
+        highlight: "var(--grok-bot-gray-mid-highlight)",
       };
     case "gray-dark":
     default:
@@ -83,25 +89,43 @@ function seededUnit(seed: number, salt: number): number {
 function biasGaze(bias: LookBias): { x: number; y: number } {
   switch (bias) {
     case "left":
-      return { x: -6, y: 0 };
+      return { x: -2.5, y: -2 };
     case "right":
-      return { x: 6, y: 0 };
+      return { x: 3, y: -1 };
     case "up":
-      return { x: 0, y: -5 };
+      return { x: -1.5, y: -4 };
   }
 }
 
 function eyeMetrics(mode: ExpressionMode): { height: number; gap: number } {
   switch (mode) {
     case "wide":
-      return { height: 22, gap: 18 };
+      return { height: 22, gap: 16 };
     case "squint":
-      return { height: 10, gap: 18 };
+      return { height: 9, gap: 16 };
     case "focus":
-      return { height: 16, gap: 13 };
+      return { height: 15, gap: 11 };
+    case "tilt":
+      return { height: 16, gap: 17 };
     default:
-      return { height: 16, gap: 18 };
+      return { height: 18, gap: 16 };
   }
+}
+
+/** Upper-left capsules: fixed rest pose; gap nudges inner pill only for expressions. */
+function eyeSlots(gap: number): {
+  left: { x: number; y: number };
+  right: { x: number; y: number };
+} {
+  const baseGap = 16;
+  const spread = (gap - baseGap) * 0.4;
+  return {
+    left: { x: GROK_EYE_REST.outer.cx, y: GROK_EYE_REST.outer.cy },
+    right: {
+      x: GROK_EYE_REST.inner.cx + spread * 0.5,
+      y: GROK_EYE_REST.inner.cy - spread * 0.35,
+    },
+  };
 }
 
 export function GrokBotFace({
@@ -119,7 +143,9 @@ export function GrokBotFace({
   const reactId = useId().replace(/:/g, "");
   const bodyGradientId = `${reactId}-grok-body`;
   const highlightGradientId = `${reactId}-grok-highlight`;
+  const rimGradientId = `${reactId}-grok-rim`;
   const shadowFilterId = `${reactId}-grok-shadow`;
+  const eyeRecessFilterId = `${reactId}-grok-eye-recess`;
   const stops = toneGradientStops(tone);
 
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -229,9 +255,10 @@ export function GrokBotFace({
 
   const { height, gap } = eyeMetrics(expression);
   const scaledHeight = Math.max(1.5, height * blinkScale);
-  const eyeY = 50 - scaledHeight / 2;
+  const slots = eyeSlots(gap);
   const bodyFill = `url(#${bodyGradientId})`;
   const highlightFill = `url(#${highlightGradientId})`;
+  const rimStroke = `url(#${rimGradientId})`;
 
   return (
     <div
@@ -243,6 +270,7 @@ export function GrokBotFace({
         transform: `rotate(${headTilt}deg)`,
       }}
       data-grok-tone={tone}
+      data-grok-eye-layout="upper-left"
     >
       <svg
         width={size}
@@ -256,6 +284,9 @@ export function GrokBotFace({
           <filter id={shadowFilterId} x="-15%" y="-10%" width="130%" height="140%">
             <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodOpacity="0.12" />
           </filter>
+          <filter id={eyeRecessFilterId} x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="0.6" stdDeviation="0.35" floodColor="#000" floodOpacity="0.28" />
+          </filter>
           <radialGradient id={bodyGradientId} cx="32%" cy="28%" r="78%">
             <stop offset="0%" stopColor={stops.sheen} />
             <stop offset="52%" stopColor={stops.base} />
@@ -265,6 +296,11 @@ export function GrokBotFace({
             <stop offset="0%" stopColor={stops.highlight} stopOpacity="0.32" />
             <stop offset="100%" stopColor={stops.rim} stopOpacity="0" />
           </radialGradient>
+          <linearGradient id={rimGradientId} x1="18%" y1="12%" x2="88%" y2="92%">
+            <stop offset="0%" stopColor={stops.sheen} stopOpacity="0.55" />
+            <stop offset="42%" stopColor={stops.base} stopOpacity="0.08" />
+            <stop offset="100%" stopColor={stops.rim} stopOpacity="0.35" />
+          </linearGradient>
         </defs>
         <g filter={`url(#${shadowFilterId})`}>
           <circle cx="50" cy="50" r="50" className="grok-bot-face__disc" fill={bodyFill} />
@@ -275,24 +311,37 @@ export function GrokBotFace({
             className="grok-bot-face__disc grok-bot-face__disc-highlight"
             fill={highlightFill}
           />
+          <circle
+            cx="50"
+            cy="50"
+            r="49.2"
+            className="grok-bot-face__disc-rim"
+            fill="none"
+            stroke={rimStroke}
+            strokeWidth="1.1"
+          />
         </g>
         <g className="grok-bot-face__eyes" transform={`translate(${gaze.x} ${gaze.y})`}>
-          <rect
-            x={50 - gap / 2 - 5}
-            y={eyeY}
-            width={10}
-            height={scaledHeight}
-            rx={5}
-            className="grok-bot-face__eye"
-          />
-          <rect
-            x={50 + gap / 2 - 5}
-            y={eyeY}
-            width={10}
-            height={scaledHeight}
-            rx={5}
-            className="grok-bot-face__eye"
-          />
+          {(["left", "right"] as const).map((side) => {
+            const { x, y } = slots[side];
+            return (
+              <g
+                key={side}
+                className={`grok-bot-face__eye-slot grok-bot-face__eye-slot--${side}`}
+                transform={`translate(${x} ${y}) rotate(${GROK_EYE_TILT_DEG})`}
+              >
+                <rect
+                  x={-GROK_EYE_WIDTH / 2}
+                  y={-scaledHeight / 2}
+                  width={GROK_EYE_WIDTH}
+                  height={scaledHeight}
+                  rx={GROK_EYE_WIDTH / 2}
+                  className="grok-bot-face__eye"
+                  filter={`url(#${eyeRecessFilterId})`}
+                />
+              </g>
+            );
+          })}
         </g>
       </svg>
     </div>
