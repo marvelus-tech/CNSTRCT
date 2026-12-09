@@ -10,17 +10,139 @@ export type GrokBotTone = "orange" | "green" | "purple" | "gray-dark" | "gray-mi
 
 export const GROK_BOT_TONES = ["orange", "green", "purple", "gray-dark", "gray-mid"] as const satisfies readonly GrokBotTone[];
 
-/** Diagonal pill tilt — ~30–35° clockwise from vertical (reference gaze). */
-export const GROK_EYE_TILT_DEG = 33;
+/** Diagonal pill tilt — ~26° clockwise from vertical (reference gaze). */
+export const GROK_EYE_TILT_DEG = 26;
 export const GROK_EYE_WIDTH = 9;
+/** Resting pill length ≈28% of 100-unit disc diameter; aspect ~1:3.1 */
+export const GROK_EYE_HEIGHT_REST = 28;
 
-/** Resting pill centers in viewBox 0–100; upper-left quadrant, inner brow above outer. */
+/** Resting pill centers in viewBox 0–100; upper-left quadrant, inner brow slightly above outer. */
 export const GROK_EYE_REST = {
-  /** Outer (screen-left): near rim, lower — bottom reads near horizontal midline. */
-  outer: { cx: 19, cy: 42 },
-  /** Inner (screen-right): nearer vertical center, higher — ~one pill width gap from outer. */
-  inner: { cx: 31, cy: 27 },
+  /** Outer (screen-left): near left rim, lower in the quadrant. */
+  outer: { cx: 21, cy: 40 },
+  /** Inner (screen-right): toward vertical center, modestly higher than outer. */
+  inner: { cx: 29, cy: 36 },
 } as const;
+
+export type GrokEyeAabb = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+};
+
+export type GrokEyeBounds = {
+  outer: GrokEyeAabb;
+  inner: GrokEyeAabb;
+  /** Smallest disc-edge clearance among all pill corners (disc r=50 at 50,50). */
+  minDiscEdgeInset: number;
+  /** Leftmost pill corner vs circle chord at that y (outer pill). */
+  outerLeftRimInset: number;
+  /** Top of outer pill AABB vs disc top (y=0). */
+  outerTopRimInset: number;
+};
+
+function circleLeftChordX(y: number): number {
+  const dy = y - 50;
+  const inner = 50 * 50 - dy * dy;
+  if (inner <= 0) return 50;
+  return 50 - Math.sqrt(inner);
+}
+
+function rotatedPillAabb(
+  cx: number,
+  cy: number,
+  width: number,
+  height: number,
+  tiltDeg: number,
+): GrokEyeAabb {
+  const rad = (tiltDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const hw = width / 2;
+  const hh = height / 2;
+  const localCorners: [number, number][] = [
+    [-hw, -hh],
+    [hw, -hh],
+    [hw, hh],
+    [-hw, hh],
+  ];
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const [lx, ly] of localCorners) {
+    const x = cx + lx * cos - ly * sin;
+    const y = cy + lx * sin + ly * cos;
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+function discEdgeInsetAt(x: number, y: number): number {
+  const dist = Math.hypot(x - 50, y - 50);
+  return 50 - dist;
+}
+
+function pillCorners(width: number, height: number, cx: number, cy: number, tiltDeg: number): [number, number][] {
+  const rad = (tiltDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const hw = width / 2;
+  const hh = height / 2;
+  return [
+    [-hw, -hh],
+    [hw, -hh],
+    [hw, hh],
+    [-hw, hh],
+  ].map(([lx, ly]) => [cx + lx * cos - ly * sin, cy + lx * sin + ly * cos] as [number, number]);
+}
+
+/** Axis-aligned bounds after rotate(tilt) — for layout tests and reference calibration. */
+export function grokEyeBounds(
+  height = GROK_EYE_HEIGHT_REST,
+  tiltDeg = GROK_EYE_TILT_DEG,
+): GrokEyeBounds {
+  const outer = rotatedPillAabb(
+    GROK_EYE_REST.outer.cx,
+    GROK_EYE_REST.outer.cy,
+    GROK_EYE_WIDTH,
+    height,
+    tiltDeg,
+  );
+  const inner = rotatedPillAabb(
+    GROK_EYE_REST.inner.cx,
+    GROK_EYE_REST.inner.cy,
+    GROK_EYE_WIDTH,
+    height,
+    tiltDeg,
+  );
+
+  const outerCorners = pillCorners(
+    GROK_EYE_WIDTH,
+    height,
+    GROK_EYE_REST.outer.cx,
+    GROK_EYE_REST.outer.cy,
+    tiltDeg,
+  );
+  const innerCorners = pillCorners(
+    GROK_EYE_WIDTH,
+    height,
+    GROK_EYE_REST.inner.cx,
+    GROK_EYE_REST.inner.cy,
+    tiltDeg,
+  );
+  const allCorners = [...outerCorners, ...innerCorners];
+  const minDiscEdgeInset = Math.min(...allCorners.map(([x, y]) => discEdgeInsetAt(x, y)));
+
+  const outerLeftRimInset = outer.minX - circleLeftChordX(outer.minY);
+  const outerTopRimInset = outer.minY;
+
+  return { outer, inner, minDiscEdgeInset, outerLeftRimInset, outerTopRimInset };
+}
 
 type GrokBotFaceProps = {
   size?: number;
@@ -89,43 +211,28 @@ function seededUnit(seed: number, salt: number): number {
 function biasGaze(bias: LookBias): { x: number; y: number } {
   switch (bias) {
     case "left":
-      return { x: -2.5, y: -2 };
+      return { x: -1, y: -0.6 };
     case "right":
-      return { x: 3, y: -1 };
+      return { x: 1.2, y: -0.4 };
     case "up":
-      return { x: -1.5, y: -4 };
+      return { x: -0.6, y: -1.5 };
   }
 }
 
-function eyeMetrics(mode: ExpressionMode): { height: number; gap: number } {
+/** Expression affects pill height only; centers stay at GROK_EYE_REST. */
+function expressionEyeHeight(mode: ExpressionMode): number {
   switch (mode) {
     case "wide":
-      return { height: 22, gap: 16 };
+      return GROK_EYE_HEIGHT_REST + 4;
     case "squint":
-      return { height: 9, gap: 16 };
+      return 10;
     case "focus":
-      return { height: 15, gap: 11 };
+      return GROK_EYE_HEIGHT_REST - 2;
     case "tilt":
-      return { height: 16, gap: 17 };
+      return GROK_EYE_HEIGHT_REST - 1;
     default:
-      return { height: 18, gap: 16 };
+      return GROK_EYE_HEIGHT_REST;
   }
-}
-
-/** Upper-left capsules: fixed rest pose; gap nudges inner pill only for expressions. */
-function eyeSlots(gap: number): {
-  left: { x: number; y: number };
-  right: { x: number; y: number };
-} {
-  const baseGap = 16;
-  const spread = (gap - baseGap) * 0.4;
-  return {
-    left: { x: GROK_EYE_REST.outer.cx, y: GROK_EYE_REST.outer.cy },
-    right: {
-      x: GROK_EYE_REST.inner.cx + spread * 0.5,
-      y: GROK_EYE_REST.inner.cy - spread * 0.35,
-    },
-  };
 }
 
 export function GrokBotFace({
@@ -145,7 +252,6 @@ export function GrokBotFace({
   const highlightGradientId = `${reactId}-grok-highlight`;
   const rimGradientId = `${reactId}-grok-rim`;
   const shadowFilterId = `${reactId}-grok-shadow`;
-  const eyeRecessFilterId = `${reactId}-grok-eye-recess`;
   const stops = toneGradientStops(tone);
 
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -242,8 +348,8 @@ export function GrokBotFace({
     tickRef.current = window.setInterval(() => {
       if (!inViewRef.current) return;
       const t = performance.now() / 1000;
-      const wanderX = Math.sin(t * 0.65 + phase) * 2.2;
-      const wanderY = Math.cos(t * 0.48 + phase + seed) * 1.6;
+      const wanderX = Math.sin(t * 0.65 + phase) * 0.9;
+      const wanderY = Math.cos(t * 0.48 + phase + seed) * 0.65;
       setGaze({ x: base.x + wanderX, y: base.y + wanderY });
     }, 48);
 
@@ -253,9 +359,8 @@ export function GrokBotFace({
     return clearTimers;
   }, [reducedMotion, seed, lookBias]);
 
-  const { height, gap } = eyeMetrics(expression);
-  const scaledHeight = Math.max(1.5, height * blinkScale);
-  const slots = eyeSlots(gap);
+  const eyeHeight = expressionEyeHeight(expression);
+  const scaledHeight = Math.max(1.5, eyeHeight * blinkScale);
   const bodyFill = `url(#${bodyGradientId})`;
   const highlightFill = `url(#${highlightGradientId})`;
   const rimStroke = `url(#${rimGradientId})`;
@@ -283,9 +388,6 @@ export function GrokBotFace({
         <defs>
           <filter id={shadowFilterId} x="-15%" y="-10%" width="130%" height="140%">
             <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodOpacity="0.12" />
-          </filter>
-          <filter id={eyeRecessFilterId} x="-40%" y="-40%" width="180%" height="180%">
-            <feDropShadow dx="0" dy="0.6" stdDeviation="0.35" floodColor="#000" floodOpacity="0.28" />
           </filter>
           <radialGradient id={bodyGradientId} cx="32%" cy="28%" r="78%">
             <stop offset="0%" stopColor={stops.sheen} />
@@ -322,26 +424,27 @@ export function GrokBotFace({
           />
         </g>
         <g className="grok-bot-face__eyes" transform={`translate(${gaze.x} ${gaze.y})`}>
-          {(["left", "right"] as const).map((side) => {
-            const { x, y } = slots[side];
-            return (
-              <g
-                key={side}
-                className={`grok-bot-face__eye-slot grok-bot-face__eye-slot--${side}`}
-                transform={`translate(${x} ${y}) rotate(${GROK_EYE_TILT_DEG})`}
-              >
-                <rect
-                  x={-GROK_EYE_WIDTH / 2}
-                  y={-scaledHeight / 2}
-                  width={GROK_EYE_WIDTH}
-                  height={scaledHeight}
-                  rx={GROK_EYE_WIDTH / 2}
-                  className="grok-bot-face__eye"
-                  filter={`url(#${eyeRecessFilterId})`}
-                />
-              </g>
-            );
-          })}
+          {(
+            [
+              { side: "left" as const, ...GROK_EYE_REST.outer },
+              { side: "right" as const, ...GROK_EYE_REST.inner },
+            ] as const
+          ).map(({ side, cx, cy }) => (
+            <g
+              key={side}
+              className={`grok-bot-face__eye-slot grok-bot-face__eye-slot--${side}`}
+              transform={`translate(${cx} ${cy}) rotate(${GROK_EYE_TILT_DEG})`}
+            >
+              <rect
+                x={-GROK_EYE_WIDTH / 2}
+                y={-scaledHeight / 2}
+                width={GROK_EYE_WIDTH}
+                height={scaledHeight}
+                rx={GROK_EYE_WIDTH / 2}
+                className="grok-bot-face__eye"
+              />
+            </g>
+          ))}
         </g>
       </svg>
     </div>
