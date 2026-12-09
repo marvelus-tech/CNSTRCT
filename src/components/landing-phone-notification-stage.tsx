@@ -14,49 +14,54 @@ type LandingPhoneNotificationStageProps = {
 
 function NotificationCard({
   item,
-  className,
+  active,
   entering,
+  stacked,
 }: {
   item: LandingPhoneNotification;
-  className?: string;
+  active: boolean;
   entering?: boolean;
+  stacked: boolean;
 }) {
   return (
     <li
       className={cn(
         "landing-phone-band__notification",
-        entering && "landing-phone-band__notification--enter",
-        className,
+        active && "landing-phone-band__notification--active",
+        entering && active && "landing-phone-band__notification--enter",
+        stacked && "landing-phone-band__notification--stacked",
       )}
+      aria-hidden={stacked ? undefined : !active}
     >
-      {item.status ? (
-        <span
-          className={cn(
-            "landing-phone-band__status-dot",
-            item.status === "amber" && "landing-phone-band__status-dot--amber",
-          )}
-          aria-hidden
-        />
-      ) : null}
       <div className="landing-phone-band__notification-inner">
-        <div className="landing-phone-band__notification-meta">
-          <span className="landing-phone-band__app-label">bizOS</span>
-          <time className="landing-phone-band__notification-time">{item.time}</time>
-        </div>
-        <div className="landing-phone-band__notification-body">
+        {item.status ? (
+          <span
+            className={cn(
+              "landing-phone-band__status-dot",
+              item.status === "amber" && "landing-phone-band__status-dot--amber",
+            )}
+            aria-hidden
+          />
+        ) : null}
+
+        <div className="landing-phone-band__notification-grid">
           <span className="landing-phone-band__notification-icon" aria-hidden>
             <Image
               src={HERO_COMPUTER_SRC}
               alt=""
-              width={40}
-              height={40}
+              width={32}
+              height={32}
               className="landing-phone-band__notification-icon-img"
             />
           </span>
-          <div className="landing-phone-band__notification-copy">
-            <p className="landing-phone-band__notification-title">{item.title}</p>
-            <p className="landing-phone-band__notification-text">{item.body}</p>
+
+          <div className="landing-phone-band__notification-top">
+            <span className="landing-phone-band__app-label">bizOS</span>
+            <time className="landing-phone-band__notification-time">{item.time}</time>
           </div>
+
+          <p className="landing-phone-band__notification-title">{item.title}</p>
+          <p className="landing-phone-band__notification-text">{item.body}</p>
         </div>
       </div>
     </li>
@@ -68,11 +73,9 @@ export function LandingPhoneNotificationStage({
 }: LandingPhoneNotificationStageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
-  const [rotateIndex, setRotateIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(true);
   const [entering, setEntering] = useState(false);
-
-  const [first, second] = notifications;
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -97,11 +100,11 @@ export function LandingPhoneNotificationStage({
   }, []);
 
   useEffect(() => {
-    if (!inView || reducedMotion || notifications.length < 3) return undefined;
+    if (!inView || reducedMotion || notifications.length < 2) return undefined;
 
     const tick = () => {
       setEntering(true);
-      setRotateIndex((i) => (i + 1) % notifications.length);
+      setActiveIndex((i) => (i + 1) % notifications.length);
       window.setTimeout(() => setEntering(false), 520);
     };
 
@@ -109,7 +112,7 @@ export function LandingPhoneNotificationStage({
     return () => window.clearInterval(id);
   }, [inView, reducedMotion, notifications.length]);
 
-  const activeThird = notifications[rotateIndex] ?? notifications[0]!;
+  const stacked = reducedMotion;
 
   return (
     <div
@@ -117,62 +120,55 @@ export function LandingPhoneNotificationStage({
       className="landing-phone-band__stage-wrap"
       data-testid="phone-notification-stage"
     >
-      <svg
-        className="landing-phone-band__phone"
-        viewBox="0 0 220 440"
-        aria-hidden
-        data-testid="phone-notification-outline"
-      >
-        <rect
-          x="4"
-          y="4"
-          width="212"
-          height="432"
-          rx="32"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-        <line
-          x1="88"
-          y1="28"
-          x2="132"
-          y2="28"
-          stroke="currentColor"
-          strokeWidth="4"
-          strokeLinecap="round"
-          opacity="0.55"
-        />
-      </svg>
+      <div className="landing-phone-band__phone-device">
+        <svg
+          className="landing-phone-band__phone"
+          viewBox="0 0 220 440"
+          aria-hidden
+          data-testid="phone-notification-outline"
+        >
+          <rect
+            x="4"
+            y="4"
+            width="212"
+            height="432"
+            rx="32"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+          />
+          <line
+            x1="88"
+            y1="28"
+            x2="132"
+            y2="28"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity="0.55"
+          />
+        </svg>
 
-      <ul className="landing-phone-band__stack" aria-label="Example bizOS phone alerts">
-        {reducedMotion ? (
-          notifications.map((item, index) => (
-            <NotificationCard key={item.id} item={item} className={`landing-phone-band__notification--slot-${index}`} />
-          ))
-        ) : (
-          <>
-            {first ? (
+        <div className="landing-phone-band__phone-screen">
+          <ul
+            className={cn(
+              "landing-phone-band__stack",
+              stacked ? "landing-phone-band__stack--static" : "landing-phone-band__stack--carousel",
+            )}
+            aria-label="Example bizOS phone alerts"
+          >
+            {notifications.map((item, index) => (
               <NotificationCard
-                item={first}
-                className="landing-phone-band__notification--slot-0"
+                key={item.id}
+                item={item}
+                stacked={stacked}
+                active={stacked || index === activeIndex}
+                entering={entering && index === activeIndex}
               />
-            ) : null}
-            {second ? (
-              <NotificationCard
-                item={second}
-                className="landing-phone-band__notification--slot-1"
-              />
-            ) : null}
-            <NotificationCard
-              key={activeThird.id}
-              item={activeThird}
-              className="landing-phone-band__notification--slot-2"
-              entering={entering}
-            />
-          </>
-        )}
-      </ul>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }
