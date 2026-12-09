@@ -579,19 +579,21 @@ h4 {
 
 /*
  * Hero primary CTA only. Matte black raised button:
- * flat fill, black rim, lighter strip on the top and left, darker strip on the bottom and right.
- * Strips are flat background layers so hover can lighten the fill without a gloss.
+ * flat fill, black rim, a 1px lighter strip on the top and left, a 1px darker strip on the bottom and right.
+ * Strips stay flat so hover can lighten the fill without a gloss.
  */
 .hero-primary-cta {
   --hero-cta-fill: #1a1a1a;
   --hero-cta-fill-hover: #282828;
   --hero-cta-light: #4a4a4a;
   --hero-cta-dark: #080808;
-  --hero-cta-bevel: 3px;
+  --hero-cta-bevel: 1px;
   box-sizing: border-box;
+  /* Beat the shared lg size so this one control can sit a little under 148x48. */
+  height: auto;
   min-width: 44px;
-  min-height: 48px;
-  padding: 0.8rem 1.35rem;
+  min-height: 44px;
+  padding: 0.55rem 1.85rem;
   border: 3px solid #000;
   border-radius: 0;
   background-color: var(--hero-cta-fill);
@@ -614,7 +616,7 @@ h4 {
   box-shadow: none;
   color: #fff;
   font-weight: 400;
-  font-size: 16px;
+  font-size: 15px;
   font-synthesis: none;
   line-height: 1;
   letter-spacing: 0;
