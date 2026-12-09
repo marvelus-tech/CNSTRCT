@@ -1,11 +1,13 @@
 import { ImageResponse } from "next/og";
-import { BRAND_HEX_PATH, BRAND_HEX_VIEWBOX } from "@/lib/brand-hex-path";
+import { FAVICON_APPLE_BACKGROUND, loadHeroComputerDataUrl } from "@/lib/favicon-computer";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-/** Black business hex on transparent — matches hero `.hero-brandmark__shape`. */
-export default function AppleIcon() {
+/** Beige hero computer on site card grey — matches the new tab favicon mark. */
+export default async function AppleIcon() {
+  const computerSrc = await loadHeroComputerDataUrl();
+
   return new ImageResponse(
     (
       <div
@@ -15,12 +17,17 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "transparent",
+          background: FAVICON_APPLE_BACKGROUND,
         }}
       >
-        <svg width="148" height="160" viewBox={BRAND_HEX_VIEWBOX}>
-          <path d={BRAND_HEX_PATH} fill="#000" />
-        </svg>
+        {/* 419×480 asset; height-led fit leaves margin on the square canvas. */}
+        <img
+          src={computerSrc}
+          alt=""
+          width={140}
+          height={160}
+          style={{ objectFit: "contain" }}
+        />
       </div>
     ),
     { ...size },
