@@ -148,6 +148,39 @@
   }
 }
 
+/* Nav, footer, and app chrome: computer cutout tucked against BizOS type. */
+.biz-os-computer-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  line-height: 1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  color: inherit;
+}
+
+.biz-os-computer-wordmark__icon {
+  display: block;
+  width: 1.28rem;
+  height: auto;
+  flex-shrink: 0;
+  margin-inline-end: -0.28rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+.biz-os-computer-wordmark__icon--footer {
+  width: 1.5rem;
+  margin-inline-end: -0.22rem;
+}
+
+.biz-os-computer-wordmark--footer {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
 .proof-chart-stroke-ai {
   stroke-width: var(--proof-chart-stroke-ai);
 }
@@ -732,7 +765,13 @@ h4 {
   --hero-computer-width: calc(var(--hero-hex-width) * 0.5);
   --hero-computer-height: calc(var(--hero-computer-width) * 480 / 419);
   --hero-hex-height: var(--hero-computer-height);
-  --hero-hex-descent: calc(var(--hero-hex-height) - 0.3 * var(--hero-cap-height) + 0.25rem);
+  --hero-hex-descent: calc(var(--hero-hex-height) - 0.44 * var(--hero-cap-height) + 0.15rem);
+}
+
+.hero-overlap-brand-stack--computer .hero-overlap-hex {
+  /* Pull the crockpot up under the wordmark so the mark reads as one unit. */
+  top: 82%;
+  left: 51.5%;
 }
 
 .hero-overlap-brand-stack--computer .hero-overlap-hex-spacer {
@@ -1079,7 +1118,7 @@ h4 {
   }
 
   .hero-overlap-brand-stack--computer {
-    --hero-hex-descent: calc(var(--hero-hex-height) - 0.31 * var(--hero-cap-height) + 0.25rem);
+    --hero-hex-descent: calc(var(--hero-hex-height) - 0.46 * var(--hero-cap-height) + 0.15rem);
   }
 
   .hero-overlap-hex-spacer {
@@ -1093,6 +1132,11 @@ h4 {
   .hero-overlap-hex {
     top: 69%;
   }
+
+  .hero-overlap-brand-stack--computer .hero-overlap-hex {
+    top: 77%;
+    left: 50.5%;
+  }
 }
 
 @media (min-width: 768px) {
@@ -1103,7 +1147,7 @@ h4 {
   }
 
   .hero-overlap-brand-stack--computer {
-    --hero-hex-descent: calc(var(--hero-hex-height) - 0.33 * var(--hero-cap-height) + 0.25rem);
+    --hero-hex-descent: calc(var(--hero-hex-height) - 0.48 * var(--hero-cap-height) + 0.15rem);
   }
 
   .hero-overlap-hex-spacer {
@@ -1116,6 +1160,11 @@ h4 {
 
   .hero-overlap-hex {
     top: 67%;
+  }
+
+  .hero-overlap-brand-stack--computer .hero-overlap-hex {
+    top: 75%;
+    left: 50%;
   }
 }
 
@@ -2021,15 +2070,25 @@ h4 {
   --flow-pill-d-glow: 0 0 0 1px rgba(40, 40, 45, 0.12), 0 4px 12px rgba(40, 40, 45, 0.08);
 }
 
+.operational-flow-lockup {
+  gap: 0.125rem;
+}
+
 .operational-flow-lockup__hex {
   display: block;
   width: 3.5rem;
   height: auto;
+  margin-inline-end: -0.15rem;
 }
 
 @media (min-width: 768px) {
+  .operational-flow-lockup {
+    gap: 0.1875rem;
+  }
+
   .operational-flow-lockup__hex {
     width: 4.25rem;
+    margin-inline-end: -0.2rem;
   }
 }
 

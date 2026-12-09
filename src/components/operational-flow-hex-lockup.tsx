@@ -42,7 +42,7 @@ export function OperationalFlowHexLockup({ steps }: OperationalFlowHexLockupProp
     <div className="flex w-full justify-center">
       <div
         ref={rootRef}
-        className="operational-flow-lockup inline-flex w-fit max-w-full items-center gap-3 md:gap-4"
+        className="operational-flow-lockup inline-flex w-fit max-w-full items-center"
         data-testid="operational-flow-lockup"
         aria-label="Animated example acquisition flow"
       >

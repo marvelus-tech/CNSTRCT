@@ -1,8 +1,7 @@
 import type { CSSProperties } from "react";
 import { VT323 } from "next/font/google";
+import { HERO_COMPUTER_INTRINSIC, HERO_COMPUTER_SRC } from "@/lib/hero-computer-asset";
 import { cn } from "@/lib/utils";
-
-const HERO_COMPUTER_SRC = "/brand/hero-computer.webp";
 
 /** Same terminal face as the hero glass. One weight. */
 const crtTerminalFace = VT323({
@@ -51,8 +50,8 @@ export function LandingComputerMark({
           className="landing-computer-mark__img"
           src={HERO_COMPUTER_SRC}
           alt=""
-          width={419}
-          height={480}
+          width={HERO_COMPUTER_INTRINSIC.width}
+          height={HERO_COMPUTER_INTRINSIC.height}
           aria-hidden
           decoding="async"
         />

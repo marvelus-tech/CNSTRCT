@@ -1,9 +1,5 @@
-import Link from "next/link";
+import { BizOsComputerWordmark } from "@/components/biz-os-computer-wordmark";
 
 export function Wordmark({ href = "/" }: { href?: string }) {
-  return (
-    <Link href={href} className="inline-flex items-center gap-2 text-sm font-medium tracking-tight">
-      BizOS
-    </Link>
-  );
+  return <BizOsComputerWordmark href={href} variant="nav" />;
 }

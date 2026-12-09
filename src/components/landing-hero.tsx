@@ -2,6 +2,7 @@ import Link from "next/link";
 import { VT323 } from "next/font/google";
 import { BusinessOsMacHero } from "@/components/business-os-mac-hero";
 import { Button } from "@/components/ui/button";
+import { HERO_COMPUTER_INTRINSIC, HERO_COMPUTER_SRC } from "@/lib/hero-computer-asset";
 import { isHeroMacLockupEnabled } from "@/lib/hero-mac-lockup";
 
 /** Terminal face for the CRT glass only. One weight. The gradient h1 stays the page name. */
@@ -23,10 +24,10 @@ function HeroGradientLockup() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="hero-overlap-hex__mark"
-              src="/brand/hero-computer.webp"
+              src={HERO_COMPUTER_SRC}
               alt=""
-              width={419}
-              height={480}
+              width={HERO_COMPUTER_INTRINSIC.width}
+              height={HERO_COMPUTER_INTRINSIC.height}
               aria-hidden
               decoding="async"
             />
