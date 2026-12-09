@@ -2708,21 +2708,52 @@ h4 {
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border: 1px solid var(--border);
+  padding: 0;
+  border: none;
   border-radius: 9999px;
-  background: var(--card);
+  background: transparent;
   color: var(--foreground);
-  box-shadow:
-    0 2px 8px color-mix(in srgb, var(--foreground) 12%, transparent),
-    0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+  overflow: visible;
+  transition: transform 0.15s ease;
+}
+
+.workspace-chat-fab__visual {
+  position: relative;
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+}
+
+.workspace-chat-fab__visual .grok-bot-face {
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--foreground) 14%, transparent));
+}
+
+.workspace-chat-fab__bubble {
+  position: absolute;
+  right: 1px;
+  bottom: 3px;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--foreground) 18%, transparent));
+}
+
+.workspace-chat-fab__bubble-body {
+  fill: #fff;
+  stroke: color-mix(in srgb, var(--foreground) 10%, transparent);
+  stroke-width: 0.6;
+}
+
+.workspace-chat-fab__bubble-dot {
+  fill: color-mix(in srgb, var(--foreground) 42%, transparent);
 }
 
 .workspace-chat-fab:hover {
-  background: var(--workspace-tab-hover);
+  transform: scale(1.04);
+}
+
+.workspace-chat-fab:active {
+  transform: scale(0.98);
 }
 
 .workspace-chat-fab:focus-visible {
