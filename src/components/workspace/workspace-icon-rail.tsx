@@ -54,7 +54,7 @@ function opsAriaLabel(tab: WorkspaceOpsTab, desk: DeskPayload): string {
   return `${base}, ${badge} ${noun}`;
 }
 
-/** Ops section tabs in the workspace header (circular outline buttons). */
+/** Ops section tabs in the workspace header (segmented pill track). */
 export function WorkspaceIconRail({
   activeTab,
   onChange,
@@ -101,6 +101,7 @@ export function WorkspaceIconRail({
       role="tablist"
       aria-label="Workspace"
       aria-orientation="horizontal"
+      data-active-index={OPS_TAB_ORDER.indexOf(activeTab)}
       className="workspace-header-ops workspace-icon-rail"
       onKeyDown={onKeyDown}
     >

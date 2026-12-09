@@ -6,9 +6,15 @@ import { cn } from "@/lib/utils";
 type LookBias = "left" | "right" | "up";
 type ExpressionMode = "normal" | "wide" | "squint" | "focus" | "tilt";
 
-export type GrokBotTone = "orange" | "green" | "gray-dark" | "gray-mid";
+export type GrokBotTone = "orange" | "green" | "gray-dark" | "gray-mid" | "purple";
 
-export const GROK_BOT_TONES = ["orange", "green", "gray-dark", "gray-mid"] as const satisfies readonly GrokBotTone[];
+export const GROK_BOT_TONES = [
+  "orange",
+  "green",
+  "gray-dark",
+  "gray-mid",
+  "purple",
+] as const satisfies readonly GrokBotTone[];
 
 type GrokBotFaceProps = {
   size?: number;
@@ -50,6 +56,13 @@ function toneGradientStops(tone: GrokBotTone): {
         base: "var(--grok-bot-gray-mid-base)",
         rim: "var(--grok-bot-gray-mid-rim)",
         highlight: "var(--grok-bot-gray-mid-highlight)",
+      };
+    case "purple":
+      return {
+        sheen: "var(--grok-bot-purple-sheen)",
+        base: "var(--grok-bot-purple-base)",
+        rim: "var(--grok-bot-purple-rim)",
+        highlight: "var(--grok-bot-purple-highlight)",
       };
     case "gray-dark":
     default:
