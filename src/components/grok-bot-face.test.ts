@@ -65,9 +65,12 @@ test("grokEyeBounds: symmetric height, tilt 35–40°, rim inset", () => {
   );
   assert.ok(GROK_EYE_REST.inner.cx > GROK_EYE_REST.outer.cx, "inner pill toward center");
   assert.ok(
-    bounds.centerGap >= GROK_EYE_WIDTH * 0.9 && bounds.centerGap <= GROK_EYE_WIDTH * 1.6,
+    bounds.centerGap >= GROK_EYE_WIDTH * 0.95 && bounds.centerGap <= GROK_EYE_WIDTH * 1.45,
     "gap ≈ one pill width",
   );
+
+  const heightRatio = GROK_EYE_HEIGHT_REST / 100;
+  assert.ok(heightRatio >= 0.22 && heightRatio <= 0.26, "pill length 22–26% of disc diameter");
 
   for (const pill of [bounds.outer, bounds.inner]) {
     const corners: [number, number][] = [

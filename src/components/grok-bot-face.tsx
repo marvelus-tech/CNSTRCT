@@ -10,16 +10,23 @@ export type GrokBotTone = "orange" | "green" | "purple" | "gray-dark" | "gray-mi
 
 export const GROK_BOT_TONES = ["orange", "green", "purple", "gray-dark", "gray-mid"] as const satisfies readonly GrokBotTone[];
 
-/** Parallel pill tilt — ~37° clockwise from vertical (target-orb-and-eyes.png). */
-export const GROK_EYE_TILT_DEG = 38;
+/** Parallel pill tilt — clockwise from vertical (target-orb-and-eyes.png). */
+export const GROK_EYE_TILT_DEG = 37;
 export const GROK_EYE_WIDTH = 8;
-/** Identical resting pill length on both eyes. */
-export const GROK_EYE_HEIGHT_REST = 18;
+/** Identical resting pill length (~24% of disc diameter). */
+export const GROK_EYE_HEIGHT_REST = 23;
 
 /** Resting pill centers in viewBox 0–100; upper-left, left pill higher / nearer rim. */
 export const GROK_EYE_REST = {
-  outer: { cx: 23.4, cy: 30.2 },
-  inner: { cx: 34.6, cy: 33.8 },
+  outer: { cx: 25.4, cy: 28.6 },
+  inner: { cx: 34.2, cy: 31.6 },
+} as const;
+
+/** Disc bbox in target-orb-and-eyes.png (178×204) for proof calibration. */
+export const GROK_TARGET_ORB_REF_MAP = {
+  pxCx: 93,
+  pxCy: 110,
+  pxR: 68,
 } as const;
 
 /** Never crush pills below this fraction of rest height (FAB / squint / blink). */
@@ -86,7 +93,8 @@ function discEdgeInsetAt(x: number, y: number): number {
   return 50 - Math.hypot(x - 50, y - 50);
 }
 
-function pillCorners(
+/** Four corners of resting pill in viewBox space (matches SVG transform stack). */
+export function grokPillCorners(
   cx: number,
   cy: number,
   width: number,
@@ -104,6 +112,34 @@ function pillCorners(
     [hw, hh],
     [-hw, hh],
   ].map(([lx, ly]) => [cx + lx * cos + ly * sin, cy - lx * sin + ly * cos] as [number, number]);
+}
+
+export type GrokRestingEyeSvgOptions = {
+  stroke?: string;
+  strokeWidth?: number;
+  gaze?: { x: number; y: number };
+  height?: number;
+};
+
+/** Resting eye layer only — same transforms as GrokBotFace first paint. */
+export function grokRestingEyeSvg(options: GrokRestingEyeSvgOptions = {}): string {
+  const {
+    stroke = "#00e5ff",
+    strokeWidth = 0.45,
+    gaze = { x: 0, y: 0 },
+    height = GROK_EYE_HEIGHT_REST,
+  } = options;
+  const pills = [
+    { ...GROK_EYE_REST.outer, side: "left" },
+    { ...GROK_EYE_REST.inner, side: "right" },
+  ] as const;
+  const slots = pills
+    .map(
+      ({ cx, cy }) =>
+        `<g transform="translate(${cx} ${cy}) rotate(${GROK_EYE_TILT_DEG})"><rect x="${-GROK_EYE_WIDTH / 2}" y="${-height / 2}" width="${GROK_EYE_WIDTH}" height="${height}" rx="${GROK_EYE_WIDTH / 2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"/></g>`,
+    )
+    .join("");
+  return `<g class="grok-bot-face__eyes" transform="translate(${gaze.x} ${gaze.y})">${slots}</g>`;
 }
 
 /** Rotated pill AABB for layout tests (disc r=50 at 50,50). */
@@ -127,14 +163,14 @@ export function grokEyeBounds(
   );
 
   const allCorners = [
-    ...pillCorners(
+    ...grokPillCorners(
       GROK_EYE_REST.outer.cx,
       GROK_EYE_REST.outer.cy,
       GROK_EYE_WIDTH,
       height,
       tiltDeg,
     ),
-    ...pillCorners(
+    ...grokPillCorners(
       GROK_EYE_REST.inner.cx,
       GROK_EYE_REST.inner.cy,
       GROK_EYE_WIDTH,

@@ -8,11 +8,11 @@ Supplement: `authoritative-eye-ref.jpg` for flat pill silhouette only. **Do not*
 
 | Constant | Value |
 |----------|-------|
-| `GROK_EYE_TILT_DEG` | **38** |
+| `GROK_EYE_TILT_DEG` | **37** |
 | `GROK_EYE_WIDTH` | **8** |
-| `GROK_EYE_HEIGHT_REST` | **18** (same on both pills) |
-| `GROK_EYE_REST.outer` (screen-left) | **cx 23.4, cy 30.2** |
-| `GROK_EYE_REST.inner` (screen-right) | **cx 34.6, cy 33.8** |
+| `GROK_EYE_HEIGHT_REST` | **23** (same on both pills, ~23% diameter) |
+| `GROK_EYE_REST.outer` (screen-left) | **cx 25.4, cy 28.6** |
+| `GROK_EYE_REST.inner` (screen-right) | **cx 34.2, cy 31.6** |
 | `GROK_EYE_MIN_HEIGHT_RATIO` | **0.72** (blink / expression floor) |
 
 Pills: rounded rects, `rx = width/2`. Flat white fill, no recess shadow.
