@@ -17,15 +17,15 @@ export default async function ContactPage() {
 
   return (
     <div className="min-h-full bg-card">
-      <header className="landing-site-header flex shrink-0 items-center justify-between px-4 py-4 sm:px-5 md:px-10">
+      <header className="landing-site-header contact-site-header flex shrink-0 items-center justify-between border-b border-border bg-card px-4 py-4 sm:px-5 md:px-10">
         <Wordmark />
         <LandingSiteNav initialSignedIn={Boolean(user)} />
       </header>
-      <main className="px-4 pb-10 sm:px-5 md:px-10">
-        <h1 className="mx-auto mt-2 max-w-4xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+      <main className="contact-main px-4 pb-10 pt-6 sm:px-5 md:px-10">
+        <h1 className="mx-auto max-w-4xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Contact us
         </h1>
-        <div className="mx-auto mt-8 max-w-4xl">
+        <div className="mx-auto mt-6 max-w-4xl">
           <ContactFeedbackScreen />
         </div>
       </main>

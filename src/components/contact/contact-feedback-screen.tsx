@@ -69,15 +69,6 @@ export function ContactFeedbackScreen() {
     setStatus("idle");
   }
 
-  const nowLabel = new Intl.DateTimeFormat("en-AU", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date());
-
   return (
     <div className="contact-page">
       <div className="contact-stage">
@@ -99,20 +90,6 @@ export function ContactFeedbackScreen() {
           ))}
         </div>
 
-        <div className="contact-stage__chrome" aria-hidden>
-          <div className="contact-stage__menu">
-            <span>BizOS</span>
-            <span>File</span>
-            <span>Edit</span>
-            <span>View</span>
-            <span>Window</span>
-          </div>
-          <div className="contact-stage__status">
-            <span aria-hidden>|||</span>
-            <span>{nowLabel}</span>
-          </div>
-        </div>
-
         <article className="contact-glass-card" aria-labelledby="contact-form-heading">
           <header className="contact-glass-card__titlebar">
             <div className="contact-glass-card__dots" aria-hidden>
@@ -126,7 +103,7 @@ export function ContactFeedbackScreen() {
             Message BizOS
           </h2>
 
-                    {step === "success" ? (
+          {step === "success" ? (
             <div className="contact-glass-card__success" role="status">
               <p className="contact-glass-card__success-title">Message sent</p>
               <p className="contact-glass-card__trust">

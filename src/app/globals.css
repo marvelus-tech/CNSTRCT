@@ -3354,17 +3354,25 @@ h4 {
   width: 100%;
 }
 
+.contact-site-header {
+  position: relative;
+  z-index: 2;
+}
+
+.contact-main {
+  position: relative;
+  z-index: 1;
+}
+
 .contact-stage {
   position: relative;
   overflow: hidden;
-  border-radius: 1.25rem;
+  border-radius: 0.5rem;
   border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
   background: #111318;
   aspect-ratio: 16 / 10;
   min-height: 22rem;
-  box-shadow:
-    0 1.5rem 3rem color-mix(in srgb, #000 18%, transparent),
-    0 0 0 1px color-mix(in srgb, #fff 6%, transparent) inset;
+  box-shadow: none;
 }
 
 .contact-stage__scenes {
@@ -3388,39 +3396,15 @@ h4 {
   filter: saturate(1.05) brightness(0.92);
 }
 
-.contact-stage__chrome {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.55rem 1rem;
-  font-size: 0.65rem;
-  letter-spacing: 0.04em;
-  color: color-mix(in srgb, #fff 78%, transparent);
-  background: color-mix(in srgb, #000 42%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid color-mix(in srgb, #fff 10%, transparent);
+.site-footer-inline-link {
+  font-weight: 500;
+  color: color-mix(in srgb, var(--foreground) 52%, var(--muted));
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 
-.contact-stage__menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
-.contact-stage__menu span:first-child {
-  font-weight: 600;
-  color: #fff;
-}
-
-.contact-stage__status {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-  opacity: 0.85;
+.site-footer-inline-link:hover {
+  color: color-mix(in srgb, var(--foreground) 78%, var(--muted));
 }
 
 .contact-glass-card {
