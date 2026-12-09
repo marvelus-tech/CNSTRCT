@@ -15,9 +15,9 @@ export function WorkspaceModelProviderRow({ provider }: { provider: DeskPayload[
   const copy = modelProviderCopy(provider);
 
   return (
-    <li className="workspace-capability-row flex flex-col gap-3 border border-border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
+    <li className="workspace-capability-row flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-1 gap-3">
-        <div className="workspace-capability-row__icon flex size-9 shrink-0 items-center justify-center border border-border p-1.5">
+        <div className="workspace-capability-row__icon workspace-capability-row__icon--brand flex shrink-0 items-center justify-center p-1.5">
           {provider.vendor === "mock" ? (
             <Bot className="size-4 text-muted" aria-hidden />
           ) : (

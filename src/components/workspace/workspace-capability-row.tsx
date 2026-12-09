@@ -29,7 +29,7 @@ export function WorkspaceCapabilityRow({
 }) {
   const cta = capabilityPrimaryCta(state);
   return (
-    <li className="workspace-capability-row flex flex-col gap-3 border border-border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
+    <li className="workspace-capability-row flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-1 gap-3">
         <div className="workspace-capability-row__icon flex shrink-0 items-center justify-center" aria-hidden>
           <Icon className="size-4" />
@@ -48,8 +48,8 @@ export function WorkspaceCapabilityRow({
           <Button
             type="button"
             size="sm"
-            variant="outline"
-            className="rounded-none"
+            variant="ghost"
+            className="h-8 shrink-0 px-3"
             disabled={busy || !cta.enabled}
             onClick={onPrimaryAction}
           >
