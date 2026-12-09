@@ -24,14 +24,14 @@ test("GrokBotFace renders spherical disc with dimensional gradients", () => {
 });
 
 test("toneForRole maps workspace agents to four-tone palette", () => {
-  assert.equal(toneForRole("orchestrator"), "orange");
-  assert.equal(toneForRole("scout"), "gray-mid");
+  assert.equal(toneForRole("orchestrator"), "gray-dark");
+  assert.equal(toneForRole("scout"), "orange");
   assert.equal(toneForRole("matcher"), "green");
 });
 
-test("WorkspaceBotAvatar scout uses gray-mid round bot", () => {
+test("WorkspaceBotAvatar scout uses orange round bot", () => {
   const html = renderToStaticMarkup(createElement(WorkspaceBotAvatar, { role: "scout", mini: true }));
-  assert.match(html, /data-grok-tone="gray-mid"/);
+  assert.match(html, /data-grok-tone="orange"/);
   assert.match(html, /workspace-bot-avatar/);
   assert.match(html, /<circle\b/);
   assert.doesNotMatch(html, /fill--blue/);
