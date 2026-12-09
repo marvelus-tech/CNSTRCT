@@ -3203,6 +3203,15 @@ h4 {
   color: var(--foreground);
 }
 
+.workspace-business-identity__site-link {
+  color: #2563eb;
+  transition: color 0.15s ease;
+}
+
+.workspace-business-identity__site-link:hover {
+  color: #1d4ed8;
+}
+
 .workspace-connections-hairline {
   border-color: var(--workspace-tab-hairline);
 }

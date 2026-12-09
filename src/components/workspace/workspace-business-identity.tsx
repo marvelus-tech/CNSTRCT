@@ -1,12 +1,15 @@
+import Link from "next/link";
+import { Globe } from "lucide-react";
 import { BusinessHexMark } from "@/components/business-hex-mark";
 
 export type WorkspaceBusinessIdentityProps = {
   businessName: string;
+  siteHref: string;
 };
 
 const titleId = "workspace-business-title";
 
-export function WorkspaceBusinessIdentity({ businessName }: WorkspaceBusinessIdentityProps) {
+export function WorkspaceBusinessIdentity({ businessName, siteHref }: WorkspaceBusinessIdentityProps) {
   return (
     <div
       className="workspace-business-identity mt-3 flex items-center gap-2.5 md:gap-3"
@@ -18,13 +21,26 @@ export function WorkspaceBusinessIdentity({ businessName }: WorkspaceBusinessIde
         aria-hidden
         shapeClassName="workspace-business-identity__hex-path"
       />
-      <h1
-        id={titleId}
-        className="workspace-business-identity__title min-w-0 truncate"
-        title={businessName}
-      >
-        {businessName}
-      </h1>
+      <div className="flex min-w-0 items-center gap-2">
+        <h1
+          id={titleId}
+          className="workspace-business-identity__title min-w-0 truncate"
+          title={businessName}
+        >
+          {businessName}
+        </h1>
+        <Link
+          href={siteHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open website"
+          data-testid="workspace-business-site-link"
+          className="workspace-business-identity__site-link inline-flex shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <Globe className="size-[1.05em] shrink-0" aria-hidden />
+          <span className="sr-only"> (opens in new tab)</span>
+        </Link>
+      </div>
     </div>
   );
 }

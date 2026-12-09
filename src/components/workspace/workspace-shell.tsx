@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Globe, MessageCircle, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MessageCircle, X } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { ChatPanel } from "@/components/workspace/chat-panel";
@@ -202,19 +201,6 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2 text-right sm:gap-3">
             <WorkspaceIconRail activeTab={view} onChange={setView} desk={desk} />
-            <Button variant="ghost" size="sm" className="shrink-0 normal-case tracking-normal" asChild>
-              <Link
-                href={sitePath}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5"
-              >
-                <Globe className="size-3.5 shrink-0" aria-hidden />
-                Site
-                <ArrowUpRight className="size-3.5 shrink-0" aria-hidden />
-                <span className="sr-only"> (opens in new tab)</span>
-              </Link>
-            </Button>
           </div>
         </div>
         <WorkspaceTopicHint
@@ -223,7 +209,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           scoutName={scout?.name}
           matcherName={matcher?.name}
         />
-        <WorkspaceBusinessIdentity businessName={desk.business.name} />
+        <WorkspaceBusinessIdentity businessName={desk.business.name} siteHref={sitePath} />
         {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
       </header>
 
