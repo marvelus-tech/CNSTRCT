@@ -578,15 +578,15 @@ h4 {
 }
 
 /*
- * Hero primary CTA only. Raised old menu button:
- * gray fill, black rim, light strip on the top and left, dark strip on the bottom and right.
- * Strips are background layers so the fill can lighten on hover without losing the bevel.
+ * Hero primary CTA only. Matte black raised button:
+ * flat fill, black rim, lighter strip on the top and left, darker strip on the bottom and right.
+ * Strips are flat background layers so hover can lighten the fill without a gloss.
  */
 .hero-primary-cta {
-  --hero-cta-fill: #c6c6c6;
-  --hero-cta-fill-hover: #d4d4d4;
-  --hero-cta-light: #ffffff;
-  --hero-cta-dark: #555555;
+  --hero-cta-fill: #1a1a1a;
+  --hero-cta-fill-hover: #282828;
+  --hero-cta-light: #4a4a4a;
+  --hero-cta-dark: #080808;
   --hero-cta-bevel: 3px;
   box-sizing: border-box;
   min-width: 44px;
@@ -612,7 +612,7 @@ h4 {
     bottom left,
     top right;
   box-shadow: none;
-  color: #000;
+  color: #fff;
   font-weight: 400;
   font-size: 16px;
   font-synthesis: none;
@@ -621,7 +621,6 @@ h4 {
   text-transform: none;
   text-decoration: none;
   white-space: nowrap;
-  -webkit-font-smoothing: none;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
   transition: background-color 80ms linear;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Silkscreen, VT323 } from "next/font/google";
+import { Share_Tech_Mono, VT323 } from "next/font/google";
 import { BusinessOsMacHero } from "@/components/business-os-mac-hero";
 import { Button } from "@/components/ui/button";
 import { isHeroMacLockupEnabled } from "@/lib/hero-mac-lockup";
@@ -11,8 +11,8 @@ const heroCrtFace = VT323({
   display: "swap",
 });
 
-/** Pixel face for the hero primary CTA only. One weight. Do not put this on the CRT. */
-const heroCtaFace = Silkscreen({
+/** Early LCD mono for the hero primary CTA only. One weight. The CRT stays VT323. */
+const heroCtaFace = Share_Tech_Mono({
   weight: "400",
   subsets: ["latin"],
   display: "swap",
