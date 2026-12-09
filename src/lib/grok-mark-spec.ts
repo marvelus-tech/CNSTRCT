@@ -66,7 +66,7 @@ export const GROK_MARK_EYES: readonly [GrokMarkEyeSpec, GrokMarkEyeSpec] = [
   },
 ];
 
-export const GROK_MARK_EYE_MIN_HEIGHT_RATIO = 0.72;
+export const GROK_MARK_EYE_MIN_HEIGHT_RATIO = 0.78;
 
 /** Disc bbox in target-orb-and-eyes.png for proof calibration. */
 export const GROK_TARGET_ORB_REF_MAP = {
@@ -88,31 +88,40 @@ export type GrokMarkEyeBounds = {
   minDiscEdgeInset: number;
 };
 
-export function grokMarkEyeTransform(eye: GrokMarkEyeSpec): string {
+/** Resting rect height (expression/blink scale height only). */
+export function grokMarkRestingHeight(eye: GrokMarkEyeSpec): number {
+  return eye.height;
+}
+
+/** `<g transform="rotate(deg rcx rcy)">` per authoritative mark export. */
+export function grokMarkEyeGroupTransform(eye: GrokMarkEyeSpec): string {
   return `rotate(${eye.rotateDeg} ${eye.rotateCx} ${eye.rotateCy})`;
 }
 
-export function grokMarkEyeAtHeight(
+export function grokMarkEyeRectAtHeight(
   eye: GrokMarkEyeSpec,
   height: number,
-): Pick<GrokMarkEyeSpec, "x" | "y" | "width" | "height" | "rx"> {
-  const h = height;
+): { x: number; y: number; width: number; height: number; rx: number } {
   return {
     x: eye.x,
-    y: eye.rotateCy - h / 2,
+    y: eye.rotateCy - height / 2,
     width: eye.width,
-    height: h,
+    height,
     rx: eye.rx,
   };
 }
 
-/** Corners after SVG rotate(deg, rotateCx, rotateCy) on axis-aligned rect. */
+/** @deprecated use grokMarkEyeGroupTransform */
+export function grokMarkEyeTransform(eye: GrokMarkEyeSpec): string {
+  return `rotate(${eye.rotateDeg} ${eye.rotateCx} ${eye.rotateCy})`;
+}
+
+/** Corners after spec group+rect transform at resting geometry. */
 export function grokMarkEyeCorners(
   eye: GrokMarkEyeSpec,
   height = eye.height,
 ): [number, number][] {
-  const { x, y, width } = grokMarkEyeAtHeight(eye, height);
-  const h = height;
+  const { x, y, width, height: h } = grokMarkEyeRectAtHeight(eye, height);
   const corners: [number, number][] = [
     [x, y],
     [x + width, y],
@@ -175,7 +184,7 @@ export type GrokMarkEyeSvgOptions = {
   fill?: string;
 };
 
-/** Debug / proof overlay — same rects + rotate as production markup. */
+/** Proof overlay — identical group+rect stack as GrokBotFace. */
 export function grokMarkEyeSvg(options: GrokMarkEyeSvgOptions = {}): string {
   const {
     stroke = "#00e5ff",
@@ -184,31 +193,51 @@ export function grokMarkEyeSvg(options: GrokMarkEyeSvgOptions = {}): string {
     heights,
     fill = "none",
   } = options;
-  const rects = GROK_MARK_EYES.map((eye) => {
+  const slots = GROK_MARK_EYES.map((eye) => {
     const h = heights?.[eye.side] ?? eye.height;
-    const geom = grokMarkEyeAtHeight(eye, h);
+    const geom = grokMarkEyeRectAtHeight(eye, h);
     const strokeAttr =
-      fill === "none" ? `stroke="${stroke}" stroke-width="${strokeWidth}"` : "";
-    return `<rect x="${geom.x}" y="${geom.y}" width="${geom.width}" height="${geom.height}" rx="${geom.rx}" fill="${fill}" ${strokeAttr} transform="${grokMarkEyeTransform(eye)}"/>`;
+      fill === "none" ? ` stroke="${stroke}" stroke-width="${strokeWidth}"` : "";
+    return `<g transform="${grokMarkEyeGroupTransform(eye)}"><rect x="${geom.x}" y="${geom.y}" width="${geom.width}" height="${geom.height}" rx="${geom.rx}" fill="${fill}"${strokeAttr}/></g>`;
   }).join("");
-  return `<g class="grok-mark__eyes" transform="translate(${gaze.x} ${gaze.y})">${rects}</g>`;
+  return `<g class="grok-mark__eyes" transform="translate(${gaze.x} ${gaze.y})">${slots}</g>`;
 }
 
-export type GrokMarkEyeReactProps = {
+export type GrokMarkEyeSlotProps = {
   eye: GrokMarkEyeSpec;
   height: number;
   className?: string;
 };
 
-export function grokMarkEyeRectProps({ eye, height, className }: GrokMarkEyeReactProps) {
-  const geom = grokMarkEyeAtHeight(eye, height);
+/** React: eye group + rect (no transform on rect). */
+export function grokMarkEyeSlotProps({ eye, height, className }: GrokMarkEyeSlotProps) {
+  const geom = grokMarkEyeRectAtHeight(eye, height);
   return {
-    className,
-    x: geom.x,
-    y: geom.y,
-    width: geom.width,
-    height: geom.height,
-    rx: geom.rx,
-    transform: grokMarkEyeTransform(eye),
+    group: {
+      className: `grok-bot-face__eye-slot grok-bot-face__eye-slot--${eye.side}`,
+      transform: grokMarkEyeGroupTransform(eye),
+    },
+    rect: {
+      className,
+      x: geom.x,
+      y: geom.y,
+      width: geom.width,
+      height: geom.height,
+      rx: geom.rx,
+    },
   };
+}
+
+/** @deprecated */
+export function grokMarkEyeAtHeight(
+  eye: GrokMarkEyeSpec,
+  height: number,
+): Pick<GrokMarkEyeSpec, "x" | "y" | "width" | "height" | "rx"> {
+  return grokMarkEyeRectAtHeight(eye, height);
+}
+
+/** @deprecated */
+export function grokMarkEyeRectProps(props: GrokMarkEyeSlotProps) {
+  const { group, rect } = grokMarkEyeSlotProps(props);
+  return { ...rect, transform: group.transform, className: props.className };
 }

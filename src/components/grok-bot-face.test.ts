@@ -23,7 +23,10 @@ test("GrokBotFace uses authoritative mark geometry", () => {
   assert.match(html, /height="21\.93"/);
   assert.match(html, /height="21\.29"/);
   assert.match(html, /data-grok-eye-layout="authoritative-mark"/);
-  assert.match(html, /grok-bot-face__eye--left/);
-  assert.match(html, /grok-bot-face__eye--right/);
+  assert.match(html, /grok-bot-face__eye-slot--left/);
+  assert.match(html, /grok-bot-face__eye-slot--right/);
+  assert.match(html, /x="17\.47"/);
+  assert.match(html, /y="16\.51"/);
+  assert.doesNotMatch(html, /<rect[^>]*transform=/);
   assert.equal(GROK_MARK_EYES[0].side, "left");
 });

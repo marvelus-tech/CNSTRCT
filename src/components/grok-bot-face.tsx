@@ -10,7 +10,7 @@ import {
   GROK_MARK_PAPER_FILL,
   GROK_MARK_PAPER_HIGHLIGHT_GRADIENT,
   grokMarkEyeBounds,
-  grokMarkEyeRectProps,
+  grokMarkEyeSlotProps,
   grokMarkEyeSvg,
   type GrokMarkEyeSide,
 } from "@/lib/grok-mark-spec";
@@ -139,6 +139,7 @@ export function GrokBotFace({
   const tickRef = useRef<number | null>(null);
 
   const reactId = useId().replace(/:/g, "");
+  const eyesClipId = `${reactId}-grok-eyes-clip`;
   const bodyGradientId = `${reactId}-grok-body`;
   const highlightGradientId = `${reactId}-grok-highlight`;
   const rimGradientId = `${reactId}-grok-rim`;
@@ -206,7 +207,7 @@ export function GrokBotFace({
           scheduleBlink();
           return;
         }
-        setBlinkScale(0.22);
+        setBlinkScale(0.38);
         const closeMs = 120 + seededUnit(seed, 2) * 60;
         const reopen = window.setTimeout(() => {
           setBlinkScale(1);
@@ -316,6 +317,9 @@ export function GrokBotFace({
             <stop offset="38%" stopColor={stops.base} stopOpacity="0.1" />
             <stop offset="100%" stopColor={stops.rim} stopOpacity="0.42" />
           </linearGradient>
+          <clipPath id={eyesClipId}>
+            <circle cx={cx} cy={cy} r={r} />
+          </clipPath>
         </defs>
         <g filter={`url(#${shadowFilterId})`}>
           <circle cx={cx} cy={cy} r={r} className="grok-bot-face__disc" fill={bodyFill} />
@@ -336,14 +340,22 @@ export function GrokBotFace({
             strokeWidth="1.15"
           />
         </g>
-        <g className="grok-bot-face__eyes" transform={`translate(${gaze.x} ${gaze.y})`}>
+        <g
+          className="grok-bot-face__eyes"
+          transform={`translate(${gaze.x} ${gaze.y})`}
+          clipPath={`url(#${eyesClipId})`}
+        >
           {GROK_MARK_EYES.map((eye) => {
-            const props = grokMarkEyeRectProps({
+            const { group, rect } = grokMarkEyeSlotProps({
               eye,
               height: eyeHeights[eye.side],
               className: `grok-bot-face__eye grok-bot-face__eye--${eye.side}`,
             });
-            return <rect key={eye.side} {...props} />;
+            return (
+              <g key={eye.side} {...group}>
+                <rect {...rect} />
+              </g>
+            );
           })}
         </g>
       </svg>

@@ -5,6 +5,7 @@ import {
   GROK_MARK_EYES,
   GROK_MARK_PAPER_FILL,
   grokMarkEyeBounds,
+  grokMarkEyeRectAtHeight,
   grokMarkEyeTransform,
 } from "@/lib/grok-mark-spec";
 
@@ -26,6 +27,9 @@ test("authoritative eye rects: asymmetric width, left higher", () => {
   assert.equal(right.rotateCy, right.y + right.height / 2);
   assert.match(grokMarkEyeTransform(left), /rotate\(25\.2 20\.845 27\.475\)/);
   assert.match(grokMarkEyeTransform(right), /rotate\(26\.66 40\.555 31\.395\)/);
+  const leftGeom = grokMarkEyeRectAtHeight(left, left.height);
+  assert.equal(leftGeom.x, 17.47);
+  assert.equal(leftGeom.y, 16.51);
 });
 
 test("grokMarkEyeBounds: AABB + rim kiss per authoritative spec", () => {
