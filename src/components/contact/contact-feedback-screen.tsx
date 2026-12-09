@@ -121,11 +121,11 @@ export function ContactFeedbackScreen() {
                 aria-hidden
               />
               <p className="contact-field contact-field--static">
-                <span className="contact-field__label">To</span>
+                <span className="contact-field__label">To:</span>
                 <span className="contact-field__value">team@bizos.app</span>
               </p>
               <label className="contact-field">
-                <span className="contact-field__label">Name</span>
+                <span className="contact-field__label">Full name</span>
                 <input
                   className="contact-field__control"
                   name="name"
@@ -160,7 +160,8 @@ export function ContactFeedbackScreen() {
               </label>
               <label className="contact-field contact-field--textarea">
                 <span className="contact-field__label">
-                  Message <span className="contact-field__optional">(optional)</span>
+                  <span>Message</span>
+                  <span className="contact-field__optional">(optional)</span>
                 </span>
                 <textarea
                   className="contact-field__control contact-field__control--textarea"
@@ -172,7 +173,7 @@ export function ContactFeedbackScreen() {
               <button type="submit" className="contact-submit" disabled={status === "sending"}>
                 {status === "sending" ? "Sending..." : "Send message"}
               </button>
-              <p className="contact-glass-card__trust">No spam. No data shared beyond this note.</p>
+              <p className="contact-glass-card__trust">No spam. No data shared.</p>
               {error ? (
                 <p className="contact-form-error" role="alert">
                   {error}

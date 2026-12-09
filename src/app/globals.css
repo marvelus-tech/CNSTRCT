@@ -3366,12 +3366,15 @@ h4 {
 
 .contact-stage {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   border-radius: 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
-  background: #111318;
+  border: none;
+  background: transparent;
   aspect-ratio: 16 / 10;
-  min-height: 22rem;
+  min-height: 24rem;
   box-shadow: none;
 }
 
@@ -3408,22 +3411,19 @@ h4 {
 }
 
 .contact-glass-card {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  left: 50%;
-  bottom: 8%;
-  translate: -50% 0;
   width: min(26rem, calc(100% - 2rem));
-  padding: 1.1rem 1.25rem 1.25rem;
+  padding: 1.15rem 1.35rem 1.35rem;
   border-radius: 1.1rem;
-  border: 1px solid color-mix(in srgb, #fff 42%, transparent);
-  background: color-mix(in srgb, #f8f9fc 74%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 38%, transparent);
+  background: color-mix(in srgb, #f8f9fc 62%, transparent);
   backdrop-filter: blur(22px) saturate(1.2);
-  box-shadow: 0 1.25rem 2.5rem color-mix(in srgb, #000 22%, transparent);
+  box-shadow: 0 1.25rem 2.5rem color-mix(in srgb, #000 18%, transparent);
 }
 
 .contact-glass-card__titlebar {
-  margin-bottom: 0.75rem;
+  margin-bottom: 1.35rem;
 }
 
 .contact-glass-card__dots {
@@ -3451,22 +3451,31 @@ h4 {
 
 .contact-glass-form {
   display: grid;
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
 .contact-field {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.45rem;
   font-size: 0.8125rem;
+  line-height: 1.35;
   color: var(--foreground);
 }
 
 .contact-field--static {
   grid-template-columns: auto 1fr;
   align-items: baseline;
-  column-gap: 0.5rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  column-gap: 0.35rem;
+  gap: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+.contact-field--textarea .contact-field__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .contact-field__label {
@@ -3485,10 +3494,11 @@ h4 {
 .contact-field__control {
   width: 100%;
   border: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
   background: transparent;
-  padding: 0.2rem 0 0.45rem;
+  padding: 0.15rem 0 0.5rem;
   font: inherit;
+  font-size: 0.8125rem;
   color: var(--foreground);
   outline: none;
   border-radius: 0;
@@ -3520,13 +3530,14 @@ h4 {
 }
 
 .contact-submit {
-  margin-top: 0.25rem;
+  margin-top: 0.5rem;
   width: 100%;
   border: none;
-  border-radius: 999px;
-  padding: 0.7rem 1rem;
+  border-radius: 0.375rem;
+  padding: 0.75rem 1rem;
   font-size: 0.875rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   color: #fff;
   background: #111318;
   cursor: pointer;
@@ -3543,10 +3554,10 @@ h4 {
 }
 
 .contact-glass-card__trust {
-  margin: 0;
+  margin: 0.65rem 0 0;
   text-align: center;
   font-size: 0.6875rem;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--muted);
 }
 
@@ -3576,10 +3587,7 @@ h4 {
 
 @media (min-width: 768px) {
   .contact-stage {
-    min-height: 28rem;
-  }
-
-  .contact-glass-card {
-    bottom: 10%;
+    min-height: 32rem;
+    aspect-ratio: 16 / 11;
   }
 }
