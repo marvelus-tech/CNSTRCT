@@ -73,8 +73,20 @@ describe("landing-wheel-math", () => {
     const k = 5;
     const spin = spinForFocalIndex(k, N);
     const thetaSlot = thetaForIndex(k, N);
-    const { rotDeg } = labelTransform(100, 200, 400, 300, thetaSlot, spin);
+    const { rotDeg } = labelTransform(100, 200, 48, 44, thetaSlot, spin);
     const worldRot = rotDeg + (spin * 180) / Math.PI;
     assert.ok(Math.abs(worldRot) < 0.01 || Math.abs(worldRot - 360) < 0.01);
+  });
+
+  it("labelTransform places anchor on hub ellipse (inner edge target)", () => {
+    const cx = 80;
+    const cy = 200;
+    const hubRx = 60;
+    const hubRy = 55;
+    const theta = 0;
+    const { x, y } = labelTransform(cx, cy, hubRx, hubRy, theta, 0);
+    assert.ok(Math.abs(x - (cx + hubRx)) < 1e-6);
+    assert.ok(Math.abs(y - cy) < 1e-6);
+    assert.ok(Math.abs(labelTransform(cx, cy, hubRx, hubRy, theta, 0).rotDeg) < 1e-9);
   });
 });

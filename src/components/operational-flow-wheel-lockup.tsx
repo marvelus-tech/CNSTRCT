@@ -181,8 +181,8 @@ export function OperationalFlowWheelLockup({
               const { x, y, rotDeg } = labelTransform(
                 wheel.cx,
                 wheel.cy,
-                wheel.rx,
-                wheel.ry,
+                wheel.hubRx,
+                wheel.hubRy,
                 thetaSlot,
                 totalSpinRad,
               );
@@ -200,7 +200,7 @@ export function OperationalFlowWheelLockup({
                   )}
                   data-testid={isFocal ? "operational-flow-wheel-focal" : undefined}
                   style={{
-                    transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rotDeg}deg)`,
+                    transform: `translate(${x}px, ${y}px) rotate(${rotDeg}deg)`,
                     opacity: isFocal ? 1 : opacity,
                     zIndex: isFocal ? 3 : opacity > 0.45 ? 2 : 1,
                   }}

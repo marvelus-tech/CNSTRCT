@@ -41,18 +41,22 @@ export type WheelLabelTransform = {
 
 const FOCAL_ROT_SNAP_RAD = 0.12;
 
-/** Label pose in the rotor layer (`thetaSlot` is the fixed rim angle before spin). */
+/**
+ * Label pose in the rotor layer (`thetaSlot` is the fixed spoke angle before spin).
+ * `(x, y)` is on the hub ellipse; pair with `transform-origin: 0 50%` and radial
+ * `rotDeg` so the inner edge of the text sits on that circle and extends outward.
+ */
 export function labelTransform(
   cx: number,
   cy: number,
-  rx: number,
-  ry: number,
+  hubRx: number,
+  hubRy: number,
   thetaSlot: number,
   totalSpinRad = 0,
 ): WheelLabelTransform {
-  const x = cx + rx * Math.cos(thetaSlot);
-  const y = cy + ry * Math.sin(thetaSlot);
-  let rotDeg = (thetaSlot * 180) / Math.PI + 90;
+  const x = cx + hubRx * Math.cos(thetaSlot);
+  const y = cy + hubRy * Math.sin(thetaSlot);
+  let rotDeg = (thetaSlot * 180) / Math.PI;
   const thetaDisplay = thetaSlot + totalSpinRad;
   if (shortestAngularDistance(thetaDisplay, 0) <= FOCAL_ROT_SNAP_RAD) {
     rotDeg = (-totalSpinRad * 180) / Math.PI;
@@ -63,8 +67,9 @@ export function labelTransform(
 export type WheelStageMetrics = {
   cx: number;
   cy: number;
-  rx: number;
-  ry: number;
+  /** Hub ellipse: inner edge of each label anchors here (computer orbit ring). */
+  hubRx: number;
+  hubRy: number;
 };
 
 /** Pixel geometry from measured stage (desktop: large shallow arc; mobile: focal stays in clip). */
@@ -76,21 +81,20 @@ export function wheelMetricsForStage(
   if (mobile) {
     const cx = width * 0.18;
     const cy = height * 0.5;
-    // East meridian (focal) ≈ cx + rx must sit inside the clipped band (~28%–100% width).
-    const rx = width * 0.72;
-    const ry = height * 0.44;
-    return { cx, cy, rx, ry };
+    const hubRx = width * 0.15;
+    const hubRy = height * 0.14;
+    return { cx, cy, hubRx, hubRy };
   }
   const cx = width * 0.2;
   const cy = height * 0.5;
-  const rx = width * 1.55;
-  const ry = height * 0.95;
-  return { cx, cy, rx, ry };
+  const hubRx = Math.max(56, height * 0.19);
+  const hubRy = Math.max(52, height * 0.17);
+  return { cx, cy, hubRx, hubRy };
 }
 
 /** Horizontal position of the focal meridian (θ = 0) for layout QA. */
 export function focalMeridianX(metrics: WheelStageMetrics): number {
-  return metrics.cx + metrics.rx;
+  return metrics.cx + metrics.hubRx;
 }
 
 /** ~120s per full revolution. */
