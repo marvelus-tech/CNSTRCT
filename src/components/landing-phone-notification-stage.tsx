@@ -102,7 +102,8 @@ export function LandingPhoneNotificationStage({
       <div className="landing-phone-band__phone-device">
         <svg
           className="landing-phone-band__phone"
-          viewBox="0 0 220 220"
+          viewBox="0 0 220 236"
+          preserveAspectRatio="xMidYMin meet"
           aria-hidden
           data-testid="phone-notification-outline"
         >
