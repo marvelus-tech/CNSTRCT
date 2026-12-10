@@ -49,14 +49,10 @@ test.describe("landing operational flow section", () => {
       lockup.locator(".operational-flow-wheel__spin-field .operational-flow-wheel__label"),
     ).toHaveCount(16);
 
-    const clipApplied = await lockup.evaluate(() => {
+    const noVerticalSliceClip = await lockup.evaluate(() => {
       const field = document.querySelector(".operational-flow-wheel__spin-field");
-      const stage = document.querySelector(".operational-flow-wheel__stage");
-      const clip = getComputedStyle(field!).clipPath;
-      const varLeft =
-        (stage as HTMLElement | null)?.style.getPropertyValue("--wheel-clip-left") ?? "";
-      return clip !== "none" && varLeft.endsWith("px");
+      return getComputedStyle(field!).clipPath === "none";
     });
-    expect(clipApplied).toBe(true);
+    expect(noVerticalSliceClip).toBe(true);
   });
 });

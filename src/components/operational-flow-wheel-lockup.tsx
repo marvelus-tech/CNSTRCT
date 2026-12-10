@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { LandingComputerMark } from "@/components/landing-computer-mark";
 import { useTypewriterCycle } from "@/hooks/use-typewriter-cycle";
 import type { OperationalFlowStep } from "@/lib/landing-operational-flow";
 import { LANDING_BOT_ACTIVITY_RING_WHEEL } from "@/lib/landing-operational-flow";
 import {
+  spokeClearsBezel,
+  spokeDisplayOpacity,
+  spokeOnRightSide,
+  spokeWorldDeg,
   wheelEastSlotIndex,
   wheelMetricsForStage,
   wheelSlotRotateDeg,
 } from "@/lib/landing-wheel-math";
 import { cn } from "@/lib/utils";
 
-const COMPUTER_WIDTH_REM = { mobile: 5, desktop: 6.25 } as const;
+const COMPUTER_WIDTH_REM = { mobile: 5.75, desktop: 7.25 } as const;
 
 type OperationalFlowWheelLockupProps = {
   steps: readonly OperationalFlowStep[];
@@ -58,6 +62,18 @@ function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
   return metrics;
 }
 
+function readRotorDeg(el: HTMLDivElement): number {
+  const t = getComputedStyle(el).transform;
+  if (!t || t === "none") return 0;
+  const m = t.match(/^matrix\((.+)\)$/);
+  if (m) {
+    const [a, b] = m[1]!.split(",").map((v) => Number.parseFloat(v.trim()));
+    return (Math.atan2(b, a) * 180) / Math.PI;
+  }
+  const r = t.match(/rotate\(([-\d.]+)deg\)/);
+  return r ? Number.parseFloat(r[1]!) : 0;
+}
+
 export function OperationalFlowWheelLockup({
   steps,
   ring = LANDING_BOT_ACTIVITY_RING_WHEEL,
@@ -66,6 +82,7 @@ export function OperationalFlowWheelLockup({
   const rotorRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
   const [eastIndex, setEastIndex] = useState(0);
+  const [rotorDeg, setRotorDeg] = useState(0);
 
   const labels = useMemo(() => steps.map((s) => s.label), [steps]);
   const stage = useStageMetrics(rootRef);
@@ -76,10 +93,6 @@ export function OperationalFlowWheelLockup({
     [stage.width, stage.height, stage.computerPx],
   );
   const hubOrigin = `${wheel.cx}px ${wheel.cy}px`;
-
-  const stageStyle = {
-    "--wheel-clip-left": `${wheel.clipLeft}px`,
-  } as CSSProperties;
 
   useEffect(() => {
     const node = rootRef.current;
@@ -105,28 +118,19 @@ export function OperationalFlowWheelLockup({
   useEffect(() => {
     if (reducedMotion) {
       setEastIndex(0);
+      setRotorDeg(0);
       return undefined;
     }
     if (!inView) return undefined;
 
     let raf = 0;
 
-    const readRotorDeg = (el: HTMLDivElement): number => {
-      const t = getComputedStyle(el).transform;
-      if (!t || t === "none") return 0;
-      const m = t.match(/^matrix\((.+)\)$/);
-      if (m) {
-        const [a, b] = m[1]!.split(",").map((v) => Number.parseFloat(v.trim()));
-        return (Math.atan2(b, a) * 180) / Math.PI;
-      }
-      const r = t.match(/rotate\(([-\d.]+)deg\)/);
-      return r ? Number.parseFloat(r[1]!) : 0;
-    };
-
     const tick = () => {
       const el = rotorRef.current;
       if (el) {
-        const next = wheelEastSlotIndex(readRotorDeg(el), count);
+        const deg = readRotorDeg(el);
+        setRotorDeg(deg);
+        const next = wheelEastSlotIndex(deg, count);
         setEastIndex((prev) => (prev === next ? prev : next));
       }
       raf = requestAnimationFrame(tick);
@@ -159,7 +163,7 @@ export function OperationalFlowWheelLockup({
         ))}
       </ul>
 
-      <div className="operational-flow-wheel__stage" style={stageStyle} aria-hidden>
+      <div className="operational-flow-wheel__stage" aria-hidden>
         <div className="operational-flow-wheel__spin-field">
           <div
             ref={rotorRef}
@@ -175,6 +179,9 @@ export function OperationalFlowWheelLockup({
           >
             {ring.map((ringLabel, ringIndex) => {
               const isEast = ringIndex === eastIndex;
+              const worldDeg = spokeWorldDeg(ringIndex, count, rotorDeg);
+              const onRight = spokeOnRightSide(worldDeg) && spokeClearsBezel(worldDeg, wheel);
+              const opacity = onRight ? spokeDisplayOpacity(worldDeg, isEast) : 0;
               const displayText =
                 isEast && visibleText.length > 0 && !reducedMotion
                   ? visibleText
@@ -193,6 +200,8 @@ export function OperationalFlowWheelLockup({
                     top: wheel.cy,
                     transformOrigin: "0 50%",
                     transform: `rotate(${wheelSlotRotateDeg(ringIndex, count)}deg) translateX(${wheel.hubR}px) translateY(-50%)`,
+                    opacity,
+                    visibility: opacity === 0 ? "hidden" : "visible",
                   }}
                 >
                   {displayText}

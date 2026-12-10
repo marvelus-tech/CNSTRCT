@@ -2121,13 +2121,13 @@ h4 {
 
 .operational-flow-lockup__hex {
   display: block;
-  width: 5rem;
+  width: 5.75rem;
   height: auto;
 }
 
 @media (min-width: 768px) {
   .operational-flow-lockup__hex {
-    width: 6.25rem;
+    width: 7.25rem;
   }
 }
 
@@ -2155,24 +2155,18 @@ h4 {
   z-index: 1;
   pointer-events: none;
   overflow: visible;
-  clip-path: polygon(
-    var(--wheel-clip-left, 30%) 0%,
-    100% 0%,
-    100% 100%,
-    var(--wheel-clip-left, 30%) 100%
-  );
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 12%,
-    #000 88%,
+    #000 8%,
+    #000 92%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 12%,
-    #000 88%,
+    #000 8%,
+    #000 92%,
     transparent 100%
   );
 }
