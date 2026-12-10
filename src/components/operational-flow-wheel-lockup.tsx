@@ -4,18 +4,12 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { LandingComputerMark } from "@/components/landing-computer-mark";
 import { useTypewriterCycle } from "@/hooks/use-typewriter-cycle";
 import type { OperationalFlowStep } from "@/lib/landing-operational-flow";
+import { LANDING_BOT_ACTIVITY_RING } from "@/lib/landing-operational-flow";
 import {
-  LANDING_BOT_ACTIVITY_RING,
-  ringIndexForAcquisitionLabel,
-} from "@/lib/landing-operational-flow";
-import {
-  labelTransform,
-  opacityAtTheta,
-  spinForFocalIndex,
-  spinTowardTarget,
-  thetaForIndex,
-  WHEEL_AMBIENT_PERIOD_MS,
+  wheelEastSlotIndex,
+  wheelHubAnchor,
   wheelMetricsForStage,
+  wheelSlotRotateDeg,
 } from "@/lib/landing-wheel-math";
 import { cn } from "@/lib/utils";
 
@@ -25,11 +19,7 @@ type OperationalFlowWheelLockupProps = {
 };
 
 function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
-  const [metrics, setMetrics] = useState({
-    width: 1,
-    height: 1,
-    mobile: true,
-  });
+  const [metrics, setMetrics] = useState({ width: 1, height: 1 });
 
   useEffect(() => {
     const node = rootRef.current;
@@ -37,24 +27,18 @@ function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
 
     const read = () => {
       const rect = node.getBoundingClientRect();
-      const mobile = window.matchMedia("(max-width: 767px)").matches;
       setMetrics({
         width: Math.max(1, rect.width),
         height: Math.max(1, rect.height),
-        mobile,
       });
     };
 
     read();
     const ro = new ResizeObserver(read);
     ro.observe(node);
-    const media = window.matchMedia("(max-width: 767px)");
-    media.addEventListener("change", read);
     window.addEventListener("resize", read);
-
     return () => {
       ro.disconnect();
-      media.removeEventListener("change", read);
       window.removeEventListener("resize", read);
     };
   }, [rootRef]);
@@ -67,14 +51,20 @@ export function OperationalFlowWheelLockup({
   ring = LANDING_BOT_ACTIVITY_RING,
 }: OperationalFlowWheelLockupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const rotorRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
-  const [focalSpinRad, setFocalSpinRad] = useState(() =>
-    spinForFocalIndex(0, ring.length),
-  );
-  const [ambientSpinRad, setAmbientSpinRad] = useState(0);
+  const [eastIndex, setEastIndex] = useState(0);
 
   const labels = useMemo(() => steps.map((s) => s.label), [steps]);
   const stage = useStageMetrics(rootRef);
+  const count = ring.length;
+
+  const wheel = useMemo(
+    () => wheelMetricsForStage(stage.width, stage.height),
+    [stage.width, stage.height],
+  );
+  const anchor = wheelHubAnchor(wheel);
+  const hubOrigin = `${wheel.cx}px ${wheel.cy}px`;
 
   useEffect(() => {
     const node = rootRef.current;
@@ -96,41 +86,40 @@ export function OperationalFlowWheelLockup({
 
   const activeStep = steps[stepIndex] ?? steps[0]!;
   const [stop0, stop1, stop2] = activeStep.gradientStops;
-  const focalIndex = ringIndexForAcquisitionLabel(activeStep.label, ring);
-  const count = ring.length;
-
-  const wheel = useMemo(
-    () => wheelMetricsForStage(stage.width, stage.height, stage.mobile),
-    [stage.width, stage.height, stage.mobile],
-  );
 
   useEffect(() => {
-    if (focalIndex < 0) return;
-    const target = spinForFocalIndex(focalIndex, count);
-    setFocalSpinRad((prev) => spinTowardTarget(prev, target));
-  }, [focalIndex, count]);
-
-  useEffect(() => {
-    if (reducedMotion || !inView) return undefined;
+    if (reducedMotion) {
+      setEastIndex(0);
+      return undefined;
+    }
+    if (!inView) return undefined;
 
     let raf = 0;
-    let last = performance.now();
-    const omega = (Math.PI * 2) / WHEEL_AMBIENT_PERIOD_MS;
 
-    const tick = (now: number) => {
-      const dt = now - last;
-      last = now;
-      setAmbientSpinRad((a) => a + omega * dt);
+    const readRotorDeg = (el: HTMLDivElement): number => {
+      const t = getComputedStyle(el).transform;
+      if (!t || t === "none") return 0;
+      const m = t.match(/^matrix\((.+)\)$/);
+      if (m) {
+        const [a, b] = m[1]!.split(",").map((v) => Number.parseFloat(v.trim()));
+        return (Math.atan2(b, a) * 180) / Math.PI;
+      }
+      const r = t.match(/rotate\(([-\d.]+)deg\)/);
+      return r ? Number.parseFloat(r[1]!) : 0;
+    };
+
+    const tick = () => {
+      const el = rotorRef.current;
+      if (el) {
+        const next = wheelEastSlotIndex(readRotorDeg(el), count);
+        setEastIndex((prev) => (prev === next ? prev : next));
+      }
       raf = requestAnimationFrame(tick);
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [reducedMotion, inView]);
-
-  const ambientRad = reducedMotion ? 0 : ambientSpinRad;
-  const totalSpinRad = focalSpinRad + ambientRad;
-  const origin = `${wheel.cx}px ${wheel.cy}px`;
+  }, [reducedMotion, inView, count]);
 
   return (
     <div
@@ -156,53 +145,39 @@ export function OperationalFlowWheelLockup({
       </ul>
 
       <div className="operational-flow-wheel__stage" aria-hidden>
-        <div className="operational-flow-wheel__viewport">
-        <div
-          className="operational-flow-wheel__rotor-ambient"
-          style={{
-            transform: `rotate(${ambientRad}rad)`,
-            transformOrigin: origin,
-          }}
-        >
+        <div className="operational-flow-wheel__spin-field">
           <div
+            ref={rotorRef}
             className={cn(
               "operational-flow-wheel__rotor",
-              !reducedMotion && "operational-flow-wheel__rotor--step",
+              !reducedMotion && "operational-flow-wheel__rotor--spin",
             )}
             data-testid="operational-flow-wheel-rotor"
             style={{
-              transform: `rotate(${focalSpinRad}rad)`,
-              transformOrigin: origin,
+              transformOrigin: hubOrigin,
+              ...(reducedMotion ? { transform: "rotate(0deg)" } : {}),
             }}
           >
             {ring.map((ringLabel, ringIndex) => {
-              const thetaSlot = thetaForIndex(ringIndex, count);
-              const thetaDisplay = thetaSlot + totalSpinRad;
-              const { x, y, rotDeg } = labelTransform(
-                wheel.cx,
-                wheel.cy,
-                wheel.hubRx,
-                wheel.hubRy,
-                thetaSlot,
-                totalSpinRad,
-              );
-              const isFocal = ringIndex === focalIndex;
-              const opacity = opacityAtTheta(thetaDisplay);
+              const isEast = ringIndex === eastIndex;
               const displayText =
-                isFocal && visibleText.length > 0 && !reducedMotion ? visibleText : ringLabel;
+                isEast && visibleText.length > 0 && !reducedMotion
+                  ? visibleText
+                  : ringLabel;
 
               return (
                 <span
                   key={`${ringIndex}-${ringLabel}`}
                   className={cn(
                     "operational-flow-wheel__label",
-                    isFocal && "operational-flow-wheel__label--focal",
+                    isEast && "operational-flow-wheel__label--focal",
                   )}
-                  data-testid={isFocal ? "operational-flow-wheel-focal" : undefined}
+                  data-testid={isEast ? "operational-flow-wheel-focal" : undefined}
                   style={{
-                    transform: `translate(${x}px, ${y}px) rotate(${rotDeg}deg)`,
-                    opacity: isFocal ? 1 : opacity,
-                    zIndex: isFocal ? 3 : opacity > 0.45 ? 2 : 1,
+                    left: anchor.left,
+                    top: anchor.top,
+                    paddingLeft: wheel.hubR,
+                    transform: `translate(0, -50%) rotate(${wheelSlotRotateDeg(ringIndex, count)}deg)`,
                   }}
                 >
                   {displayText}
@@ -210,7 +185,6 @@ export function OperationalFlowWheelLockup({
               );
             })}
           </div>
-        </div>
         </div>
 
         <div

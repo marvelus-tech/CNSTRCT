@@ -2121,13 +2121,13 @@ h4 {
 
 .operational-flow-lockup__hex {
   display: block;
-  width: 3.5rem;
+  width: 4rem;
   height: auto;
 }
 
 @media (min-width: 768px) {
   .operational-flow-lockup__hex {
-    width: 4.25rem;
+    width: 5rem;
   }
 }
 
@@ -2140,6 +2140,21 @@ h4 {
   width: 100%;
   min-height: 22rem;
   margin-inline: auto;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
 }
 
 @media (min-width: 768px) {
@@ -2148,32 +2163,10 @@ h4 {
   }
 }
 
-.operational-flow-wheel__viewport {
+.operational-flow-wheel__spin-field {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  clip-path: polygon(26% 0%, 100% 0%, 100% 100%, 26% 100%);
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 12%,
-    #000 88%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 12%,
-    #000 88%,
-    transparent 100%
-  );
-}
-
-@media (min-width: 768px) {
-  .operational-flow-wheel__viewport {
-    /* Match mobile: show arc east of hub; 32% had clipped the focal meridian. */
-    clip-path: polygon(26% 0%, 100% 0%, 100% 100%, 26% 100%);
-  }
+  pointer-events: none;
 }
 
 .operational-flow-wheel__hub {
@@ -2183,28 +2176,34 @@ h4 {
   pointer-events: none;
 }
 
-.operational-flow-wheel__rotor-ambient,
 .operational-flow-wheel__rotor {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.operational-flow-wheel__rotor--step {
-  transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes operational-flow-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.operational-flow-wheel__rotor--spin {
+  animation: operational-flow-wheel-spin 80s linear infinite;
 }
 
 .operational-flow-wheel__label {
   position: absolute;
-  left: 0;
-  top: 0;
   font-size: 0.75rem;
   letter-spacing: 0.035em;
   white-space: nowrap;
-  color: var(--foreground);
+  color: color-mix(in oklab, var(--foreground) 42%, transparent);
   pointer-events: none;
   transform-origin: 0 50%;
-  transition: opacity 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 400;
 }
 
 @media (min-width: 768px) {
@@ -2216,16 +2215,12 @@ h4 {
 
 .operational-flow-wheel__label--focal {
   font-weight: 600;
-  opacity: 1 !important;
+  color: var(--foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .operational-flow-wheel__rotor--step {
-    transition: none;
-  }
-
-  .operational-flow-wheel__label {
-    transition: opacity 300ms ease;
+  .operational-flow-wheel__rotor--spin {
+    animation: none;
   }
 }
 

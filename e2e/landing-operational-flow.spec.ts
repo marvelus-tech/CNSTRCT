@@ -45,7 +45,10 @@ test.describe("landing operational flow section", () => {
 
     // Ring label in clipped viewport when near focal meridian; full list stays in sr-only.
     await expect(
-      lockup.locator(".operational-flow-wheel__viewport").getByText("Inbox triage", { exact: true }),
+      lockup.locator(".operational-flow-wheel__spin-field").getByText("Inbox triage", { exact: true }),
     ).toHaveCount(1);
+
+    const boldLabels = lockup.locator(".operational-flow-wheel__label--focal");
+    await expect(boldLabels).toHaveCount(1);
   });
 });
