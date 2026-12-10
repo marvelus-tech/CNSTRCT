@@ -2133,64 +2133,51 @@ h4 {
 
 .operational-flow-orbit {
   width: 100%;
-  min-height: 16rem;
   overflow: visible;
-}
-
-.operational-flow-orbit__grid {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .operational-flow-orbit__grid {
-    display: grid;
-    grid-template-columns: minmax(220px, 38%) 1fr;
-    align-items: center;
-    gap: 0.5rem 1rem;
-  }
-}
-
-.operational-flow-orbit__computer {
-  display: flex;
-  justify-content: center;
-}
-
-@media (min-width: 768px) {
-  .operational-flow-orbit__computer {
-    justify-content: flex-end;
-    padding-right: 0.5rem;
-  }
 }
 
 .operational-flow-orbit__stage {
   position: relative;
   width: 100%;
-  max-width: 22rem;
+  min-height: 22.5rem;
   margin-inline: auto;
-  aspect-ratio: 1.35 / 1;
-  --orbit-rx: 42%;
-  --orbit-ry: 38%;
+  --orbit-cx: 30%;
+  --orbit-cy: 50%;
+  --orbit-rx: clamp(7.5rem, 34vw, 16.25rem);
+  --orbit-ry: clamp(6.75rem, 29vw, 13.75rem);
 }
 
 @media (min-width: 768px) {
   .operational-flow-orbit__stage {
-    max-width: none;
-    min-height: 18rem;
-    --orbit-rx: 46%;
-    --orbit-ry: 42%;
+    min-height: 26.25rem;
+    --orbit-cx: 30%;
+    --orbit-rx: clamp(8.75rem, 34vw, 16.25rem);
+    --orbit-ry: clamp(7.5rem, 28vw, 13.75rem);
   }
+}
+
+@media (min-width: 1280px) {
+  .operational-flow-orbit__stage {
+    --orbit-rx: 17.5rem;
+    --orbit-ry: 14.5rem;
+  }
+}
+
+.operational-flow-orbit__hub {
+  position: absolute;
+  left: var(--orbit-cx);
+  top: var(--orbit-cy);
+  z-index: 2;
+  transform: translate(-50%, -50%);
 }
 
 .operational-flow-orbit__label {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(var(--orbit-angle)) translate(0, calc(-1 * var(--orbit-ry)))
-    rotate(calc(-1 * var(--orbit-angle)));
-  font-size: 0.8125rem;
+  left: var(--orbit-cx);
+  top: var(--orbit-cy);
+  transform: translate(-50%, -50%)
+    translate(calc(var(--orbit-ux) * var(--orbit-rx)), calc(var(--orbit-uy) * var(--orbit-ry)));
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
   white-space: nowrap;
   color: var(--foreground);
@@ -2200,10 +2187,7 @@ h4 {
 
 @media (min-width: 768px) {
   .operational-flow-orbit__label {
-    font-size: 0.9375rem;
-    transform: translate(-50%, -50%) rotate(var(--orbit-angle))
-      translate(calc(var(--orbit-rx) * 0.12), calc(-1 * var(--orbit-ry)))
-      rotate(calc(-1 * var(--orbit-angle)));
+    font-size: 0.8125rem;
   }
 }
 
