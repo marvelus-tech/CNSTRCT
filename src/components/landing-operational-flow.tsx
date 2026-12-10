@@ -1,4 +1,4 @@
-import { OperationalFlowOrbitLockup } from "@/components/operational-flow-orbit-lockup";
+import { OperationalFlowWheelLockup } from "@/components/operational-flow-wheel-lockup";
 import { LandingSection } from "@/components/landing-section";
 import {
   LANDING_OPERATIONAL_FLOW_COPY,
@@ -24,7 +24,7 @@ export function LandingOperationalFlow() {
         </div>
 
         <div className="rise mt-10 md:mt-12">
-          <OperationalFlowOrbitLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
+          <OperationalFlowWheelLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
         </div>
 
         <div className="mt-10 border-t border-border/60 pt-8 md:mt-12">

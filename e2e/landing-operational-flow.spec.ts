@@ -19,18 +19,20 @@ test.describe("landing operational flow section", () => {
     await expect(mark).toHaveAttribute("alt", "");
     await expect(mark).toHaveAttribute("aria-hidden", "true");
     await expect(lockup.locator(".operational-flow-lockup__hex svg")).toHaveCount(0);
-    // CRT wash is decorative inside aria-hidden orbit stage; assert presence, not visibility.
+    // CRT wash is decorative inside aria-hidden wheel stage; assert presence, not visibility.
     await expect(lockup.locator(".landing-computer-mark__screen")).toHaveCount(1);
   });
 
-  test("orbit lockup eventually shows a focal acquisition step on the ring", async ({ page }) => {
+  test("wheel lockup eventually shows a focal acquisition step on the ring", async ({ page }) => {
     const section = page.locator("#operational-flow");
     await section.scrollIntoViewIfNeeded();
 
     const lockup = section.getByTestId("operational-flow-lockup");
     await expect(lockup).toBeVisible();
 
-    const focal = lockup.getByTestId("operational-flow-orbit-focal");
+    await expect(lockup.getByTestId("operational-flow-wheel-rotor")).toHaveCount(1);
+
+    const focal = lockup.getByTestId("operational-flow-wheel-focal");
     await expect
       .poll(
         async () => {
@@ -41,9 +43,9 @@ test.describe("landing operational flow section", () => {
       )
       .toBe(true);
 
-    // Even-index ring label (visible on mobile sparse ring too); full list stays in sr-only.
+    // Ring label in clipped viewport when near focal meridian; full list stays in sr-only.
     await expect(
-      section.locator(".operational-flow-orbit__stage").getByText("Inbox triage", { exact: true }),
+      lockup.locator(".operational-flow-wheel__viewport").getByText("Inbox triage", { exact: true }),
     ).toHaveCount(1);
   });
 });
