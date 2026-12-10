@@ -51,23 +51,23 @@ async function closeChatDrawer(page: import("@playwright/test").Page) {
 }
 
 test.describe("workspace SI tabs", () => {
-  test("settings default on ops stage; FAB chat drawer; slim pill", async ({ page }) => {
+  test("dashboard default on ops stage; FAB chat drawer; slim pill", async ({ page }) => {
     const { businessId, businessName } = await provisionWorkspace(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
 
     await expect(page.locator(".workspace-shell")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("workspace-settings-btn")).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator("#workspace-connections-ai-model")).toBeVisible();
+    await expect(page.locator("#workspace-ops-dashboard-tab")).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByTestId("workspace-dashboard-panel")).toBeVisible();
     await expect(page.locator("#workspace-chat-fab")).toHaveAttribute("aria-expanded", "false");
 
     const businessIdentity = page.getByTestId("workspace-business-identity");
     await expect(businessIdentity).toContainText(businessName);
 
     const iconRail = page.getByTestId("workspace-ops-toggle-cluster");
-    await expect(iconRail.getByRole("tab")).toHaveCount(4);
-    await expect(iconRail).toHaveAttribute("data-active-index", "3");
-    await expect(page.getByTestId("workspace-settings-btn")).toHaveClass(/workspace-icon-tab--active/);
+    await expect(iconRail.getByRole("tab")).toHaveCount(5);
+    await expect(iconRail).toHaveAttribute("data-active-index", "0");
+    await expect(page.locator("#workspace-ops-dashboard-tab")).toHaveClass(/workspace-icon-tab--active/);
 
     await openChatDrawer(page);
 
@@ -121,6 +121,7 @@ test.describe("workspace SI tabs", () => {
     await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".workspace-shell")).toHaveAttribute("data-workspace-scroll-mode", "page");
 
+    await page.getByTestId("workspace-settings-btn").click();
     const settingsPanel = page.locator("#workspace-ops-settings-panel");
     await expect(settingsPanel).toBeVisible({ timeout: 15_000 });
   });

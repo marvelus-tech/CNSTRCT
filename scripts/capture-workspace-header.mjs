@@ -37,8 +37,13 @@ async function capture(viewport, { headerFile, togglesFile }) {
   const businessId = await provision(page);
   await page.goto(`${baseURL}/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
   await page.getByTestId("workspace-business-identity").waitFor({ timeout: 60_000 });
-  await page.getByTestId("workspace-kpi-strip").waitFor({ timeout: 60_000 });
   await page.getByTestId("workspace-ops-toggle-cluster").waitFor({ timeout: 15_000 });
+  await page.locator("#workspace-ops-dashboard-tab").waitFor({ timeout: 15_000 });
+  const kpiStrip = page.getByTestId("workspace-kpi-strip");
+  if ((await kpiStrip.count()) > 0) {
+    throw new Error("workspace-kpi-strip should not appear in the header; metrics live on Dashboard");
+  }
+  await page.getByTestId("workspace-dashboard-panel").waitFor({ timeout: 60_000 });
 
   const header = page.locator(".workspace-shell > header");
   await header.screenshot({ path: `${outDir}/${headerFile}` });
