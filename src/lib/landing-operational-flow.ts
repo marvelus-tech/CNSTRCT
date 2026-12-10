@@ -59,6 +59,12 @@ export const LANDING_BOT_ACTIVITY_RING: readonly string[] = [
   "First win",
 ] as const;
 
+/** Tighter angular step for the endless spoke wheel (base ring + partial repeat). */
+export const LANDING_BOT_ACTIVITY_RING_DENSE: readonly string[] = [
+  ...LANDING_BOT_ACTIVITY_RING,
+  ...LANDING_BOT_ACTIVITY_RING.slice(0, 14),
+] as const;
+
 /**
  * Index of `label` in `ring`, scanning from `startHint` (wraps). Returns -1 if missing.
  */

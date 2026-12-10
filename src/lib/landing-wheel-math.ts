@@ -3,19 +3,24 @@ export const WHEEL_SPIN_PERIOD_S = 80;
 export type WheelStageMetrics = {
   cx: number;
   cy: number;
+  /** Distance from hub center to the inner edge of each spoke (bezel + gap). */
   hubR: number;
+  /** Clip the spin field to the right of the computer (px from stage left). */
+  clipLeft: number;
 };
 
-/** Hub center and spoke radius (first letter sits hubR px from center). */
+/** Hub geometry from stage size and measured computer mark width (px). */
 export function wheelMetricsForStage(
   width: number,
   height: number,
-  _mobile?: boolean,
+  computerWidthPx: number,
 ): WheelStageMetrics {
-  const cx = width * 0.17;
+  const cx = width * 0.13;
   const cy = height * 0.5;
-  const hubR = Math.max(34, width * 0.095);
-  return { cx, cy, hubR };
+  const computerHalf = computerWidthPx / 2;
+  const hubR = computerHalf + 4;
+  const clipLeft = cx + computerHalf;
+  return { cx, cy, hubR, clipLeft };
 }
 
 /** Spoke angle in degrees; slot 0 = 3 o'clock (east). */

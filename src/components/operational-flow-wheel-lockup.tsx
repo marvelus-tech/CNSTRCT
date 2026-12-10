@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { LandingComputerMark } from "@/components/landing-computer-mark";
 import { useTypewriterCycle } from "@/hooks/use-typewriter-cycle";
 import type { OperationalFlowStep } from "@/lib/landing-operational-flow";
-import { LANDING_BOT_ACTIVITY_RING } from "@/lib/landing-operational-flow";
+import { LANDING_BOT_ACTIVITY_RING_DENSE } from "@/lib/landing-operational-flow";
 import {
   wheelEastSlotIndex,
   wheelHubAnchor,
@@ -13,13 +13,19 @@ import {
 } from "@/lib/landing-wheel-math";
 import { cn } from "@/lib/utils";
 
+const COMPUTER_WIDTH_REM = { mobile: 4.5, desktop: 5.5 } as const;
+
 type OperationalFlowWheelLockupProps = {
   steps: readonly OperationalFlowStep[];
   ring?: readonly string[];
 };
 
 function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
-  const [metrics, setMetrics] = useState({ width: 1, height: 1 });
+  const [metrics, setMetrics] = useState({
+    width: 1,
+    height: 1,
+    computerPx: COMPUTER_WIDTH_REM.desktop * 16,
+  });
 
   useEffect(() => {
     const node = rootRef.current;
@@ -27,18 +33,25 @@ function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
 
     const read = () => {
       const rect = node.getBoundingClientRect();
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      const computerPx =
+        (mobile ? COMPUTER_WIDTH_REM.mobile : COMPUTER_WIDTH_REM.desktop) * 16;
       setMetrics({
         width: Math.max(1, rect.width),
         height: Math.max(1, rect.height),
+        computerPx,
       });
     };
 
     read();
     const ro = new ResizeObserver(read);
     ro.observe(node);
+    const media = window.matchMedia("(max-width: 767px)");
+    media.addEventListener("change", read);
     window.addEventListener("resize", read);
     return () => {
       ro.disconnect();
+      media.removeEventListener("change", read);
       window.removeEventListener("resize", read);
     };
   }, [rootRef]);
@@ -48,7 +61,7 @@ function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
 
 export function OperationalFlowWheelLockup({
   steps,
-  ring = LANDING_BOT_ACTIVITY_RING,
+  ring = LANDING_BOT_ACTIVITY_RING_DENSE,
 }: OperationalFlowWheelLockupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const rotorRef = useRef<HTMLDivElement>(null);
@@ -60,11 +73,15 @@ export function OperationalFlowWheelLockup({
   const count = ring.length;
 
   const wheel = useMemo(
-    () => wheelMetricsForStage(stage.width, stage.height),
-    [stage.width, stage.height],
+    () => wheelMetricsForStage(stage.width, stage.height, stage.computerPx),
+    [stage.width, stage.height, stage.computerPx],
   );
   const anchor = wheelHubAnchor(wheel);
   const hubOrigin = `${wheel.cx}px ${wheel.cy}px`;
+
+  const stageStyle = {
+    "--wheel-clip-left": `${wheel.clipLeft}px`,
+  } as CSSProperties;
 
   useEffect(() => {
     const node = rootRef.current;
@@ -121,6 +138,11 @@ export function OperationalFlowWheelLockup({
     return () => cancelAnimationFrame(raf);
   }, [reducedMotion, inView, count]);
 
+  const meridianText =
+    !reducedMotion && visibleText.length > 0
+      ? visibleText
+      : ring[eastIndex] ?? ring[0]!;
+
   return (
     <div
       ref={rootRef}
@@ -144,7 +166,7 @@ export function OperationalFlowWheelLockup({
         ))}
       </ul>
 
-      <div className="operational-flow-wheel__stage" aria-hidden>
+      <div className="operational-flow-wheel__stage" style={stageStyle} aria-hidden>
         <div className="operational-flow-wheel__spin-field">
           <div
             ref={rotorRef}
@@ -160,10 +182,6 @@ export function OperationalFlowWheelLockup({
           >
             {ring.map((ringLabel, ringIndex) => {
               const isEast = ringIndex === eastIndex;
-              const displayText =
-                isEast && visibleText.length > 0 && !reducedMotion
-                  ? visibleText
-                  : ringLabel;
 
               return (
                 <span
@@ -172,7 +190,6 @@ export function OperationalFlowWheelLockup({
                     "operational-flow-wheel__label",
                     isEast && "operational-flow-wheel__label--focal",
                   )}
-                  data-testid={isEast ? "operational-flow-wheel-focal" : undefined}
                   style={{
                     left: anchor.left,
                     top: anchor.top,
@@ -180,10 +197,21 @@ export function OperationalFlowWheelLockup({
                     transform: `translate(0, -50%) rotate(${wheelSlotRotateDeg(ringIndex, count)}deg)`,
                   }}
                 >
-                  {displayText}
+                  {ringLabel}
                 </span>
               );
             })}
+          </div>
+
+          <div
+            className="operational-flow-wheel__meridian"
+            data-testid="operational-flow-wheel-focal"
+            style={{
+              left: wheel.cx + wheel.hubR,
+              top: wheel.cy,
+            }}
+          >
+            {meridianText}
           </div>
         </div>
 

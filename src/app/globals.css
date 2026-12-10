@@ -2121,13 +2121,13 @@ h4 {
 
 .operational-flow-lockup__hex {
   display: block;
-  width: 4rem;
+  width: 4.5rem;
   height: auto;
 }
 
 @media (min-width: 768px) {
   .operational-flow-lockup__hex {
-    width: 5rem;
+    width: 5.5rem;
   }
 }
 
@@ -2166,12 +2166,54 @@ h4 {
 .operational-flow-wheel__spin-field {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
+  overflow: hidden;
+  clip-path: polygon(
+    var(--wheel-clip-left, 30%) 0%,
+    100% 0%,
+    100% 100%,
+    var(--wheel-clip-left, 30%) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 11%,
+    #000 89%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 11%,
+    #000 89%,
+    transparent 100%
+  );
+}
+
+.operational-flow-wheel__meridian {
+  position: absolute;
+  z-index: 3;
+  transform: translateY(-50%);
+  padding-left: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--foreground);
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .operational-flow-wheel__meridian {
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
 }
 
 .operational-flow-wheel__hub {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -2213,9 +2255,9 @@ h4 {
   }
 }
 
+/* Track east spoke for tests; full ink is drawn on the fixed meridian overlay. */
 .operational-flow-wheel__label--focal {
-  font-weight: 600;
-  color: var(--foreground);
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

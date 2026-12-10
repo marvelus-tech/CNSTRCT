@@ -43,12 +43,20 @@ test.describe("landing operational flow section", () => {
       )
       .toBe(true);
 
-    // Ring label in clipped viewport when near focal meridian; full list stays in sr-only.
-    await expect(
-      lockup.locator(".operational-flow-wheel__spin-field").getByText("Inbox triage", { exact: true }),
-    ).toHaveCount(1);
+    await expect(lockup.locator(".operational-flow-wheel__label--focal")).toHaveCount(1);
 
-    const boldLabels = lockup.locator(".operational-flow-wheel__label--focal");
-    await expect(boldLabels).toHaveCount(1);
+    await expect(
+      lockup.locator(".operational-flow-wheel__spin-field .operational-flow-wheel__label"),
+    ).toHaveCount(42);
+
+    const clipApplied = await lockup.evaluate(() => {
+      const field = document.querySelector(".operational-flow-wheel__spin-field");
+      const stage = document.querySelector(".operational-flow-wheel__stage");
+      const clip = getComputedStyle(field!).clipPath;
+      const varLeft =
+        (stage as HTMLElement | null)?.style.getPropertyValue("--wheel-clip-left") ?? "";
+      return clip !== "none" && varLeft.endsWith("px");
+    });
+    expect(clipApplied).toBe(true);
   });
 });
