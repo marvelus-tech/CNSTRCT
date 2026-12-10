@@ -2742,11 +2742,11 @@ h4 {
 
 .workspace-chat-fab__bubble {
   position: absolute;
-  right: 1px;
-  bottom: 3px;
+  top: -3px;
+  right: -4px;
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--foreground) 18%, transparent));
+  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--foreground) 22%, transparent));
 }
 
 .workspace-chat-fab__bubble-body {
