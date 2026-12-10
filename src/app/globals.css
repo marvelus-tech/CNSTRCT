@@ -2350,8 +2350,8 @@ h4 {
 }
 
 .landing-phone-band__phone-device {
-  --phone-card-block: 3.05rem;
-  --phone-row-gap: 0.5rem;
+  --phone-card-block: 4rem;
+  --phone-row-gap: 0.45rem;
   --phone-row-step: calc(var(--phone-card-block) + var(--phone-row-gap));
   --phone-stack-max-rows: 3;
   position: relative;
@@ -2402,8 +2402,38 @@ h4 {
 
 .landing-phone-band__stack--live {
   position: relative;
-  height: calc(var(--phone-stack-max-rows) * var(--phone-row-step));
-  min-height: calc(var(--phone-stack-max-rows) * var(--phone-row-step));
+  height: calc(var(--phone-stack-max-rows) * var(--phone-row-step) - var(--phone-row-gap));
+  min-height: calc(var(--phone-stack-max-rows) * var(--phone-row-step) - var(--phone-row-gap));
+}
+
+.landing-phone-band__stack--live .landing-phone-band__notification-inner {
+  padding: 0.4rem 0.5rem 0.42rem 0.45rem;
+  border-radius: 0.75rem;
+}
+
+.landing-phone-band__stack--live .landing-phone-band__notification-grid {
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  column-gap: 0.35rem;
+}
+
+.landing-phone-band__stack--live .landing-phone-band__notification-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.landing-phone-band__stack--live .landing-phone-band__notification-icon-img {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.landing-phone-band__stack--live .landing-phone-band__notification-title {
+  font-size: 0.75rem;
+}
+
+.landing-phone-band__stack--live .landing-phone-band__notification-text {
+  font-size: 0.6875rem;
+  line-height: 1.28;
+  -webkit-line-clamp: 1;
 }
 
 .landing-phone-band__stack--static {
