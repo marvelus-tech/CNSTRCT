@@ -11,7 +11,12 @@ import {
   workspaceOpsTabId,
 } from "@/components/workspace/workspace-nav";
 
-export { OPS_TAB_ORDER, type WorkspaceOpsTab, type WorkspaceView } from "@/components/workspace/workspace-nav";
+export {
+  OPS_TAB_ORDER,
+  WORKSPACE_NAV_ORDER,
+  type WorkspaceOpsTab,
+  type WorkspaceView,
+} from "@/components/workspace/workspace-nav";
 export { workspaceOpsPanelId, workspaceOpsTabId } from "@/components/workspace/workspace-nav";
 
 export function WorkspaceOpsTabPanel({

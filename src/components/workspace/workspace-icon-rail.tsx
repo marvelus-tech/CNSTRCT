@@ -7,11 +7,13 @@ import type { DeskPayload } from "@/lib/desk";
 import { opsTabBadge, settingsAttentionBadge } from "@/components/workspace/workspace-utils";
 import {
   OPS_TAB_ORDER,
+  WORKSPACE_NAV_ORDER,
+  WORKSPACE_SETTINGS_PANEL_ID,
   WORKSPACE_SETTINGS_TAB_ID,
   type WorkspaceOpsTab,
   type WorkspaceView,
+  workspaceNavTabId,
   workspaceOpsPanelId,
-  workspaceOpsTabId,
 } from "@/components/workspace/workspace-nav";
 
 export const WORKSPACE_OPS_TAB_ORDER = OPS_TAB_ORDER;
@@ -41,43 +43,42 @@ function opsAriaLabel(tab: WorkspaceOpsTab, desk: DeskPayload): string {
 
 export function WorkspaceIconRail({
   activeView,
-  onOpsTabChange,
+  onViewChange,
   desk,
 }: {
   activeView: WorkspaceView;
-  onOpsTabChange: (tab: WorkspaceOpsTab) => void;
+  onViewChange: (view: WorkspaceView) => void;
   desk: DeskPayload;
 }) {
   const tablistRef = useRef<HTMLDivElement>(null);
-  const activeOpsTab = OPS_TAB_ORDER.includes(activeView as WorkspaceOpsTab) ? (activeView as WorkspaceOpsTab) : null;
+  const activeIndex = WORKSPACE_NAV_ORDER.indexOf(activeView);
+  const settingsBadge = settingsAttentionBadge(desk);
 
-  const focusTab = useCallback((tab: WorkspaceOpsTab) => {
-    tablistRef.current?.querySelector<HTMLButtonElement>(`#${workspaceOpsTabId(tab)}`)?.focus();
+  const focusTab = useCallback((view: WorkspaceView) => {
+    tablistRef.current?.querySelector<HTMLButtonElement>(`#${CSS.escape(workspaceNavTabId(view))}`)?.focus();
   }, []);
 
   function onKeyDown(event: React.KeyboardEvent) {
-    if (!activeOpsTab) return;
-    const index = OPS_TAB_ORDER.indexOf(activeOpsTab);
-    if (index < 0) return;
-    let next: WorkspaceOpsTab | null = null;
+    if (activeIndex < 0) return;
+    let next: WorkspaceView | null = null;
     switch (event.key) {
       case "ArrowRight":
-        next = OPS_TAB_ORDER[(index + 1) % OPS_TAB_ORDER.length]!;
+        next = WORKSPACE_NAV_ORDER[(activeIndex + 1) % WORKSPACE_NAV_ORDER.length]!;
         break;
       case "ArrowLeft":
-        next = OPS_TAB_ORDER[(index - 1 + OPS_TAB_ORDER.length) % OPS_TAB_ORDER.length]!;
+        next = WORKSPACE_NAV_ORDER[(activeIndex - 1 + WORKSPACE_NAV_ORDER.length) % WORKSPACE_NAV_ORDER.length]!;
         break;
       case "Home":
-        next = OPS_TAB_ORDER[0]!;
+        next = WORKSPACE_NAV_ORDER[0]!;
         break;
       case "End":
-        next = OPS_TAB_ORDER[OPS_TAB_ORDER.length - 1]!;
+        next = WORKSPACE_NAV_ORDER[WORKSPACE_NAV_ORDER.length - 1]!;
         break;
       default:
         return;
     }
     event.preventDefault();
-    onOpsTabChange(next);
+    onViewChange(next);
     focusTab(next);
   }
 
@@ -87,7 +88,7 @@ export function WorkspaceIconRail({
       role="tablist"
       aria-label="Workspace"
       aria-orientation="horizontal"
-      data-active-index={activeOpsTab ? OPS_TAB_ORDER.indexOf(activeOpsTab) : -1}
+      data-active-index={activeIndex}
       className="workspace-header-ops workspace-icon-rail"
       data-testid="workspace-ops-toggle-cluster"
       onKeyDown={onKeyDown}
@@ -102,13 +103,13 @@ export function WorkspaceIconRail({
             key={tab}
             type="button"
             role="tab"
-            id={workspaceOpsTabId(tab)}
+            id={workspaceNavTabId(tab)}
             aria-selected={selected}
             aria-controls={workspaceOpsPanelId(tab)}
             tabIndex={selected ? 0 : -1}
             aria-label={opsAriaLabel(tab, desk)}
             title={label}
-            onClick={() => onOpsTabChange(tab)}
+            onClick={() => onViewChange(tab)}
             className={cn("workspace-icon-tab", selected && "workspace-icon-tab--active")}
           >
             <Icon className="size-5 shrink-0" aria-hidden />
@@ -120,39 +121,29 @@ export function WorkspaceIconRail({
           </button>
         );
       })}
+      <button
+        type="button"
+        id={WORKSPACE_SETTINGS_TAB_ID}
+        role="tab"
+        aria-selected={activeView === "settings"}
+        aria-controls={WORKSPACE_SETTINGS_PANEL_ID}
+        tabIndex={activeView === "settings" ? 0 : -1}
+        aria-label={settingsBadge ? `Settings, ${settingsBadge} items need attention` : "Settings"}
+        title="Settings"
+        data-testid="workspace-settings-btn"
+        onClick={() => onViewChange("settings")}
+        className={cn(
+          "workspace-icon-tab workspace-icon-tab--settings",
+          activeView === "settings" && "workspace-icon-tab--active",
+        )}
+      >
+        <Cog className="size-5 shrink-0" aria-hidden />
+        {settingsBadge !== null ? (
+          <span className="workspace-icon-tab-badge" aria-hidden>
+            {settingsBadge > 9 ? "9+" : settingsBadge}
+          </span>
+        ) : null}
+      </button>
     </div>
-  );
-}
-
-export function WorkspaceSettingsButton({
-  active,
-  onClick,
-  desk,
-}: {
-  active: boolean;
-  onClick: () => void;
-  desk: DeskPayload;
-}) {
-  const badge = settingsAttentionBadge(desk);
-  return (
-    <button
-      type="button"
-      id={WORKSPACE_SETTINGS_TAB_ID}
-      role="tab"
-      aria-selected={active}
-      aria-controls="workspace-ops-settings-panel"
-      className={cn("workspace-icon-tab workspace-nav-aux-btn", active && "workspace-nav-aux-btn--active")}
-      aria-label={badge ? `Settings, ${badge} items need attention` : "Settings"}
-      title="Settings"
-      onClick={onClick}
-      data-testid="workspace-settings-btn"
-    >
-      <Cog className="size-5 shrink-0" aria-hidden />
-      {badge !== null ? (
-        <span className="workspace-icon-tab-badge" aria-hidden>
-          {badge > 9 ? "9+" : badge}
-        </span>
-      ) : null}
-    </button>
   );
 }
