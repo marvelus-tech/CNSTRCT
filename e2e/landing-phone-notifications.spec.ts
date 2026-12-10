@@ -87,6 +87,8 @@ test.describe("landing phone notifications band", () => {
       await section.scrollIntoViewIfNeeded();
 
       await expect(section.locator(".landing-phone-band__panel")).toBeVisible();
+      await expect(section.locator(".landing-phone-band__crt-screen")).toBeVisible();
+      await expect(section.getByTestId("landing-phone-terminal-copy")).toBeVisible();
       await expect(section.getByRole("heading", { name: HEADLINE })).toBeVisible();
 
       await expect(section.getByTestId("phone-notification-outline")).toBeVisible();
@@ -135,11 +137,15 @@ test.describe("landing phone notifications band", () => {
       const section = page.locator("#phone-updates");
       await section.scrollIntoViewIfNeeded();
 
+      await expect(section.locator(".landing-phone-band__crt-screen")).toBeVisible();
+
       if (viewport.name === "desktop") {
-        const colorField = section.locator(".landing-phone-band__color-field");
-        const animationName = await colorField.evaluate((el) => getComputedStyle(el).animationName);
+        const crtScreen = section.locator(".landing-phone-band__crt-screen");
+        const animationName = await crtScreen.evaluate((el) => getComputedStyle(el).animationName);
         expect(animationName === "none" || animationName === "").toBe(true);
       }
+
+      await expect(section.getByRole("heading", { name: HEADLINE })).toBeVisible();
 
       await expect(section.locator(".landing-phone-band__stack--static")).toBeVisible();
       for (const title of NOTIFICATION_TITLES) {

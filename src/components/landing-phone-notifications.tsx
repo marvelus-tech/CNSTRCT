@@ -1,3 +1,4 @@
+import { LandingPhoneBandTerminalCopy } from "@/components/landing-phone-band-terminal-copy";
 import { LandingPhoneNotificationStage } from "@/components/landing-phone-notification-stage";
 import {
   LANDING_PHONE_NOTIFICATIONS,
@@ -17,20 +18,13 @@ export function LandingPhoneNotifications() {
       <div className="mx-auto max-w-6xl">
         <div className="landing-phone-band">
           <div className="landing-phone-band__backdrop" aria-hidden>
-            <div className="landing-phone-band__color-field" />
+            <div className="landing-phone-band__color-field landing-phone-band__crt-screen" />
+            <div className="landing-phone-band__crt-scanlines" />
           </div>
 
           <div className="landing-phone-band__panel">
             <div className="landing-phone-band__layout">
-              <div className="landing-phone-band__copy rise">
-                <p className="landing-phone-band__eyebrow landing-eyebrow">{eyebrow}</p>
-                <h2 id="phone-updates-title" className="landing-phone-band__title landing-section-title mt-2">
-                  {title}
-                </h2>
-                <p className="landing-phone-band__lead landing-section-lead mt-3 max-w-md text-pretty">
-                  {lead}
-                </p>
-              </div>
+              <LandingPhoneBandTerminalCopy eyebrow={eyebrow} title={title} lead={lead} />
 
               <LandingPhoneNotificationStage notifications={LANDING_PHONE_NOTIFICATIONS} />
             </div>
