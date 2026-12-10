@@ -103,6 +103,7 @@ export function WorkspaceIconRail({
       aria-orientation="horizontal"
       data-active-index={OPS_TAB_ORDER.indexOf(activeTab)}
       className="workspace-header-ops workspace-icon-rail"
+      data-testid="workspace-ops-toggle-cluster"
       onKeyDown={onKeyDown}
     >
       {OPS_TAB_ORDER.map((tab) => {

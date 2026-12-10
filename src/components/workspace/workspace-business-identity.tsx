@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { Globe } from "lucide-react";
 import { BusinessHexMark } from "@/components/business-hex-mark";
+import { cn } from "@/lib/utils";
 
 export type WorkspaceBusinessIdentityProps = {
   businessName: string;
   siteHref: string;
+  className?: string;
 };
 
 const titleId = "workspace-business-title";
 
-export function WorkspaceBusinessIdentity({ businessName, siteHref }: WorkspaceBusinessIdentityProps) {
+export function WorkspaceBusinessIdentity({ businessName, siteHref, className }: WorkspaceBusinessIdentityProps) {
   return (
     <div
-      className="workspace-business-identity mt-3 flex items-center gap-2.5 md:gap-3"
+      className={cn("workspace-business-identity flex items-center gap-2.5 md:gap-3", className)}
       data-testid="workspace-business-identity"
       aria-labelledby={titleId}
     >

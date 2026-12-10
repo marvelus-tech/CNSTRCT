@@ -1,20 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
-import { Wordmark } from "@/components/wordmark";
+import { BusinessKpiStrip } from "@/components/workspace/business-kpi-strip";
+import { BusinessWorkspaceHeader } from "@/components/workspace/business-workspace-header";
 import { ChatPanel } from "@/components/workspace/chat-panel";
 import { WorkspaceChatFabVisual } from "@/components/workspace/workspace-chat-fab-visual";
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
-import { WorkspaceBusinessIdentity } from "@/components/workspace/workspace-business-identity";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
-import {
-  WorkspaceIconRail,
-  WORKSPACE_CHAT_FAB_ID,
-  WORKSPACE_CHAT_PANEL_ID,
-} from "@/components/workspace/workspace-icon-rail";
+import { WORKSPACE_CHAT_FAB_ID, WORKSPACE_CHAT_PANEL_ID } from "@/components/workspace/workspace-icon-rail";
 import { WorkspaceOpsTabPanel, type WorkspaceOpsTab, OPS_TAB_ORDER } from "@/components/workspace/workspace-tabs";
 import { ConnectionsPanel } from "@/components/workspace/panels/connections-panel";
 import { ComputersPanel } from "@/components/workspace/panels/computers-panel";
@@ -186,32 +181,22 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
       className="workspace-shell flex min-h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]"
       data-workspace-scroll-mode="page"
     >
-      <header className="z-10 shrink-0 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-            <Wordmark href="/command-center" />
-            <nav aria-label="Breadcrumb" className="min-w-0">
-              <ol className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                <li className="shrink-0">
-                  <Link href="/command-center" className="text-muted underline-offset-2 hover:text-foreground hover:underline">
-                    Cmd center
-                  </Link>
-                </li>
-              </ol>
-            </nav>
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-2 text-right sm:gap-3">
-            <WorkspaceIconRail activeTab={view} onChange={setView} desk={desk} />
-          </div>
-        </div>
+      <header className="z-10 shrink-0 space-y-3 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
+        <BusinessWorkspaceHeader
+          businessName={desk.business.name}
+          siteHref={sitePath}
+          desk={desk}
+          activeTab={view}
+          onTabChange={setView}
+        />
         <WorkspaceTopicHint
           orchestratorName={agent.name}
           templateId={desk?.business?.templateId}
           scoutName={scout?.name}
           matcherName={matcher?.name}
         />
-        <WorkspaceBusinessIdentity businessName={desk.business.name} siteHref={sitePath} />
-        {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
+        <BusinessKpiStrip desk={desk} />
+        {showOrgoGate ? <WorkspaceOrgoGateBanner /> : null}
       </header>
 
       <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
