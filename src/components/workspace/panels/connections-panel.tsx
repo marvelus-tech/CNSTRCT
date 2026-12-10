@@ -9,7 +9,8 @@ import {
   type AgentCapabilityId,
 } from "@/components/workspace/workspace-connections-catalog";
 import type { OwnerIntegrationCatalogId } from "@/lib/owner-integrations";
-import { BookOpen, Globe, Mail, Search } from "lucide-react";
+import { WorkspaceSectionHeader, WorkspaceSoftCard } from "@/components/workspace/layout";
+import { Bot, Cpu, Mail, Search, BookOpen, Globe, Plug } from "lucide-react";
 
 const OWNER_INTEGRATION_ICONS: Record<
   OwnerIntegrationCatalogId,
@@ -65,70 +66,80 @@ export function ConnectionsPanel({
   }
 
   return (
-    <div className="workspace-connections-panel space-y-8 text-sm">
-      <section aria-labelledby="workspace-connections-ai-model">
-        <p id="workspace-connections-ai-model" className="hud-readout text-muted">
-          AI model
-        </p>
-        <ul className="workspace-capability-list mt-3">
-          <WorkspaceModelProviderRow provider={desk.modelProvider} />
-        </ul>
-      </section>
+    <div className="workspace-connections-panel flex flex-col gap-4 text-sm">
+      <WorkspaceSoftCard padded>
+        <section aria-labelledby="workspace-connections-ai-model">
+          <WorkspaceSectionHeader
+            id="workspace-connections-ai-model"
+            title="AI model"
+            icon={<Cpu aria-hidden />}
+          />
+          <ul className="workspace-capability-list mt-3">
+            <WorkspaceModelProviderRow provider={desk.modelProvider} />
+          </ul>
+        </section>
+      </WorkspaceSoftCard>
 
-      <section aria-labelledby="workspace-connections-agent-capabilities">
-        <p id="workspace-connections-agent-capabilities" className="hud-readout text-muted">
-          Agent capabilities
-        </p>
-        <ul className="workspace-capability-list mt-3">
-          {desk.connections.agentCapabilities.map((cap) => {
-            const meta = AGENT_CAPABILITY_META[cap.id];
-            return (
-              <WorkspaceCapabilityRow
-                key={cap.id}
-                kicker={meta.kicker}
-                title={meta.title}
-                summary={cap.summary || meta.mission}
-                state={cap.state}
-                icon={meta.icon}
-                busy={busy}
-                onPrimaryAction={
-                  capabilityPrimaryCta(cap.state)
-                    ? () => void configureCapability(cap.id)
-                    : undefined
-                }
-              />
-            );
-          })}
-        </ul>
-      </section>
+      <WorkspaceSoftCard padded>
+        <section aria-labelledby="workspace-connections-agent-capabilities">
+          <WorkspaceSectionHeader
+            id="workspace-connections-agent-capabilities"
+            title="Agent capabilities"
+            icon={<Bot aria-hidden />}
+          />
+          <ul className="workspace-capability-list mt-3">
+            {desk.connections.agentCapabilities.map((cap) => {
+              const meta = AGENT_CAPABILITY_META[cap.id];
+              return (
+                <WorkspaceCapabilityRow
+                  key={cap.id}
+                  kicker={meta.kicker}
+                  title={meta.title}
+                  summary={cap.summary || meta.mission}
+                  state={cap.state}
+                  icon={meta.icon}
+                  busy={busy}
+                  onPrimaryAction={
+                    capabilityPrimaryCta(cap.state) ? () => void configureCapability(cap.id) : undefined
+                  }
+                />
+              );
+            })}
+          </ul>
+        </section>
+      </WorkspaceSoftCard>
 
-      <section aria-labelledby="workspace-connections-owner-integrations">
-        <p id="workspace-connections-owner-integrations" className="hud-readout text-muted">
-          Owner integrations
-        </p>
-        <p className="mt-1 text-xs text-muted">Send as you via OAuth. Not the same as agent-owned mail.</p>
-        <ul className="workspace-capability-list mt-3">
-          {desk.connections.ownerIntegrations.map((row) => {
-            const cta = row.connectable ? capabilityPrimaryCta(row.state) : null;
-            const showConnect =
-              row.id === "gmail" && desk.connections.composioConfigured && cta && row.state !== "connected";
-            return (
-              <WorkspaceCapabilityRow
-                key={row.id}
-                kicker={row.kicker}
-                title={row.title}
-                summary={row.summary}
-                state={row.state}
-                icon={OWNER_INTEGRATION_ICONS[row.id]}
-                busy={busy}
-                onPrimaryAction={showConnect ? ownerIntegrationAction(row.id) : undefined}
-              />
-            );
-          })}
-        </ul>
-      </section>
+      <WorkspaceSoftCard padded>
+        <section aria-labelledby="workspace-connections-owner-integrations">
+          <WorkspaceSectionHeader
+            id="workspace-connections-owner-integrations"
+            title="Owner integrations"
+            subtitle="Send as you via OAuth. Not the same as agent-owned mail."
+            icon={<Plug aria-hidden />}
+          />
+          <ul className="workspace-capability-list mt-3">
+            {desk.connections.ownerIntegrations.map((row) => {
+              const cta = row.connectable ? capabilityPrimaryCta(row.state) : null;
+              const showConnect =
+                row.id === "gmail" && desk.connections.composioConfigured && cta && row.state !== "connected";
+              return (
+                <WorkspaceCapabilityRow
+                  key={row.id}
+                  kicker={row.kicker}
+                  title={row.title}
+                  summary={row.summary}
+                  state={row.state}
+                  icon={OWNER_INTEGRATION_ICONS[row.id]}
+                  busy={busy}
+                  onPrimaryAction={showConnect ? ownerIntegrationAction(row.id) : undefined}
+                />
+              );
+            })}
+          </ul>
+        </section>
+      </WorkspaceSoftCard>
 
-      <details className="workspace-connections-advanced">
+      <details className="workspace-connections-advanced workspace-soft-card workspace-soft-card--pad">
         <summary className="workspace-connections-advanced__summary">Advanced scopes</summary>
         <ul className="workspace-connections-advanced__list text-xs text-muted">
           {desk.connections.scopes.map((scope) => (

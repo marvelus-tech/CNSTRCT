@@ -71,7 +71,7 @@ export function WorkspaceDataTable({
                 <p className="workspace-data-table__primary">{row.primary}</p>
                 {row.secondary ? <p className="workspace-data-table__secondary">{row.secondary}</p> : null}
               </td>
-              <td className="workspace-data-table__metric-cell">{row.metric ?? "—"}</td>
+              <td className="workspace-data-table__metric-cell">{row.metric ?? "-"}</td>
             </tr>
           ))}
         </tbody>
