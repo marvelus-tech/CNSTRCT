@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LandingHero } from "@/components/landing-hero";
 import { LandingAlwaysOn } from "@/components/landing-always-on";
 import { LandingPhoneNotifications } from "@/components/landing-phone-notifications";
@@ -7,9 +6,9 @@ import { LandingFoundingTeam } from "@/components/landing-founding-team";
 import { LandingLaunchOutcome } from "@/components/landing-launch-outcome";
 import { LandingOperationalFlow } from "@/components/landing-operational-flow";
 import { LandingConnectors } from "@/components/landing-connectors";
+import { LandingFaq } from "@/components/landing-faq";
 import { LandingPricing } from "@/components/landing-pricing";
 import { LandingProofStrip } from "@/components/landing-proof-strip";
-import { LandingSection } from "@/components/landing-section";
 import { LandingSiteNav } from "@/components/landing-site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
@@ -70,20 +69,7 @@ export default async function HomePage() {
         <LandingProofStrip />
         <LandingConnectors />
         <LandingPricing />
-        <LandingSection variant="plain">
-          <div className="mx-auto max-w-3xl">
-            <p className="landing-eyebrow">FAQ</p>
-            <h2 className="landing-section-title mt-2">Questions people ask first</h2>
-            <div className="mt-8 flex flex-col gap-6">
-              {FAQS.map((item) => (
-                <article key={item.question} className="py-1">
-                  <h3 className="text-lg font-medium">{item.question}</h3>
-                  <p className="landing-section-lead mt-2">{item.answer}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </LandingSection>
+        <LandingFaq />
       </main>
       <SiteFooter className="border-t-0 bg-card" />
     </div>
