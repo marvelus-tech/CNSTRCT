@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
-import { BusinessKpiStrip } from "@/components/workspace/business-kpi-strip";
 import { BusinessWorkspaceHeader } from "@/components/workspace/business-workspace-header";
 import { ChatPanel } from "@/components/workspace/chat-panel";
 import { WorkspaceChatFabVisual } from "@/components/workspace/workspace-chat-fab-visual";
@@ -11,10 +10,13 @@ import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
 import { WORKSPACE_CHAT_FAB_ID, WORKSPACE_CHAT_PANEL_ID } from "@/components/workspace/workspace-icon-rail";
 import {
+  WorkspaceDashboardPanel,
   WorkspaceOpsTabPanel,
   WorkspaceSettingsPanel,
   OPS_TAB_ORDER,
 } from "@/components/workspace/workspace-tabs";
+import { DashboardPanel } from "@/components/workspace/panels/dashboard-panel";
+import type { DashboardStage } from "@/lib/workspace-dashboard-metrics";
 import { SettingsPanel } from "@/components/workspace/panels/settings-panel";
 import { PinsPanel } from "@/components/workspace/panels/pins-panel";
 import { WorkspaceOrgoGateBanner } from "@/components/workspace/workspace-orgo-gate-banner";
@@ -36,7 +38,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   const [desk, setDesk] = useState<DeskPayload | null>(null);
   const [billing, setBilling] = useState<WorkspaceBillingStatus | null>(null);
   const [error, setError] = useState("");
-  const [view, setView] = useState<WorkspaceView>("settings");
+  const [view, setView] = useState<WorkspaceView>("dashboard");
+  const [dashboardStage, setDashboardStage] = useState<DashboardStage | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatSection, setChatSection] = useState<ChatPanelSection>("thread");
   const [leadsOpen, setLeadsOpen] = useState(false);
@@ -72,11 +75,10 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   useEffect(() => {
     if (typeof window === "undefined" || deepLinkApplied.current) return;
     deepLinkApplied.current = true;
-    const { view: linkedView, openChat, chatSection: linkedSection } = parseWorkspaceDeepLink(
-      window.location.hash,
-      window.location.search,
-    );
+    const { view: linkedView, dashboardStage: linkedStage, openChat, chatSection: linkedSection } =
+      parseWorkspaceDeepLink(window.location.hash, window.location.search);
     if (linkedView) setView(linkedView);
+    if (linkedStage) setDashboardStage(linkedStage);
     if (openChat) setChatOpen(true);
     if (linkedSection) setChatSection(linkedSection);
   }, []);
@@ -209,7 +211,6 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           scoutName={scout?.name}
           matcherName={matcher?.name}
         />
-        <BusinessKpiStrip desk={desk} />
         {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
       </header>
 
@@ -218,6 +219,9 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           <div className="workspace-stage__surface">
             <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
               <div className="workspace-icon-frame__ops" data-testid="workspace-ops-panel">
+                <WorkspaceDashboardPanel activeView={view}>
+                  <DashboardPanel desk={desk} billing={billing} initialStage={dashboardStage} />
+                </WorkspaceDashboardPanel>
                 {OPS_TAB_ORDER.map((tab) => (
                   <WorkspaceOpsTabPanel key={tab} tab={tab} activeView={view}>
                     {tab === "pins" ? (

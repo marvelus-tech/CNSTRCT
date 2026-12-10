@@ -1,7 +1,7 @@
-import type { DeskPayload } from "@/lib/desk";
-import type { AuditEvent, Lead, WorkTask } from "@/lib/types";
 import type { WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 import { computeWorkspaceUsage } from "@/components/workspace/workspace-utils";
+import type { DeskPayload } from "@/lib/desk";
+import type { Lead, LeadStage, PipelineSummary, RevenueLedgerEntry } from "@/lib/types";
 
 export type DashboardStage =
   | "pipeline"
@@ -20,39 +20,8 @@ export const DASHBOARD_STAGE_ORDER: DashboardStage[] = [
   "revenue",
 ];
 
-export type LeadPipelineStage = "new" | "qualified" | "open" | "won" | "lost";
-
-/** Optional until pipeline migration lands; read via helpers below. */
-export type LeadWithPipeline = Lead & {
-  stage?: LeadPipelineStage;
-  deal_value_cents?: number | null;
-  currency?: string;
-  stage_updated_at?: number;
-  won_at?: number;
-};
-
-export type RevenueLedgerLine = {
-  id: string;
-  amount_cents: number;
-  currency: string;
-  source: "pipeline_won" | "manual" | "stripe";
-  ref_type?: string;
-  ref_id?: string | null;
-  summary: string;
-  recorded_at: number;
-};
-
-export type PipelineSummaryRollup = {
-  openPipelineCents: number;
-  revenueBookedCents: number;
-  wonCount: number;
-  openLeadCount: number;
-};
-
-export type DashboardDesk = DeskPayload & {
-  pipelineSummary?: PipelineSummaryRollup;
-  revenueLedger?: RevenueLedgerLine[];
-};
+const OPEN_STAGES: LeadStage[] = ["new", "qualified", "open"];
+const MS_PER_DAY = 86_400_000;
 
 export type DashboardSummaryMetricId = "credits_spent" | "revenue_won" | "open_pipeline" | "stalled";
 
@@ -78,30 +47,15 @@ export type TimelineDayBar = {
   segments: { tone: "neutral" | "positive" | "active" | "warning"; weight: number }[];
 };
 
-export type DashboardActivityRow = {
-  id: string;
-  at: number;
-  label: string;
-  meta?: string;
-  tone: "neutral" | "positive" | "active" | "warning";
+export type DashboardRollup = PipelineSummary & {
+  openLeadCount: number;
+  wonCount: number;
 };
-
-const OPEN_STAGES: LeadPipelineStage[] = ["new", "qualified", "open"];
-const MS_PER_DAY = 86_400_000;
 
 export function parseDashboardStageParam(raw: string | null): DashboardStage | null {
   if (!raw) return null;
   const normalized = raw.toLowerCase();
   return DASHBOARD_STAGE_ORDER.includes(normalized as DashboardStage) ? (normalized as DashboardStage) : null;
-}
-
-export function leadPipelineStage(lead: Lead): LeadPipelineStage {
-  return (lead as LeadWithPipeline).stage ?? "new";
-}
-
-export function leadDealValueCents(lead: Lead): number | null {
-  const cents = (lead as LeadWithPipeline).deal_value_cents;
-  return typeof cents === "number" && cents > 0 ? cents : null;
 }
 
 export function formatMoneyCents(cents: number, currency = "USD"): string {
@@ -131,38 +85,30 @@ export function stalledCount(desk: DeskPayload): number {
   return Math.max(pendingApprovalCards(desk), waitingTasks) + failedTasks + deniedAudit;
 }
 
-function rollupFromDesk(desk: DashboardDesk): PipelineSummaryRollup {
-  if (desk.pipelineSummary) return desk.pipelineSummary;
-  let openPipelineCents = 0;
-  let revenueBookedCents = 0;
-  let wonCount = 0;
+export function rollupFromDesk(desk: DeskPayload): DashboardRollup {
+  const summary = desk.pipelineSummary ?? {
+    revenueBookedCents: 0,
+    openPipelineCents: 0,
+    currency: "USD",
+  };
   let openLeadCount = 0;
+  let wonCount = 0;
   for (const lead of desk.leads) {
-    const stage = leadPipelineStage(lead);
-    const value = leadDealValueCents(lead);
-    if (stage === "won") {
-      wonCount += 1;
-      if (value) revenueBookedCents += value;
-    } else if (OPEN_STAGES.includes(stage)) {
-      openLeadCount += 1;
-      if (value) openPipelineCents += value;
-    }
+    if (lead.stage === "won") wonCount += 1;
+    else if (OPEN_STAGES.includes(lead.stage)) openLeadCount += 1;
   }
-  const ledger = desk.revenueLedger ?? [];
-  if (ledger.length > 0) {
-    revenueBookedCents = ledger.reduce((sum, line) => sum + line.amount_cents, 0);
-  }
-  return { openPipelineCents, revenueBookedCents, wonCount, openLeadCount };
+  return { ...summary, openLeadCount, wonCount };
 }
 
 export function buildSummaryMetrics(
-  desk: DashboardDesk,
+  desk: DeskPayload,
   billing: WorkspaceBillingStatus | null,
 ): DashboardSummaryMetric[] {
   const rollup = rollupFromDesk(desk);
   const usage = computeWorkspaceUsage(desk, billing);
   const creditsLabel = usage.useAccountCredits ? "Token credits used" : "Tokens used";
   const stalled = stalledCount(desk);
+  const { currency } = rollup;
 
   return [
     {
@@ -175,14 +121,14 @@ export function buildSummaryMetrics(
     {
       id: "revenue_won",
       label: "Revenue booked",
-      value: formatMoneyCents(rollup.revenueBookedCents),
+      value: formatMoneyCents(rollup.revenueBookedCents, currency),
       hint: rollup.wonCount > 0 ? `${rollup.wonCount} won` : "Set deal value on win",
       tone: "positive",
     },
     {
       id: "open_pipeline",
       label: "Open pipeline",
-      value: formatMoneyCents(rollup.openPipelineCents),
+      value: formatMoneyCents(rollup.openPipelineCents, currency),
       hint: `${rollup.openLeadCount} open leads`,
       tone: "active",
     },
@@ -196,23 +142,22 @@ export function buildSummaryMetrics(
   ];
 }
 
-function outreachTaskFilter(task: WorkTask): boolean {
+function outreachTaskFilter(task: DeskPayload["tasks"][number]): boolean {
   const text = task.instruction.toLowerCase();
   return /outreach|email|reply|contact|shop|gmail|mail/.test(text);
 }
 
-function contentTaskFilter(task: WorkTask): boolean {
+function contentTaskFilter(task: DeskPayload["tasks"][number]): boolean {
   const text = task.instruction.toLowerCase();
   return /content|post|publish|pin|draft|social|caption/.test(text);
 }
 
-export function buildStageTabs(desk: DashboardDesk): DashboardStageTab[] {
+export function buildStageTabs(desk: DeskPayload): DashboardStageTab[] {
   const rollup = rollupFromDesk(desk);
   const outreachTasks = desk.tasks.filter(outreachTaskFilter);
   const contentTasks = desk.tasks.filter(contentTaskFilter);
   const opsTasks = desk.tasks.filter((t) => ["queued", "running"].includes(t.status));
   const approvals = stalledCount(desk);
-  const ledgerCount = (desk.revenueLedger ?? []).length;
 
   return [
     {
@@ -220,7 +165,7 @@ export function buildStageTabs(desk: DashboardDesk): DashboardStageTab[] {
       label: "Pipeline",
       subtitle: "Leads and deal value",
       count: desk.leads.length,
-      summary: formatMoneyCents(rollup.openPipelineCents) + " open",
+      summary: `${formatMoneyCents(rollup.openPipelineCents, rollup.currency)} open`,
     },
     {
       id: "outreach",
@@ -251,8 +196,8 @@ export function buildStageTabs(desk: DashboardDesk): DashboardStageTab[] {
       id: "revenue",
       label: "Revenue",
       subtitle: "Booked and ledger lines",
-      count: Math.max(ledgerCount, rollup.wonCount),
-      summary: formatMoneyCents(rollup.revenueBookedCents) + " booked",
+      count: Math.max(desk.revenueLedger.length, rollup.wonCount),
+      summary: `${formatMoneyCents(rollup.revenueBookedCents, rollup.currency)} booked`,
     },
   ];
 }
@@ -265,24 +210,13 @@ export type DashboardTableRow = {
   metric?: string;
 };
 
-export function buildStageTableRows(desk: DashboardDesk, stage: DashboardStage): DashboardTableRow[] {
+export function buildStageTableRows(desk: DeskPayload, stage: DashboardStage): DashboardTableRow[] {
+  const rollup = rollupFromDesk(desk);
   switch (stage) {
     case "pipeline":
-      return desk.leads.map((lead) => {
-        const stageLabel = leadPipelineStage(lead);
-        const value = leadDealValueCents(lead);
-        return {
-          id: lead.id,
-          authorInitials: lead.name,
-          primary: lead.name,
-          secondary: `${lead.service} · ${stageLabel}`,
-          metric: value ? formatMoneyCents(value) : "No value",
-        };
-      });
+      return desk.leads.map((lead) => pipelineLeadRow(lead, rollup.currency));
     case "outreach":
-      return desk.tasks
-        .filter(outreachTaskFilter)
-        .map((task) => taskToRow(desk, task));
+      return desk.tasks.filter(outreachTaskFilter).map((task) => taskToRow(desk, task));
     case "content":
       return desk.tasks.filter(contentTaskFilter).map((task) => taskToRow(desk, task));
     case "operations":
@@ -291,36 +225,40 @@ export function buildStageTableRows(desk: DashboardDesk, stage: DashboardStage):
         .map((task) => taskToRow(desk, task));
     case "approvals":
       return buildApprovalRows(desk);
-    case "revenue": {
-      const ledger = desk.revenueLedger ?? [];
-      if (ledger.length > 0) {
-        return ledger.map((line) => ({
-          id: line.id,
-          authorInitials: line.source.slice(0, 2),
-          primary: line.summary,
-          secondary: line.source.replace(/_/g, " "),
-          metric: formatMoneyCents(line.amount_cents, line.currency),
-        }));
+    case "revenue":
+      if (desk.revenueLedger.length > 0) {
+        return desk.revenueLedger.map((line) => ledgerRow(line));
       }
-      return desk.leads
-        .filter((lead) => leadPipelineStage(lead) === "won")
-        .map((lead) => {
-          const value = leadDealValueCents(lead);
-          return {
-            id: lead.id,
-            authorInitials: lead.name,
-            primary: lead.name,
-            secondary: "Won from pipeline",
-            metric: value ? formatMoneyCents(value) : "Set deal value",
-          };
-        });
-    }
+      return desk.leads.filter((lead) => lead.stage === "won").map((lead) => pipelineLeadRow(lead, rollup.currency));
     default:
       return [];
   }
 }
 
-function taskToRow(desk: DeskPayload, task: WorkTask): DashboardTableRow {
+function pipelineLeadRow(lead: Lead, currency: string): DashboardTableRow {
+  return {
+    id: lead.id,
+    authorInitials: lead.name,
+    primary: lead.name,
+    secondary: `${lead.service} · ${lead.stage}`,
+    metric:
+      lead.dealValueCents != null && lead.dealValueCents > 0
+        ? formatMoneyCents(lead.dealValueCents, lead.currency || currency)
+        : "No value",
+  };
+}
+
+function ledgerRow(line: RevenueLedgerEntry): DashboardTableRow {
+  return {
+    id: line.id,
+    authorInitials: line.source.slice(0, 2),
+    primary: line.summary,
+    secondary: line.source.replace(/_/g, " "),
+    metric: formatMoneyCents(line.amountCents, line.currency),
+  };
+}
+
+function taskToRow(desk: DeskPayload, task: DeskPayload["tasks"][number]): DashboardTableRow {
   const agent = desk.agents.find((a) => a.id === task.toAgentId);
   return {
     id: task.id,
@@ -358,28 +296,29 @@ function dayKey(ts: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function toneForAudit(event: AuditEvent): DashboardActivityRow["tone"] {
+function toneForAudit(event: DeskPayload["audit"][number]): TimelineDayBar["segments"][number]["tone"] {
   if (event.decision === "denied" || event.kind.includes("fail")) return "warning";
   if (event.decision === "allowed" || event.kind.includes("won")) return "positive";
   return "active";
 }
 
-export function buildActivityTimeline(desk: DashboardDesk, days = 14): TimelineDayBar[] {
+export function buildActivityTimeline(desk: DeskPayload, days = 14): TimelineDayBar[] {
   const now = Date.now();
   const start = now - (days - 1) * MS_PER_DAY;
   const buckets = new Map<string, TimelineDayBar["segments"]>();
 
-  function add(ts: number, tone: TimelineDayBar["segments"][number]["tone"], weight = 1) {
+  function add(ts: number, tone: TimelineDayBar["segments"][number]["tone"]) {
     if (ts < start) return;
     const key = dayKey(ts);
     const list = buckets.get(key) ?? [];
-    list.push({ tone, weight });
+    list.push({ tone, weight: 1 });
     buckets.set(key, list);
   }
 
   for (const lead of desk.leads) add(lead.createdAt, "active");
   for (const task of desk.tasks) add(task.updatedAt, task.status === "failed" ? "warning" : "neutral");
   for (const event of desk.audit) add(event.createdAt, toneForAudit(event));
+  for (const line of desk.revenueLedger) add(line.recordedAt, "positive");
 
   const bars: TimelineDayBar[] = [];
   for (let i = days - 1; i >= 0; i -= 1) {
@@ -393,36 +332,4 @@ export function buildActivityTimeline(desk: DashboardDesk, days = 14): TimelineD
     });
   }
   return bars;
-}
-
-export function buildRecentActivity(desk: DashboardDesk, limit = 8): DashboardActivityRow[] {
-  const items: DashboardActivityRow[] = [];
-  for (const lead of desk.leads) {
-    items.push({
-      id: `lead-${lead.id}`,
-      at: lead.createdAt,
-      label: `Lead: ${lead.name}`,
-      meta: lead.service,
-      tone: "active",
-    });
-  }
-  for (const task of desk.tasks) {
-    items.push({
-      id: `task-${task.id}`,
-      at: task.updatedAt,
-      label: task.instruction.slice(0, 80),
-      meta: task.status,
-      tone: task.status === "failed" ? "warning" : "neutral",
-    });
-  }
-  for (const event of desk.audit) {
-    items.push({
-      id: `audit-${event.id}`,
-      at: event.createdAt,
-      label: event.summary,
-      meta: event.kind,
-      tone: toneForAudit(event),
-    });
-  }
-  return items.sort((a, b) => b.at - a.at).slice(0, limit);
 }

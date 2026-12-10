@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { ClipboardList, Cog, Pin, ScrollText, type LucideIcon } from "lucide-react";
+import { ClipboardList, Cog, LayoutDashboard, Pin, ScrollText, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DeskPayload } from "@/lib/desk";
 import { opsTabBadge, settingsAttentionBadge } from "@/components/workspace/workspace-utils";
 import {
   OPS_TAB_ORDER,
   WORKSPACE_NAV_ORDER,
+  WORKSPACE_DASHBOARD_PANEL_ID,
+  WORKSPACE_DASHBOARD_TAB_ID,
   WORKSPACE_SETTINGS_PANEL_ID,
   WORKSPACE_SETTINGS_TAB_ID,
   type WorkspaceOpsTab,
@@ -93,6 +95,20 @@ export function WorkspaceIconRail({
       data-testid="workspace-ops-toggle-cluster"
       onKeyDown={onKeyDown}
     >
+      <button
+        type="button"
+        role="tab"
+        id={WORKSPACE_DASHBOARD_TAB_ID}
+        aria-selected={activeView === "dashboard"}
+        aria-controls={WORKSPACE_DASHBOARD_PANEL_ID}
+        tabIndex={activeView === "dashboard" ? 0 : -1}
+        aria-label="Dashboard"
+        title="Dashboard"
+        onClick={() => onViewChange("dashboard")}
+        className={cn("workspace-icon-tab", activeView === "dashboard" && "workspace-icon-tab--active")}
+      >
+        <LayoutDashboard className="size-5 shrink-0" aria-hidden />
+      </button>
       {OPS_TAB_ORDER.map((tab) => {
         const selected = activeView === tab;
         const badge = opsTabBadge(tab, desk);
