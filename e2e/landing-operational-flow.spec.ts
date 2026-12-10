@@ -41,6 +41,9 @@ test.describe("landing operational flow section", () => {
       )
       .toBe(true);
 
-    await expect(section.getByText("Fit check", { exact: true })).toHaveCount(1);
+    // Even-index ring label (visible on mobile sparse ring too); full list stays in sr-only.
+    await expect(
+      section.locator(".operational-flow-orbit__stage").getByText("Inbox triage", { exact: true }),
+    ).toHaveCount(1);
   });
 });
