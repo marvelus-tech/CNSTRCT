@@ -127,7 +127,6 @@ export function LandingPhoneNotificationStage({
             opacity="0.55"
           />
         </svg>
-        <div className="landing-phone-band__phone-device-mask" aria-hidden />
 
         <div className="landing-phone-band__phone-screen">
           <ul
