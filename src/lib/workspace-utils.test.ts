@@ -10,6 +10,7 @@ import {
   workspaceOpsPanelId,
   workspaceOpsTabId,
 } from "../components/workspace/workspace-tabs";
+import { WORKSPACE_NAV_ORDER } from "../components/workspace/workspace-nav";
 import { countActionableConnections } from "../components/workspace/workspace-connections-catalog";
 import {
   agentRoleLabel,
@@ -25,6 +26,7 @@ test("workspace header ops order matches ops tabs", () => {
   assert.equal(OPS_TAB_ORDER.length, 3);
   assert.deepEqual(WORKSPACE_OPS_TAB_ORDER, OPS_TAB_ORDER);
   assert.deepEqual(OPS_TAB_ORDER, ["tasks", "pins", "audit"]);
+  assert.deepEqual(WORKSPACE_NAV_ORDER, ["dashboard", "tasks", "pins", "audit", "settings"]);
   assert.equal(WORKSPACE_CHAT_FAB_ID, "workspace-chat-fab");
   assert.equal(WORKSPACE_CHAT_PANEL_ID, "workspace-chat-panel");
 });
