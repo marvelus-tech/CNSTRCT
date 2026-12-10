@@ -47,7 +47,7 @@ test.describe("landing operational flow section", () => {
 
     await expect(
       lockup.locator(".operational-flow-wheel__spin-field .operational-flow-wheel__label"),
-    ).toHaveCount(42);
+    ).toHaveCount(16);
 
     const clipApplied = await lockup.evaluate(() => {
       const field = document.querySelector(".operational-flow-wheel__spin-field");

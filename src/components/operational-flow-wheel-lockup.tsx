@@ -4,16 +4,15 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 import { LandingComputerMark } from "@/components/landing-computer-mark";
 import { useTypewriterCycle } from "@/hooks/use-typewriter-cycle";
 import type { OperationalFlowStep } from "@/lib/landing-operational-flow";
-import { LANDING_BOT_ACTIVITY_RING_DENSE } from "@/lib/landing-operational-flow";
+import { LANDING_BOT_ACTIVITY_RING_WHEEL } from "@/lib/landing-operational-flow";
 import {
   wheelEastSlotIndex,
-  wheelHubAnchor,
   wheelMetricsForStage,
   wheelSlotRotateDeg,
 } from "@/lib/landing-wheel-math";
 import { cn } from "@/lib/utils";
 
-const COMPUTER_WIDTH_REM = { mobile: 4.5, desktop: 5.5 } as const;
+const COMPUTER_WIDTH_REM = { mobile: 5, desktop: 6.25 } as const;
 
 type OperationalFlowWheelLockupProps = {
   steps: readonly OperationalFlowStep[];
@@ -61,7 +60,7 @@ function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
 
 export function OperationalFlowWheelLockup({
   steps,
-  ring = LANDING_BOT_ACTIVITY_RING_DENSE,
+  ring = LANDING_BOT_ACTIVITY_RING_WHEEL,
 }: OperationalFlowWheelLockupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const rotorRef = useRef<HTMLDivElement>(null);
@@ -76,7 +75,6 @@ export function OperationalFlowWheelLockup({
     () => wheelMetricsForStage(stage.width, stage.height, stage.computerPx),
     [stage.width, stage.height, stage.computerPx],
   );
-  const anchor = wheelHubAnchor(wheel);
   const hubOrigin = `${wheel.cx}px ${wheel.cy}px`;
 
   const stageStyle = {
@@ -138,11 +136,6 @@ export function OperationalFlowWheelLockup({
     return () => cancelAnimationFrame(raf);
   }, [reducedMotion, inView, count]);
 
-  const meridianText =
-    !reducedMotion && visibleText.length > 0
-      ? visibleText
-      : ring[eastIndex] ?? ring[0]!;
-
   return (
     <div
       ref={rootRef}
@@ -182,6 +175,10 @@ export function OperationalFlowWheelLockup({
           >
             {ring.map((ringLabel, ringIndex) => {
               const isEast = ringIndex === eastIndex;
+              const displayText =
+                isEast && visibleText.length > 0 && !reducedMotion
+                  ? visibleText
+                  : ringLabel;
 
               return (
                 <span
@@ -190,28 +187,18 @@ export function OperationalFlowWheelLockup({
                     "operational-flow-wheel__label",
                     isEast && "operational-flow-wheel__label--focal",
                   )}
+                  data-testid={isEast ? "operational-flow-wheel-focal" : undefined}
                   style={{
-                    left: anchor.left,
-                    top: anchor.top,
-                    paddingLeft: wheel.hubR,
-                    transform: `translate(0, -50%) rotate(${wheelSlotRotateDeg(ringIndex, count)}deg)`,
+                    left: wheel.cx,
+                    top: wheel.cy,
+                    transformOrigin: "0 50%",
+                    transform: `rotate(${wheelSlotRotateDeg(ringIndex, count)}deg) translateX(${wheel.hubR}px) translateY(-50%)`,
                   }}
                 >
-                  {ringLabel}
+                  {displayText}
                 </span>
               );
             })}
-          </div>
-
-          <div
-            className="operational-flow-wheel__meridian"
-            data-testid="operational-flow-wheel-focal"
-            style={{
-              left: wheel.cx + wheel.hubR,
-              top: wheel.cy,
-            }}
-          >
-            {meridianText}
           </div>
         </div>
 

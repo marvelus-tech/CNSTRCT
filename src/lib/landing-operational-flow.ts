@@ -59,10 +59,27 @@ export const LANDING_BOT_ACTIVITY_RING: readonly string[] = [
   "First win",
 ] as const;
 
-/** Tighter angular step for the endless spoke wheel (base ring + partial repeat). */
-export const LANDING_BOT_ACTIVITY_RING_DENSE: readonly string[] = [
-  ...LANDING_BOT_ACTIVITY_RING,
-  ...LANDING_BOT_ACTIVITY_RING.slice(0, 14),
+/**
+ * Spokes for the landing wheel (~20° step, 18 labels → ~9 phrases in the right arc).
+ * Slot 0 = east (3 o'clock): "Site goes live".
+ */
+export const LANDING_BOT_ACTIVITY_RING_WHEEL: readonly string[] = [
+  "Site goes live",
+  "Fit check",
+  "First outreach",
+  "Follow-up",
+  "Inbox triage",
+  "Leads come in",
+  "Partner intro",
+  "Handoff note",
+  "Meeting booked",
+  "First win",
+  "Send approval",
+  "Meeting prep",
+  "Ad refresh",
+  "Social post",
+  "Pipeline review",
+  "Night shift",
 ] as const;
 
 /**
