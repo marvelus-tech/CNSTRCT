@@ -30,6 +30,33 @@ async function expectTitleInsidePhoneScreen(section: Locator, title: string) {
   expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(screenBox.y + screenBox.height + 1);
 }
 
+async function expectThirdNotificationInsideDevice(section: Locator) {
+  const device = section.locator(".landing-phone-band__phone-device");
+  const thirdCard = section.locator(".landing-phone-band__notification");
+  await expect(thirdCard).toHaveCount(3);
+
+  const inset = await thirdCard.nth(2).evaluate((card) => {
+    const inner = card.querySelector(".landing-phone-band__notification-inner") as HTMLElement | null;
+    const deviceEl = card.closest(".landing-phone-band__phone-device") as HTMLElement | null;
+    if (!inner || !deviceEl) return null;
+    const innerRect = inner.getBoundingClientRect();
+    const deviceRect = deviceEl.getBoundingClientRect();
+    return {
+      clearancePx: Math.round((deviceRect.bottom - innerRect.bottom) * 10) / 10,
+    };
+  });
+
+  expect(inset).toBeTruthy();
+  expect(inset!.clearancePx).toBeGreaterThanOrEqual(0);
+
+  const deviceBox = await device.boundingBox();
+  const thirdInnerBox = await thirdCard.nth(2).locator(".landing-phone-band__notification-inner").boundingBox();
+  expect(deviceBox).toBeTruthy();
+  expect(thirdInnerBox).toBeTruthy();
+  if (!deviceBox || !thirdInnerBox) return;
+  expect(thirdInnerBox.y + thirdInnerBox.height).toBeLessThanOrEqual(deviceBox.y + deviceBox.height + 1);
+}
+
 test.describe("landing phone notifications band", () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -105,6 +132,7 @@ test.describe("landing phone notifications band", () => {
       for (const title of NOTIFICATION_TITLES) {
         await expectTitleInsidePhoneScreen(section, title);
       }
+      await expectThirdNotificationInsideDevice(section);
     });
   }
 });

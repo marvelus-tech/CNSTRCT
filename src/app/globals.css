@@ -2369,17 +2369,23 @@ h4 {
   --phone-row-gap: 0.45rem;
   --phone-row-step: calc(var(--phone-card-block) + var(--phone-row-gap));
   --phone-stack-max-rows: 3;
-  --phone-stack-height: calc(
-    var(--phone-stack-max-rows) * var(--phone-row-step) - var(--phone-row-gap)
-  );
+  /* 3 rows × 4rem cards + 2 gaps (live stack positioning uses the same height) */
+  --phone-stack-height: 12.9rem;
   /* ~0.65× card row: ~42px at 17rem width (target band 40–56px) */
   --phone-speaker-gap: clamp(1.25rem, calc(var(--phone-card-block) * 0.65), 2.25rem);
-  --phone-chin-pad: 0.5rem;
+  /* Padding beyond --phone-card-block estimate (body 2-line static stack, inner padding) */
+  --phone-stack-slack: 3.15rem;
+  --phone-chin-pad: 0.25rem;
+  /* stack 12.9 + slack + chin */
+  --phone-stack-pack: 16.3rem;
+  /*
+   * Unitless viewBox height at 17rem width:
+   * speaker_y + viewBox_w * (gap + stack-pack) / 17rem → ~268 desktop, ~256 mobile.
+   */
+  --phone-crop-h: 268;
   --phone-screen-top: calc(
-    var(--phone-speaker-y) / var(--phone-viewbox-w) * 100% + var(--phone-speaker-gap)
+    var(--phone-speaker-y) / var(--phone-crop-h) * 100% + var(--phone-speaker-gap)
   );
-  /* Taller than square 220 crop: ~290px device height at 272px width */
-  --phone-crop-h: 236;
   position: relative;
   width: min(17rem, 78vw);
   max-width: 17rem;
@@ -2405,10 +2411,11 @@ h4 {
   z-index: 1;
   top: var(--phone-screen-top);
   right: 6%;
-  bottom: var(--phone-chin-pad);
+  bottom: 0;
   left: 6%;
   box-sizing: border-box;
   padding-inline: 1rem;
+  padding-bottom: var(--phone-chin-pad);
   overflow: hidden;
 }
 
@@ -2656,6 +2663,8 @@ h4 {
 @media (max-width: 767px) {
   .landing-phone-band__phone-device {
     --phone-speaker-gap: clamp(1.125rem, 3.5vw, 1.5rem);
+    /* 28 + 220 * (1.5rem + 16.3rem) / 17rem ≈ 256 */
+    --phone-crop-h: 256;
   }
 }
 
