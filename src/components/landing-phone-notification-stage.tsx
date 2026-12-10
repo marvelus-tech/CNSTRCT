@@ -40,16 +40,6 @@ function NotificationCard({
       aria-hidden={staticStack ? undefined : motion === "hidden"}
     >
       <div className="landing-phone-band__notification-inner">
-        {item.status ? (
-          <span
-            className={cn(
-              "landing-phone-band__status-dot",
-              item.status === "amber" && "landing-phone-band__status-dot--amber",
-            )}
-            aria-hidden
-          />
-        ) : null}
-
         <div className="landing-phone-band__notification-grid">
           <span className="landing-phone-band__notification-icon" aria-hidden>
             <Image

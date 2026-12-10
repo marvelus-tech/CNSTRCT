@@ -2350,7 +2350,9 @@ h4 {
 }
 
 .landing-phone-band__phone-device {
-  --phone-row-step: 3.35rem;
+  --phone-card-block: 3.05rem;
+  --phone-row-gap: 0.5rem;
+  --phone-row-step: calc(var(--phone-card-block) + var(--phone-row-gap));
   --phone-stack-max-rows: 3;
   position: relative;
   width: min(17rem, 78vw);
@@ -2407,7 +2409,7 @@ h4 {
 .landing-phone-band__stack--static {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--phone-row-gap);
   height: 100%;
   max-height: calc(var(--phone-stack-max-rows) * var(--phone-row-step));
   overflow: hidden;
@@ -2494,23 +2496,6 @@ h4 {
   border-radius: 0.75rem;
 }
 
-.landing-phone-band__status-dot {
-  position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 999px;
-  background: #22c55e;
-  box-shadow: 0 0 0 1.5px #fff;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.landing-phone-band__status-dot--amber {
-  background: #f59e0b;
-}
-
 .landing-phone-band__notification-grid {
   display: grid;
   grid-template-columns: 1.75rem minmax(0, 1fr);
@@ -2518,7 +2503,6 @@ h4 {
   column-gap: 0.4rem;
   row-gap: 0.08rem;
   align-items: start;
-  padding-right: 0.55rem;
 }
 
 .landing-phone-band__notification-icon {
