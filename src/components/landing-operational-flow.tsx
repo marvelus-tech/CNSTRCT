@@ -1,4 +1,4 @@
-import { OperationalFlowHexLockup } from "@/components/operational-flow-hex-lockup";
+import { OperationalFlowOrbitLockup } from "@/components/operational-flow-orbit-lockup";
 import { LandingSection } from "@/components/landing-section";
 import {
   LANDING_OPERATIONAL_FLOW_COPY,
@@ -14,20 +14,22 @@ export function LandingOperationalFlow() {
       variant="plain"
       aria-labelledby="operational-flow-title"
     >
-      <div className="mx-auto max-w-3xl text-center">
-        <div className="rise">
+      <div className="text-left">
+        <div className="rise max-w-xl">
           <p className="landing-eyebrow">{eyebrow}</p>
-          <h2 id="operational-flow-title" className="landing-section-title mt-2">
+          <h2 id="operational-flow-title" className="landing-section-title mt-2 text-balance">
             {title}
           </h2>
-          <p className="landing-section-lead mx-auto mt-3 max-w-2xl text-pretty">{lead}</p>
+          <p className="landing-section-lead mt-3 text-pretty">{lead}</p>
         </div>
 
-        <div className="rise mt-10 min-h-[4.5rem] md:mt-12">
-          <OperationalFlowHexLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
+        <div className="rise mt-10 md:mt-12">
+          <OperationalFlowOrbitLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
         </div>
 
-        <p className="landing-fine-print mx-auto mt-10 max-w-2xl text-pretty md:mt-12">{footnote}</p>
+        <div className="mt-10 border-t border-border/60 pt-8 md:mt-12">
+          <p className="landing-fine-print max-w-3xl text-pretty">{footnote}</p>
+        </div>
       </div>
     </LandingSection>
   );

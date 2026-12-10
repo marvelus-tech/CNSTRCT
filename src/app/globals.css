@@ -2131,51 +2131,94 @@ h4 {
   }
 }
 
-/* Hidden copies of each full label share the typed line's cell and hold its width. */
-.operational-flow-lockup__label-sizer {
-  visibility: hidden;
+.operational-flow-orbit {
+  width: 100%;
+  min-height: 16rem;
+  overflow: visible;
+}
+
+.operational-flow-orbit__grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .operational-flow-orbit__grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 38%) 1fr;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+}
+
+.operational-flow-orbit__computer {
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .operational-flow-orbit__computer {
+    justify-content: flex-end;
+    padding-right: 0.5rem;
+  }
+}
+
+.operational-flow-orbit__stage {
+  position: relative;
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+  aspect-ratio: 1.35 / 1;
+  --orbit-rx: 42%;
+  --orbit-ry: 38%;
+}
+
+@media (min-width: 768px) {
+  .operational-flow-orbit__stage {
+    max-width: none;
+    min-height: 18rem;
+    --orbit-rx: 46%;
+    --orbit-ry: 42%;
+  }
+}
+
+.operational-flow-orbit__label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(var(--orbit-angle)) translate(0, calc(-1 * var(--orbit-ry)))
+    rotate(calc(-1 * var(--orbit-angle)));
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--foreground);
   pointer-events: none;
+  transition: opacity 400ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.operational-flow-lockup__label-sizer .operational-flow-lockup__caret {
-  animation: none;
-}
-
-.operational-flow-lockup__caret {
-  display: inline-block;
-  margin-left: 0.05em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-weight: 400;
-  animation: operational-flow-caret-blink 1s step-end infinite;
-}
-
-@keyframes operational-flow-caret-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
+@media (min-width: 768px) {
+  .operational-flow-orbit__label {
+    font-size: 0.9375rem;
+    transform: translate(-50%, -50%) rotate(var(--orbit-angle))
+      translate(calc(var(--orbit-rx) * 0.12), calc(-1 * var(--orbit-ry)))
+      rotate(calc(-1 * var(--orbit-angle)));
   }
 }
 
-@keyframes operational-flow-label-reduced-fade {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.operational-flow-lockup__label--reduced-crossfade {
-  animation: operational-flow-label-reduced-fade 300ms ease forwards;
+.operational-flow-orbit__label--focal {
+  font-weight: 600;
+  opacity: 1 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .operational-flow-lockup__caret {
-    animation: none;
-    opacity: 0;
+  .operational-flow-orbit__label {
+    transition: none;
+  }
+
+  .operational-flow-orbit__label--reduced-motion {
+    transition: opacity 300ms ease;
   }
 }
 

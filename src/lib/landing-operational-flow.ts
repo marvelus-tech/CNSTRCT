@@ -22,10 +22,58 @@ export const OPERATIONAL_FLOW_GRADIENTS: Record<
 export const LANDING_OPERATIONAL_FLOW_COPY = {
   eyebrow: "Out of the box",
   title: "A full operating loop, already running.",
-  lead: "You are not buying a chatbot. BizOS stands up a public face for your business, then your founding bots run a repeatable playbook while you approve what goes out the door.",
+  lead: "BizOS stands up your public face. Founding bots run the playbook. You approve what goes out.",
   footnote:
     "Every niche gets its own flows. This is the default acquisition loop your founding team orchestrates on day one. You can swap steps later as the business matures.",
 } as const;
+
+/** Full activity ring (~28–32 labels); loop step labels repeat at even spacing. */
+export const LANDING_BOT_ACTIVITY_RING: readonly string[] = [
+  "Site goes live",
+  "Fit check",
+  "First outreach",
+  "Follow-up",
+  "Inbox triage",
+  "Leads come in",
+  "Reply drafting",
+  "Send approval",
+  "Meeting booked",
+  "Ad refresh",
+  "Social post",
+  "First win",
+  "Lead scoring",
+  "Calendar sync",
+  "Meeting prep",
+  "CRM update",
+  "Site goes live",
+  "Night shift",
+  "Pipeline review",
+  "Research",
+  "First outreach",
+  "Landing tweak",
+  "Analytics readout",
+  "Leads come in",
+  "Partner intro",
+  "Handoff note",
+  "Meeting booked",
+  "First win",
+] as const;
+
+/**
+ * Index of `label` in `ring`, scanning from `startHint` (wraps). Returns -1 if missing.
+ */
+export function ringIndexForAcquisitionLabel(
+  label: string,
+  ring: readonly string[],
+  startHint = 0,
+): number {
+  if (ring.length === 0) return -1;
+  for (let offset = 0; offset < ring.length; offset++) {
+    const i = (startHint + offset) % ring.length;
+    if (ring[i] === label) return i;
+  }
+  return -1;
+}
 
 export const LANDING_OPERATIONAL_FLOW_STEPS: readonly OperationalFlowStep[] = [
   {
