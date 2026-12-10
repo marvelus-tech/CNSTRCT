@@ -38,9 +38,9 @@ export function WorkspaceDangerZone({
   }
 
   return (
-    <details className="mt-6 rounded-none border border-border bg-background">
-      <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-muted">Danger zone</summary>
-      <div className="space-y-3 border-t border-border px-3 py-3">
+    <details className="workspace-soft-card mt-2 border-danger/35 bg-background">
+      <summary className="cursor-pointer px-4 py-3 text-xs font-medium text-muted">Manage deletion</summary>
+      <div className="space-y-3 border-t border-danger/20 px-4 py-3">
         <p className="text-xs leading-5 text-muted">
           Deletes {businessName}, its agents, connections, and sandbox computer, then sends you back through triage to
           start fresh. This cannot be undone.
@@ -53,7 +53,6 @@ export function WorkspaceDangerZone({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-none"
                 disabled={busy}
                 onClick={() => setConfirming(false)}
               >
@@ -63,7 +62,6 @@ export function WorkspaceDangerZone({
                 type="button"
                 variant="danger"
                 size="sm"
-                className="rounded-none"
                 disabled={busy}
                 onClick={() => void deleteBusiness()}
               >
@@ -76,7 +74,6 @@ export function WorkspaceDangerZone({
             type="button"
             variant="danger"
             size="sm"
-            className="rounded-none"
             onClick={() => setConfirming(true)}
           >
             Delete this biz

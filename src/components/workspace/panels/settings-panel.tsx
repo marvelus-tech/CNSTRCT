@@ -1,6 +1,8 @@
 import type { DeskPayload } from "@/lib/desk";
 import { ConnectionsPanel } from "@/components/workspace/panels/connections-panel";
 import { WorkspaceDangerZone } from "@/components/workspace/panels/workspace-danger-zone";
+import { WorkspacePage, WorkspaceSectionHeader } from "@/components/workspace/layout";
+import { Settings } from "lucide-react";
 
 export function SettingsPanel({
   desk,
@@ -16,22 +18,25 @@ export function SettingsPanel({
   onBusy: (value: boolean) => void;
 }) {
   return (
-    <div className="space-y-8">
-      <header>
-        <h2 className="text-base font-medium">Settings</h2>
-        <p className="mt-1 text-sm text-muted">Connections, model, and business controls for this workspace.</p>
-      </header>
+    <WorkspacePage data-testid="workspace-settings-content">
+      <WorkspaceSectionHeader
+        title="Settings"
+        subtitle="Connections, model, and business controls for this workspace."
+        icon={<Settings aria-hidden />}
+      />
       <ConnectionsPanel desk={desk} businessId={businessId} busy={busy} onError={onError} onBusy={onBusy} />
       <section aria-labelledby="workspace-settings-danger">
-        <h3 id="workspace-settings-danger" className="hud-readout text-muted">
-          Danger zone
-        </h3>
+        <WorkspaceSectionHeader
+          id="workspace-settings-danger"
+          title="Danger zone"
+          subtitle="Permanent actions for this business."
+        />
         <WorkspaceDangerZone
           businessId={businessId}
           businessName={desk.business?.name ?? "this business"}
           onError={onError}
         />
       </section>
-    </div>
+    </WorkspacePage>
   );
 }
