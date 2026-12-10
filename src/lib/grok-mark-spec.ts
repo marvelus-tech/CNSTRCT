@@ -11,16 +11,26 @@ export const GROK_MARK_DISC = {
   r: 46,
 } as const;
 
+/** Shadow pool upper-left; lit mass reads toward lower-right. */
 export const GROK_MARK_INK_BODY_GRADIENT = {
-  cx: "34%",
-  cy: "30%",
-  r: "78%",
+  cx: "28%",
+  cy: "26%",
+  r: "82%",
 } as const;
 
+/** Soft rim wash — anchor on lower-right (matches reference orb). */
 export const GROK_MARK_PAPER_HIGHLIGHT_GRADIENT = {
-  cx: "68%",
-  cy: "72%",
-  r: "48%",
+  cx: "76%",
+  cy: "78%",
+  r: "58%",
+} as const;
+
+/** Stroke gradient for disc edge depth (shadow UL → rim light LR). */
+export const GROK_MARK_RIM_STROKE_GRADIENT = {
+  x1: "12%",
+  y1: "8%",
+  x2: "94%",
+  y2: "96%",
 } as const;
 
 /** Paper ink for eye fills on dark / ink disc. */

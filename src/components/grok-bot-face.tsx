@@ -9,6 +9,7 @@ import {
   GROK_MARK_INK_BODY_GRADIENT,
   GROK_MARK_PAPER_FILL,
   GROK_MARK_PAPER_HIGHLIGHT_GRADIENT,
+  GROK_MARK_RIM_STROKE_GRADIENT,
   grokMarkEyeBounds,
   grokMarkEyeSlotProps,
   grokMarkEyeSvg,
@@ -102,6 +103,17 @@ function biasGaze(bias: LookBias): { x: number; y: number } {
       return { x: 0.6, y: 0 };
     case "up":
       return { x: 0, y: -0.6 };
+  }
+}
+
+function highlightPeakOpacity(tone: GrokBotTone): number {
+  switch (tone) {
+    case "gray-dark":
+      return 0.66;
+    case "gray-mid":
+      return 0.44;
+    default:
+      return 0.38;
   }
 }
 
@@ -265,7 +277,8 @@ export function GrokBotFace({
   const bodyFill = `url(#${bodyGradientId})`;
   const highlightFill = `url(#${highlightGradientId})`;
   const rimStroke = `url(#${rimGradientId})`;
-  const highlightOpacity = tone === "gray-dark" ? 0.46 : 0.36;
+  const highlightPeak = highlightPeakOpacity(tone);
+  const inkBodyShadowLit = tone === "gray-dark" || tone === "gray-mid";
   const { cx, cy, r } = GROK_MARK_DISC;
 
   return (
@@ -298,9 +311,20 @@ export function GrokBotFace({
             cy={GROK_MARK_INK_BODY_GRADIENT.cy}
             r={GROK_MARK_INK_BODY_GRADIENT.r}
           >
-            <stop offset="0%" stopColor={stops.sheen} />
-            <stop offset="48%" stopColor={stops.base} />
-            <stop offset="100%" stopColor={stops.rim} />
+            {inkBodyShadowLit ? (
+              <>
+                <stop offset="0%" stopColor={stops.rim} />
+                <stop offset="40%" stopColor={stops.base} />
+                <stop offset="74%" stopColor={stops.base} />
+                <stop offset="100%" stopColor={stops.sheen} />
+              </>
+            ) : (
+              <>
+                <stop offset="0%" stopColor={stops.sheen} />
+                <stop offset="48%" stopColor={stops.base} />
+                <stop offset="100%" stopColor={stops.rim} />
+              </>
+            )}
           </radialGradient>
           <radialGradient
             id={highlightGradientId}
@@ -308,14 +332,25 @@ export function GrokBotFace({
             cy={GROK_MARK_PAPER_HIGHLIGHT_GRADIENT.cy}
             r={GROK_MARK_PAPER_HIGHLIGHT_GRADIENT.r}
           >
-            <stop offset="0%" stopColor={stops.highlight} stopOpacity={highlightOpacity} />
-            <stop offset="55%" stopColor={stops.highlight} stopOpacity="0.12" />
+            <stop offset="0%" stopColor={stops.highlight} stopOpacity={highlightPeak} />
+            <stop offset="42%" stopColor={stops.highlight} stopOpacity={highlightPeak * 0.52} />
+            <stop offset="68%" stopColor={stops.highlight} stopOpacity="0.14" />
             <stop offset="100%" stopColor={stops.rim} stopOpacity="0" />
           </radialGradient>
-          <linearGradient id={rimGradientId} x1="16%" y1="10%" x2="90%" y2="94%">
-            <stop offset="0%" stopColor={stops.sheen} stopOpacity="0.62" />
-            <stop offset="38%" stopColor={stops.base} stopOpacity="0.1" />
-            <stop offset="100%" stopColor={stops.rim} stopOpacity="0.42" />
+          <linearGradient
+            id={rimGradientId}
+            x1={GROK_MARK_RIM_STROKE_GRADIENT.x1}
+            y1={GROK_MARK_RIM_STROKE_GRADIENT.y1}
+            x2={GROK_MARK_RIM_STROKE_GRADIENT.x2}
+            y2={GROK_MARK_RIM_STROKE_GRADIENT.y2}
+          >
+            <stop offset="0%" stopColor={stops.rim} stopOpacity="0.55" />
+            <stop offset="36%" stopColor={stops.base} stopOpacity="0.08" />
+            <stop
+              offset="100%"
+              stopColor={inkBodyShadowLit ? stops.highlight : stops.rim}
+              stopOpacity={inkBodyShadowLit ? 0.48 : 0.42}
+            />
           </linearGradient>
           <clipPath id={eyesClipId}>
             <circle cx={cx} cy={cy} r={r} />
