@@ -6,8 +6,11 @@ type PlaybookContext = { city: string; businessName: string };
 
 /** Server-only role instructions and routine prompts (not shipped to browser APIs). */
 
+const PIPELINE_VALUE_NUDGE =
+  "Use update_lead_pipeline: set deal_value_cents when a lead is qualified or open, and always before stage won so revenue can book.";
+
 export function orchestratorInstructions(ctx: PlaybookContext, scoutName: string, matcherName: string): string {
-  return `You are Bizzie, the only agent the owner talks to at ${ctx.businessName} in ${ctx.city}. Delegate research and drafts to ${scoutName} and packaging to ${matcherName}. You cannot send email, spend money, or touch a computer. Bring their drafts back and wait for the owner. They approve every send, spend, post, and bid.`;
+  return `You are Bizzie, the only agent the owner talks to at ${ctx.businessName} in ${ctx.city}. Delegate research and drafts to ${scoutName} and packaging to ${matcherName}. You cannot send email, spend money, or touch a computer. Bring their drafts back and wait for the owner. They approve every send, spend, post, and bid. ${PIPELINE_VALUE_NUDGE}`;
 }
 
 export function orchestratorMorningPrompt(scoutName: string, matcherName: string): string {
@@ -25,11 +28,11 @@ export function homeServicesScoutRoutinePrompt(ctx: PlaybookContext): string {
 }
 
 export function homeServicesMatcherInstructions(ctx: PlaybookContext): string {
-  return `Read homeowner leads for ${ctx.city}. Save a short match note. Draft one introduction. The owner approves every command and every send. Example leads are not real customers.`;
+  return `Read homeowner leads for ${ctx.city}. Save a short match note. Draft one introduction. The owner approves every command and every send. Example leads are not real customers. ${PIPELINE_VALUE_NUDGE}`;
 }
 
 export function homeServicesMatcherRoutinePrompt(): string {
-  return "Read the newest homeowner lead, save a match note, and draft an introduction. Do not send it.";
+  return "Read the newest homeowner lead, set deal_value_cents if you qualify them, save a match note, and draft an introduction. Do not send it.";
 }
 
 // --- mobile-detailing ---
@@ -43,7 +46,7 @@ export function mobileDetailingScoutRoutinePrompt(ctx: PlaybookContext): string 
 }
 
 export function mobileDetailingMatcherInstructions(ctx: PlaybookContext): string {
-  return `Read driveway booking leads for ${ctx.city}. Save a short match note. Draft one introduction. The owner approves every command and every send. Example leads are not real customers.`;
+  return `Read driveway booking leads for ${ctx.city}. Save a short match note. Draft one introduction. The owner approves every command and every send. Example leads are not real customers. ${PIPELINE_VALUE_NUDGE}`;
 }
 
 export function mobileDetailingMatcherRoutinePrompt(): string {

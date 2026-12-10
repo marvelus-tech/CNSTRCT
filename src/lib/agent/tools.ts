@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { COMPUTER_LIMIT_SECONDS, SECONDS_PER_COMPUTER_CALL } from "./limits";
-import { addUsage, getAgent, listLeads } from "../store";
+import { addUsage, getAgent, listLeads, recordAudit, updateLeadPipeline } from "../store";
+import type { LeadStage } from "../types";
 import { deliverComposioSend } from "./adapters";
 import type { ToolContext } from "./contracts";
 import {
@@ -41,6 +42,23 @@ const SCHEMAS = [
   { type: "function", function: { name: "list_files", description: "List files on your computer.", parameters: { type: "object", properties: {} } } },
   { type: "function", function: { name: "screenshot", description: "Describe your current screen from the files and terminal.", parameters: { type: "object", properties: {} } } },
   { type: "function", function: { name: "list_leads", description: "Read homeowner leads captured on the business site.", parameters: { type: "object", properties: {} } } },
+  {
+    type: "function",
+    function: {
+      name: "update_lead_pipeline",
+      description: "Update a lead stage and/or deal value (cents). Match by lead_id or lead_name. Set deal_value_cents before stage won.",
+      parameters: {
+        type: "object",
+        properties: {
+          lead_id: { type: "string" },
+          lead_name: { type: "string" },
+          stage: { type: "string", enum: ["new", "qualified", "open", "won", "lost"] },
+          deal_value_cents: { type: "number" },
+          currency: { type: "string" },
+        },
+      },
+    },
+  },
   { type: "function", function: { name: "delegate", description: "Hand a task to the scout or the matcher. You cannot send or use their computer yourself.", parameters: { type: "object", properties: { role: { type: "string" }, task: { type: "string" } }, required: ["role", "task"] } } },
   { type: "function", function: { name: "send_outreach", description: "Send a partnership email from the owner's connected Gmail after approval.", parameters: { type: "object", properties: { to: { type: "string" }, channel: { type: "string" }, subject: { type: "string" }, body: { type: "string" } }, required: ["to", "subject", "body"] } } },
   { type: "function", function: { name: "send_match", description: "Introduce a homeowner lead to a tradie from the owner's Gmail after approval.", parameters: { type: "object", properties: { to: { type: "string" }, leadName: { type: "string" }, tradieName: { type: "string" }, body: { type: "string" } }, required: ["to", "leadName", "body"] } } },
@@ -140,9 +158,66 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       case "list_leads": {
         const leads = await listLeads(ctx.business.id);
         const output = leads.length
-          ? leads.map((lead) => `${lead.name} | ${lead.service} | ${lead.address} | ${lead.phone} | ${lead.source}`).join("\n")
+          ? leads
+              .map(
+                (lead) =>
+                  `${lead.id} | ${lead.name} | ${lead.stage} | ${lead.dealValueCents ?? "—"} ${lead.currency} | ${lead.service} | ${lead.phone}`,
+              )
+              .join("\n")
           : "No leads yet.";
         return { output, summary: `${leads.length} leads`, status: "done", computer: false };
+      }
+      case "update_lead_pipeline": {
+        const stageRaw = args.stage;
+        const stage =
+          stageRaw == null || stageRaw === ""
+            ? undefined
+            : (String(stageRaw) as LeadStage);
+        const dealValueCents =
+          args.deal_value_cents === undefined || args.deal_value_cents === null
+            ? undefined
+            : Number(args.deal_value_cents);
+        const result = await updateLeadPipeline({
+          businessId: ctx.business.id,
+          leadId: args.lead_id != null ? String(args.lead_id) : undefined,
+          leadName: args.lead_name != null ? String(args.lead_name) : undefined,
+          stage,
+          dealValueCents,
+          currency: args.currency != null ? String(args.currency) : undefined,
+          agentId: ctx.agent.id,
+        });
+        if (!result.ok) {
+          return { output: result.error, summary: "Pipeline update failed", status: "error", computer: false };
+        }
+        const { lead, ledgerRecorded, ledgerSkippedReason } = result;
+        let ledgerNote = "";
+        if (lead.stage === "won") {
+          ledgerNote = ledgerRecorded
+            ? " Revenue booked in ledger."
+            : ledgerSkippedReason === "no_deal_value"
+              ? " No ledger line (deal_value_cents missing or zero)."
+              : ledgerSkippedReason === "already_recorded"
+                ? " Ledger already had this win."
+                : "";
+        }
+        const output = `Updated ${lead.name}: stage=${lead.stage}, deal_value_cents=${lead.dealValueCents ?? "null"} ${lead.currency}.${ledgerNote}`;
+        await recordAudit({
+          businessId: ctx.business.id,
+          userId: ctx.agent.userId,
+          agentId: ctx.agent.id,
+          actor: ctx.agent.role,
+          kind: "lead.pipeline_updated",
+          tool: "update_lead_pipeline",
+          decision: "allow",
+          summary: output.slice(0, 500),
+          refId: lead.id,
+        });
+        return {
+          output,
+          summary: `Pipeline: ${lead.name} → ${lead.stage}`,
+          status: "done",
+          computer: false,
+        };
       }
       case "delegate": {
         const role = String(args.role ?? "");

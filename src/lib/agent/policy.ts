@@ -12,6 +12,7 @@ import { isPlatformTool, isResearchTool, platformPolicyTitle, researchPolicyDeci
 export type Decision = "allow" | "ask" | "block";
 
 const GATED = new Set([
+  "update_lead_pipeline",
   "send_outreach",
   "send_match",
   "spend",
@@ -36,6 +37,7 @@ const TITLES: Record<string, string> = {
   list_files: "list files",
   screenshot: "look at the screen",
   list_leads: "read leads",
+  update_lead_pipeline: "update lead pipeline",
   delegate: "delegate a task",
 };
 
