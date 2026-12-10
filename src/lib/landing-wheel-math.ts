@@ -78,18 +78,11 @@ export function wheelMetricsForStage(
   height: number,
   mobile: boolean,
 ): WheelStageMetrics {
-  if (mobile) {
-    const cx = width * 0.18;
-    const cy = height * 0.5;
-    const hubRx = width * 0.15;
-    const hubRy = height * 0.14;
-    return { cx, cy, hubRx, hubRy };
-  }
-  const cx = width * 0.2;
+  // Circular hub (single R): ellipse hubRx/hubRy + circular rotor spin skewed anchors on wide stages.
+  const cx = width * 0.18;
   const cy = height * 0.5;
-  const hubRx = Math.max(56, height * 0.19);
-  const hubRy = Math.max(52, height * 0.17);
-  return { cx, cy, hubRx, hubRy };
+  const hubR = width * 0.15;
+  return { cx, cy, hubRx: hubR, hubRy: hubR };
 }
 
 /** Horizontal position of the focal meridian (θ = 0) for layout QA. */

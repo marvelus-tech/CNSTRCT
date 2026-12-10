@@ -60,13 +60,24 @@ describe("landing-wheel-math", () => {
     assert.ok(Math.abs(next - target) < Math.PI);
   });
 
-  it("mobile metrics keep focal meridian inside the visible clip band at 390px", () => {
+  it("metrics keep focal meridian inside the visible clip band at 390px mobile", () => {
     const w = 390;
     const h = 28 * 16;
     const m = wheelMetricsForStage(w, h, true);
     const focalX = focalMeridianX(m);
-    assert.ok(focalX > w * 0.3, `focal too far left: ${focalX}`);
+    const clipLeft = w * 0.26;
+    assert.ok(focalX > clipLeft, `focal left of clip: ${focalX} vs ${clipLeft}`);
     assert.ok(focalX < w * 0.95, `focal off-screen right: ${focalX}`);
+  });
+
+  it("desktop metrics keep focal meridian inside clip at ~1152px stage", () => {
+    const w = 1152;
+    const h = 26.25 * 16;
+    const m = wheelMetricsForStage(w, h, false);
+    const focalX = focalMeridianX(m);
+    const clipLeft = w * 0.26;
+    assert.ok(focalX > clipLeft, `focal left of clip: ${focalX} vs ${clipLeft}`);
+    assert.ok(focalX < w * 0.92, `focal too far right: ${focalX}`);
   });
 
   it("labelTransform snaps world rotation horizontal at focal meridian", () => {

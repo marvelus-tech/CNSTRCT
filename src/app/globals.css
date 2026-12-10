@@ -2171,7 +2171,8 @@ h4 {
 
 @media (min-width: 768px) {
   .operational-flow-wheel__viewport {
-    clip-path: polygon(32% 0%, 100% 0%, 100% 100%, 32% 100%);
+    /* Match mobile: show arc east of hub; 32% had clipped the focal meridian. */
+    clip-path: polygon(26% 0%, 100% 0%, 100% 100%, 26% 100%);
   }
 }
 
@@ -2208,7 +2209,7 @@ h4 {
 
 @media (min-width: 768px) {
   .operational-flow-wheel__label {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     letter-spacing: 0.04em;
   }
 }
