@@ -796,8 +796,24 @@ h4 {
   container-type: inline-size;
 }
 
-.connectors-orbit-crt {
+.connectors-orbit-crt,
+.operational-flow-crt {
   font-size: 12.9cqw;
+}
+
+.landing-computer-mark__frame:has(.operational-flow-crt) {
+  container-type: inline-size;
+}
+
+.operational-flow-crt {
+  color: #2ee86a;
+  font-size: 10.5cqw;
+  line-height: 1.05;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 /* Gradient lockup only. Half the hex mark; Mac and cube stacks keep the hex metrics. */
@@ -2155,20 +2171,6 @@ h4 {
   z-index: 1;
   pointer-events: none;
   overflow: visible;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 8%,
-    #000 92%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 8%,
-    #000 92%,
-    transparent 100%
-  );
 }
 
 .operational-flow-wheel__hub {

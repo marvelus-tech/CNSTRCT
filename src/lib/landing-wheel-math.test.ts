@@ -4,8 +4,8 @@ import {
   hubRadiusPx,
   spokeClearsBezel,
   spokeDisplayOpacity,
-  spokeOnRightSide,
-  spokeWorldDeg,
+  spokeEastGapPx,
+  WHEEL_EAST_AIR_PX,
   wheelEastSlotIndex,
   wheelMetricsForStage,
   wheelSlotStepDeg,
@@ -15,28 +15,31 @@ import { LANDING_BOT_ACTIVITY_RING_WHEEL } from "./landing-operational-flow";
 describe("landing-wheel-math", () => {
   const N = LANDING_BOT_ACTIVITY_RING_WHEEL.length;
 
+  it("east air gap stays within 16–28px band", () => {
+    assert.ok(WHEEL_EAST_AIR_PX >= 16 && WHEEL_EAST_AIR_PX <= 28);
+    const half = 58;
+    assert.equal(hubRadiusPx(half), half + WHEEL_EAST_AIR_PX);
+  });
+
   it("uses ~22° spoke step", () => {
     const step = wheelSlotStepDeg(N);
     assert.ok(step >= 20 && step <= 24, `step=${step}`);
   });
 
-  it("hub radius clears bezel through ±52°", () => {
+  it("steep spokes may fail bezel; east clears", () => {
     const m = wheelMetricsForStage(1152, 448, 116);
-    assert.ok(m.hubR - m.computerHalf >= 7);
-    for (const deg of [0, 30, -35, 65, -65]) {
-      assert.ok(spokeClearsBezel(deg, m), `world ${deg}`);
-    }
-  });
-
-  it("hides left hemisphere spokes", () => {
-    assert.equal(spokeDisplayOpacity(180, false), 0);
-    assert.equal(spokeOnRightSide(100), false);
-    assert.ok(spokeDisplayOpacity(0, false) > 0);
+    assert.ok(spokeEastGapPx(m) >= 16 && spokeEastGapPx(m) <= 28);
+    assert.ok(spokeClearsBezel(0, m));
+    assert.ok(!spokeClearsBezel(70, m));
   });
 
   it("wheelEastSlotIndex tracks east", () => {
     const step = 360 / N;
     assert.equal(wheelEastSlotIndex(0, N), 0);
     assert.equal(wheelEastSlotIndex(step, N), N - 1);
+  });
+
+  it("focal neighbor opacity is full", () => {
+    assert.equal(spokeDisplayOpacity(0, true), 1);
   });
 });

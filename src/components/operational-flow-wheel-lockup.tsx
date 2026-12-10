@@ -79,10 +79,12 @@ export function OperationalFlowWheelLockup({
   ring = LANDING_BOT_ACTIVITY_RING_WHEEL,
 }: OperationalFlowWheelLockupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const spinFieldRef = useRef<HTMLDivElement>(null);
   const rotorRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
   const [eastIndex, setEastIndex] = useState(0);
   const [rotorDeg, setRotorDeg] = useState(0);
+  const [clippedSlots, setClippedSlots] = useState<ReadonlySet<number>>(() => new Set());
 
   const labels = useMemo(() => steps.map((s) => s.label), [steps]);
   const stage = useStageMetrics(rootRef);
@@ -108,12 +110,14 @@ export function OperationalFlowWheelLockup({
     return () => observer.disconnect();
   }, []);
 
-  const { stepIndex, visibleText, announcedLabel, reducedMotion } = useTypewriterCycle(labels, {
-    paused: !inView,
-  });
+  const { stepIndex, visibleText, announcedLabel, showCaret, reducedMotion } =
+    useTypewriterCycle(labels, {
+      paused: !inView,
+    });
 
   const activeStep = steps[stepIndex] ?? steps[0]!;
   const [stop0, stop1, stop2] = activeStep.gradientStops;
+  const crtLine = reducedMotion ? activeStep.label : visibleText;
 
   useEffect(() => {
     if (reducedMotion) {
@@ -133,6 +137,28 @@ export function OperationalFlowWheelLockup({
         const next = wheelEastSlotIndex(deg, count);
         setEastIndex((prev) => (prev === next ? prev : next));
       }
+
+      const field = spinFieldRef.current;
+      if (field) {
+        const fieldRect = field.getBoundingClientRect();
+        const padY = fieldRect.height * 0.06;
+        const yMin = fieldRect.top + padY;
+        const yMax = fieldRect.bottom - padY;
+        const nextClipped = new Set<number>();
+        field.querySelectorAll<HTMLElement>("[data-wheel-slot]").forEach((node) => {
+          const slot = Number.parseInt(node.dataset.wheelSlot ?? "", 10);
+          if (Number.isNaN(slot)) return;
+          const r = node.getBoundingClientRect();
+          if (r.top < yMin - 1 || r.bottom > yMax + 1) nextClipped.add(slot);
+        });
+        setClippedSlots((prev) => {
+          if (prev.size === nextClipped.size && [...prev].every((s) => nextClipped.has(s))) {
+            return prev;
+          }
+          return nextClipped;
+        });
+      }
+
       raf = requestAnimationFrame(tick);
     };
 
@@ -164,7 +190,7 @@ export function OperationalFlowWheelLockup({
       </ul>
 
       <div className="operational-flow-wheel__stage" aria-hidden>
-        <div className="operational-flow-wheel__spin-field">
+        <div ref={spinFieldRef} className="operational-flow-wheel__spin-field">
           <div
             ref={rotorRef}
             className={cn(
@@ -181,15 +207,14 @@ export function OperationalFlowWheelLockup({
               const isEast = ringIndex === eastIndex;
               const worldDeg = spokeWorldDeg(ringIndex, count, rotorDeg);
               const onRight = spokeOnRightSide(worldDeg) && spokeClearsBezel(worldDeg, wheel);
-              const opacity = onRight ? spokeDisplayOpacity(worldDeg, isEast) : 0;
-              const displayText =
-                isEast && visibleText.length > 0 && !reducedMotion
-                  ? visibleText
-                  : ringLabel;
+              const faded = spokeDisplayOpacity(worldDeg, isEast);
+              const opacity =
+                onRight && !clippedSlots.has(ringIndex) && faded > 0 ? faded : 0;
 
               return (
                 <span
                   key={`${ringIndex}-${ringLabel}`}
+                  data-wheel-slot={ringIndex}
                   className={cn(
                     "operational-flow-wheel__label",
                     isEast && "operational-flow-wheel__label--focal",
@@ -204,7 +229,7 @@ export function OperationalFlowWheelLockup({
                     visibility: opacity === 0 ? "hidden" : "visible",
                   }}
                 >
-                  {displayText}
+                  {ringLabel}
                 </span>
               );
             })}
@@ -218,6 +243,8 @@ export function OperationalFlowWheelLockup({
           <LandingComputerMark
             className="operational-flow-lockup__hex shrink-0"
             screenStops={[stop0, stop1, stop2]}
+            crtLine={crtLine}
+            crtShowCaret={!reducedMotion && showCaret}
           />
         </div>
       </div>

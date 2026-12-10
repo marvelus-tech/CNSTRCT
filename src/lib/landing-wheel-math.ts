@@ -1,7 +1,10 @@
 export const WHEEL_SPIN_PERIOD_S = 80;
 
+/** East air gap: first letter sits this far past the bezel (px). */
+export const WHEEL_EAST_AIR_PX = 24;
+
 /** Half-width of the readable right arc from east (degrees). */
-export const WHEEL_VISIBLE_ARC_HALF_DEG = 68;
+export const WHEEL_VISIBLE_ARC_HALF_DEG = 55;
 
 export type WheelStageMetrics = {
   cx: number;
@@ -10,17 +13,12 @@ export type WheelStageMetrics = {
   computerHalf: number;
 };
 
-/**
- * Hub radius so anchors up to ±`maxSpokeAngleDeg` stay east of the bezel
- * (first letter clears the computer), with ~`airPx` gap at 3 o'clock.
- */
+/** Hub radius: tight east gap; steep spokes hide via `spokeClearsBezel`. */
 export function hubRadiusPx(
   computerHalf: number,
-  maxSpokeAngleDeg = WHEEL_VISIBLE_ARC_HALF_DEG,
-  airPx = 8,
+  airPx = WHEEL_EAST_AIR_PX,
 ): number {
-  const rad = (maxSpokeAngleDeg * Math.PI) / 180;
-  return Math.ceil((computerHalf + airPx) / Math.cos(rad));
+  return computerHalf + airPx;
 }
 
 /** Hub geometry from stage size and measured computer mark width (px). */
@@ -79,12 +77,11 @@ export function spokeDisplayOpacity(worldDeg: number, isFocal: boolean): number 
 
   let r = ((worldDeg % 360) + 360) % 360;
   if (r > 180) r = 360 - r;
-  if (r > WHEEL_VISIBLE_ARC_HALF_DEG + 2) return 0;
+  if (r > WHEEL_VISIBLE_ARC_HALF_DEG) return 0;
 
-  if (r <= 12) return 0.72;
-  if (r <= 28) return 0.48;
-  if (r <= 45) return 0.32;
-  return 0.22;
+  if (r <= 14) return 0.72;
+  if (r <= 30) return 0.48;
+  return 0.3;
 }
 
 /** Index of the spoke whose world angle is closest to east (θ = 0°) for rotor angle `rotorDeg`. */
