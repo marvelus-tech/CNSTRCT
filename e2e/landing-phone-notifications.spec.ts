@@ -1,7 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const HEADLINE = "Run a new business from your phone.";
 const NOTIFICATION_TITLES = ["12 shops contacted", "Post is live", "Budget moved"] as const;
+
+async function countOpaqueNotifications(section: Locator) {
+  const cards = section.locator(".landing-phone-band__notification");
+  const count = await cards.count();
+  let visible = 0;
+  for (let i = 0; i < count; i += 1) {
+    const opacity = await cards.nth(i).evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity));
+    if (opacity > 0.2) visible += 1;
+  }
+  return visible;
+}
 
 test.describe("landing phone notifications band", () => {
   test.beforeEach(async ({ page }) => {
@@ -12,7 +23,8 @@ test.describe("landing phone notifications band", () => {
     { name: "desktop", width: 1280, height: 800 },
     { name: "mobile", width: 390, height: 844 },
   ] as const) {
-    test(`${viewport.name}: panel, headline, notifications, and phone outline`, async ({ page }) => {
+    test(`${viewport.name}: panel, headline, notifications, and half phone outline`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
       const section = page.locator("#phone-updates");
@@ -21,12 +33,28 @@ test.describe("landing phone notifications band", () => {
       await expect(section.locator(".landing-phone-band__panel")).toBeVisible();
       await expect(section.getByRole("heading", { name: HEADLINE })).toBeVisible();
 
+      await expect(section.getByTestId("phone-notification-outline")).toBeVisible();
+      await expect(section.locator(".landing-phone-band__stack--live")).toBeVisible();
+
+      const deviceBox = await section.locator(".landing-phone-band__phone-device").boundingBox();
+      expect(deviceBox?.height).toBeDefined();
+      if (deviceBox?.height) {
+        expect(deviceBox.height).toBeLessThan(320);
+      }
+
+      const visibleBeforeWait = await countOpaqueNotifications(section);
+      expect(visibleBeforeWait).toBeLessThanOrEqual(3);
+
+      await page.waitForTimeout(2_000);
+
+      const visibleAfterWait = await countOpaqueNotifications(section);
+      expect(visibleAfterWait).toBeGreaterThanOrEqual(1);
+      expect(visibleAfterWait).toBeLessThanOrEqual(3);
+
       const titlesFound = await Promise.all(
         NOTIFICATION_TITLES.map(async (title) => (await section.getByText(title).count()) > 0),
       );
-      expect(titlesFound.filter(Boolean).length).toBeGreaterThanOrEqual(2);
-
-      await expect(section.getByTestId("phone-notification-outline")).toBeVisible();
+      expect(titlesFound.filter(Boolean).length).toBeGreaterThanOrEqual(1);
     });
   }
 
@@ -41,6 +69,7 @@ test.describe("landing phone notifications band", () => {
     const animationName = await colorField.evaluate((el) => getComputedStyle(el).animationName);
     expect(animationName === "none" || animationName === "").toBe(true);
 
+    await expect(section.locator(".landing-phone-band__stack--static")).toBeVisible();
     await expect(section.getByText("12 shops contacted")).toBeVisible();
     await expect(section.getByText("Post is live")).toBeVisible();
     await expect(section.getByText("Budget moved")).toBeVisible();
