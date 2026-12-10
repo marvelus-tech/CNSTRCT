@@ -33,7 +33,11 @@ Single centered column (`max-w-3xl`): brand stack (single `h1` **BizOS** at `z-i
 
 ## Layout wrapper
 
-`LandingSection` (`src/components/landing-section.tsx`): horizontal `px-4 sm:px-5 md:px-10`; vertical padding from CSS tokens `--landing-section-pad-y` (5rem) and `--landing-section-pad-y-md` (6.5rem) via `.landing-section-shell`. First main block (`LandingLaunchOutcome`) sets `afterHero` for an extra `--landing-section-after-hero-extra` top inset below the hero viewport. Unified `bg-card` (same as hero / `--card` `#f5f5f7`, lightest grey — not `--background` `#e8e9ec`); no section `border-y` dividers. Variants `default` | `card` | `plain` remain for API compat and resolve to the same surface. Inner `max-w-6xl`. Plan cards and controls keep their own borders; FAQ uses spacing only (no `divide-y`). Landing footer: `SiteFooter` with `border-t-0 bg-card`.
+`LandingSection` (`src/components/landing-section.tsx`): horizontal `px-4 sm:px-5 md:px-10`; vertical padding from CSS tokens `--landing-section-pad-y` (5rem) and `--landing-section-pad-y-md` (6.5rem) via `.landing-section-shell`. First main block (`LandingLaunchOutcome`) sets `afterHero` for an extra `--landing-section-after-hero-extra` top inset below the hero viewport. Unified `bg-card` (same as hero / `--card` `#f5f5f7`, lightest grey — not `--background` `#e8e9ec`); no section `border-y` dividers. Variants `default` | `card` | `plain` remain for API compat and resolve to the same surface. Inner `max-w-6xl`. Plan cards and controls keep their own borders. Landing footer: `SiteFooter` with `border-t-0 bg-card`.
+
+## FAQ (`LandingFaq`, `#faq`)
+
+Reference-style accordion in `src/components/landing-faq.tsx`: muted intro (`LANDING_FAQ_INTRO` in `src/lib/faq.ts`), hairline row dividers, circular `+` toggles, single-open Radix accordion. Expanded rows use answer copy plus optional rounded image (`md+` two-column). Visually hidden `h2`: Questions people ask first. Footer row CTA **Start a BIZ** → `/triage`. Styles: `.landing-faq*` in `globals.css`. `FAQPage` JSON-LD on `/` unchanged.
 
 ## Section order (`src/app/page.tsx`)
 
@@ -78,8 +82,8 @@ Hero, **Launch outcome** (`LandingLaunchOutcome`), How it works (`LandingFoundin
 | Phone alert 3 | **Budget moved** — bizOS raised daily spend within your cap. |
 | Connectors H2 | All your favorite tools, accessible to your biz |
 | Steps section | **How it works** (`h2` Match, then start.); Custom Business / Start your business |
-| FAQ eyebrow | FAQ |
-| FAQ title | Questions people ask first |
+| FAQ intro | `LANDING_FAQ_INTRO` (muted paragraph; sr-only H2 Questions people ask first) |
+| FAQ CTA | Start a BIZ → `/triage` |
 | FAQ chatbot Q | Why bots instead of a chatbot? |
 | Pricing title | Plans to start your business |
 | Pricing intro | Questionnaire free. You pay when BizOS spins up your bots and workspace. |
