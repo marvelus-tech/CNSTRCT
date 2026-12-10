@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { CalendarClock, Monitor } from "lucide-react";
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceAgentTabs } from "@/components/workspace/workspace-agent-tabs";
 import { WorkspaceCrewRoster } from "@/components/workspace/workspace-crew-roster";
+import { WorkspaceBotInfraSheet } from "@/components/workspace/workspace-bot-infra-sheet";
 import { ChatComposer, ChatRowView } from "@/components/workspace/chat";
 import { cn } from "@/lib/utils";
 import { computeWorkspaceUsage, type WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
+import type { WorkspaceBotInfraTab } from "@/components/workspace/workspace-nav";
 
 export function ChatPanel({
   desk,
@@ -18,6 +21,15 @@ export function ChatPanel({
   onSend,
   onDecide,
   drawerCloseSlot,
+  showOrgoGate,
+  businessId,
+  botInfraOpen,
+  botInfraTab,
+  onBotInfraOpen,
+  onBotInfraTabChange,
+  onBotInfraClose,
+  onQueueRoutine,
+  onRoutinesPausedChange,
 }: {
   desk: DeskPayload;
   agent: DeskPayload["agents"][number];
@@ -33,9 +45,17 @@ export function ChatPanel({
     draft?: Record<string, string>,
   ) => void;
   drawerCloseSlot?: ReactNode;
+  showOrgoGate?: boolean;
+  businessId: string;
+  botInfraOpen: boolean;
+  botInfraTab: WorkspaceBotInfraTab;
+  onBotInfraOpen: (tab?: WorkspaceBotInfraTab) => void;
+  onBotInfraTabChange: (tab: WorkspaceBotInfraTab) => void;
+  onBotInfraClose: () => void;
+  onQueueRoutine: (agentId: string, routineId: string) => void;
+  onRoutinesPausedChange: () => void;
 }) {
   const usage = computeWorkspaceUsage(desk, billing);
-  const businessId = desk.business?.id ?? "";
   const [crewOpen, setCrewOpen] = useState(false);
   const crewRootRef = useRef<HTMLDivElement>(null);
   const crewToggleId = useId();
@@ -67,6 +87,34 @@ export function ChatPanel({
     <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-0 flex-1 flex-col bg-transparent">
       <header className="workspace-chat-header relative shrink-0 border-b border-border px-4 pb-3 pt-4 md:pt-5">
         {drawerCloseSlot ? <div className="absolute right-3 top-3 z-10">{drawerCloseSlot}</div> : null}
+        <div className="mb-2 flex flex-wrap items-center gap-2 pr-10">
+          <button
+            type="button"
+            className="workspace-chat-toolbar-btn"
+            data-testid="workspace-bot-infra-open"
+            onClick={() => onBotInfraOpen("computers")}
+          >
+            <Monitor className="size-4 shrink-0" aria-hidden />
+            <span>Computers</span>
+          </button>
+          <button
+            type="button"
+            className="workspace-chat-toolbar-btn"
+            onClick={() => onBotInfraOpen("routines")}
+          >
+            <CalendarClock className="size-4 shrink-0" aria-hidden />
+            <span>Routines</span>
+          </button>
+          {showOrgoGate ? (
+            <button
+              type="button"
+              className="workspace-chat-toolbar-btn workspace-chat-toolbar-btn--attention"
+              onClick={() => onBotInfraOpen("computers")}
+            >
+              Computers connecting
+            </button>
+          ) : null}
+        </div>
         <div ref={crewRootRef} className="workspace-chat-capsule">
           <WorkspaceAgentTabs
             desk={desk}
@@ -130,6 +178,17 @@ export function ChatPanel({
         tokenCapReached={usage.tokenCapReached}
         onTextChange={onTextChange}
         onSend={onSend}
+      />
+      <WorkspaceBotInfraSheet
+        open={botInfraOpen}
+        tab={botInfraTab}
+        onTabChange={onBotInfraTabChange}
+        onClose={onBotInfraClose}
+        desk={desk}
+        businessId={businessId}
+        busy={busy}
+        onQueue={onQueueRoutine}
+        onRoutinesPausedChange={onRoutinesPausedChange}
       />
     </section>
   );

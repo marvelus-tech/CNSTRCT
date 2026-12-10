@@ -1,4 +1,5 @@
 import { countActionableConnections } from "@/components/workspace/workspace-connections-catalog";
+import type { WorkspaceOpsTab } from "@/components/workspace/workspace-nav";
 import type { DeskPayload } from "@/lib/desk";
 import { pinsUnseenCount } from "@/lib/workspace-pin-visit";
 
@@ -124,23 +125,15 @@ export function specialistNames(desk: DeskPayload): string {
     .join(", ");
 }
 
-export function opsTabBadge(
-  tab: "connections" | "pins" | "computers" | "routines" | "tasks" | "audit" | "leads",
-  desk: DeskPayload,
-): number | null {
+export function settingsAttentionBadge(desk: DeskPayload): number | null {
+  const pending = countActionableConnections(desk);
+  return pending > 0 ? pending : null;
+}
+
+export function opsTabBadge(tab: WorkspaceOpsTab, desk: DeskPayload): number | null {
   switch (tab) {
     case "pins":
       return desk.business ? pinsUnseenCount(desk.business.id, desk.pins) : null;
-    case "connections": {
-      const pending = countActionableConnections(desk);
-      return pending > 0 ? pending : null;
-    }
-    case "computers":
-      return desk.computers.filter((c) => c.role !== "orchestrator" && c.size !== "none").length || null;
-    case "routines": {
-      const n = desk.agents.reduce((sum, a) => sum + a.routines.length, 0);
-      return n > 0 ? n : null;
-    }
     case "tasks": {
       const open = desk.tasks.filter((t) =>
         ["queued", "running", "waiting_approval"].includes(t.status),
@@ -149,9 +142,46 @@ export function opsTabBadge(
     }
     case "audit":
       return desk.audit.length > 0 ? desk.audit.length : null;
-    case "leads":
-      return desk.leads.length > 0 ? desk.leads.length : null;
     default:
       return null;
   }
+}
+
+export type WorkspaceHeaderMeta = {
+  city: string | null;
+  teamLabel: string | null;
+  connectionLabel: string | null;
+  computerLabel: string | null;
+  leadCount: number;
+  ready: boolean;
+};
+
+export function buildWorkspaceHeaderMeta(desk: DeskPayload): WorkspaceHeaderMeta {
+  const business = desk.business;
+  if (!business) {
+    return { city: null, teamLabel: null, connectionLabel: null, computerLabel: null, leadCount: 0, ready: false };
+  }
+  const ready = business.provisionStatus === "ready";
+  const teamLabel = desk.agents.map((agent) => agent.name).join(", ");
+  const gmailRow = desk.connections.apps.find((item) => item.toolkit === "gmail");
+  const gmailState = gmailRow?.state ?? "not_configured";
+  const connectionLabel = ready ? `Gmail ${gmailState.replaceAll("_", " ")}` : null;
+  let computerLabel: string | null = null;
+  if (ready) {
+    const hasMachine = desk.computers.some((c) => c.role !== "orchestrator" && c.size !== "none");
+    if (hasMachine) computerLabel = "Agent computers connected";
+    else if (desk.computers.some((c) => c.role !== "orchestrator" && c.state === "not_configured")) {
+      computerLabel = "Agent computers not configured";
+    } else {
+      computerLabel = "Agent computers not connected";
+    }
+  }
+  return {
+    city: business.city ?? null,
+    teamLabel: teamLabel || null,
+    connectionLabel,
+    computerLabel,
+    leadCount: desk.leads.length,
+    ready,
+  };
 }

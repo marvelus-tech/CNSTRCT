@@ -16,13 +16,15 @@ import {
   buildTeamActivityItems,
   computeWorkspaceUsage,
   opsTabBadge,
+  settingsAttentionBadge,
   specialistNames,
 } from "../components/workspace/workspace-utils";
 import type { DeskPayload } from "./desk";
 
 test("workspace header ops order matches ops tabs", () => {
-  assert.equal(OPS_TAB_ORDER.length, 7);
+  assert.equal(OPS_TAB_ORDER.length, 3);
   assert.deepEqual(WORKSPACE_OPS_TAB_ORDER, OPS_TAB_ORDER);
+  assert.deepEqual(OPS_TAB_ORDER, ["tasks", "pins", "audit"]);
   assert.equal(WORKSPACE_CHAT_FAB_ID, "workspace-chat-fab");
   assert.equal(WORKSPACE_CHAT_PANEL_ID, "workspace-chat-panel");
 });
@@ -58,13 +60,17 @@ test("computeWorkspaceUsage prefers account token credits when configured", () =
 
 test("opsTabBadge returns null when empty", () => {
   const desk = {
+    business: { id: "b1" },
     connections: { composioConfigured: false, apps: [], agentCapabilities: [] },
+    pins: [],
     computers: [],
     agents: [],
+    tasks: [],
     audit: [],
     leads: [],
   } as unknown as DeskPayload;
-  assert.equal(opsTabBadge("leads", desk), null);
+  assert.equal(opsTabBadge("tasks", desk), null);
+  assert.equal(opsTabBadge("audit", desk), null);
 });
 
 test("countActionableConnections ignores coming_soon and not_configured capabilities", () => {
@@ -90,7 +96,17 @@ test("countActionableConnections counts Gmail not_connected when Composio is rea
     },
   } as unknown as DeskPayload;
   assert.equal(countActionableConnections(desk), 1);
-  assert.equal(opsTabBadge("connections", desk), 1);
+});
+
+test("settingsAttentionBadge counts actionable connections", () => {
+  const desk = {
+    connections: {
+      composioConfigured: true,
+      apps: [{ toolkit: "gmail", state: "not_connected" }],
+      agentCapabilities: [],
+    },
+  } as unknown as DeskPayload;
+  assert.equal(settingsAttentionBadge(desk), 1);
 });
 
 test("buildTeamActivityItems skips orchestrator rows and user messages", () => {
@@ -143,5 +159,4 @@ test("countActionableConnections skips Gmail when Composio is not configured on 
     },
   } as unknown as DeskPayload;
   assert.equal(countActionableConnections(desk), 0);
-  assert.equal(opsTabBadge("connections", desk), null);
 });
