@@ -4,6 +4,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLandingPhoneNotificationStack } from "@/hooks/use-landing-phone-notification-stack";
 import type { LandingPhoneNotification } from "@/lib/landing-phone-notifications";
+import {
+  LANDING_PHONE_VIEWBOX_H,
+  LANDING_PHONE_VIEWBOX_W,
+} from "@/lib/landing-phone-stack";
 import { cn } from "@/lib/utils";
 
 const HERO_COMPUTER_SRC = "/brand/hero-computer.webp";
@@ -102,7 +106,8 @@ export function LandingPhoneNotificationStage({
       <div className="landing-phone-band__phone-device">
         <svg
           className="landing-phone-band__phone"
-          viewBox="0 0 220 220"
+          viewBox={`0 0 ${LANDING_PHONE_VIEWBOX_W} ${LANDING_PHONE_VIEWBOX_H}`}
+          preserveAspectRatio="xMidYMin meet"
           aria-hidden
           data-testid="phone-notification-outline"
         >

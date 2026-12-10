@@ -14,8 +14,64 @@ async function countOpaqueNotifications(section: Locator) {
   return visible;
 }
 
+async function expectTitleInsidePhoneScreen(section: Locator, title: string) {
+  const screen = section.locator(".landing-phone-band__phone-screen");
+  const titleEl = section.getByText(title).first();
+  await expect(titleEl).toBeVisible();
+  const opacity = await titleEl.evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity));
+  expect(opacity).toBeGreaterThan(0.2);
+
+  const [screenBox, titleBox] = await Promise.all([screen.boundingBox(), titleEl.boundingBox()]);
+  expect(screenBox).toBeTruthy();
+  expect(titleBox).toBeTruthy();
+  if (!screenBox || !titleBox) return;
+
+  expect(titleBox.y).toBeGreaterThanOrEqual(screenBox.y - 1);
+  expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(screenBox.y + screenBox.height + 1);
+}
+
+async function expectThirdNotificationFullyVisible(section: Locator) {
+  const third = section.locator(".landing-phone-band__notification").nth(2);
+  await expect(third).toBeVisible();
+
+  const metrics = await third.evaluate((card) => {
+    const inner = card.querySelector(".landing-phone-band__notification-inner") as HTMLElement | null;
+    const screen = card.closest(".landing-phone-band__phone-screen") as HTMLElement | null;
+    const device = card.closest(".landing-phone-band__phone-device") as HTMLElement | null;
+    const stack = card.closest(".landing-phone-band__stack--static") as HTMLElement | null;
+    if (!inner || !screen || !device) return null;
+
+    const innerRect = inner.getBoundingClientRect();
+    const screenRect = screen.getBoundingClientRect();
+    const deviceRect = device.getBoundingClientRect();
+    const text = inner.querySelector(".landing-phone-band__notification-text") as HTMLElement | null;
+    const textRect = text?.getBoundingClientRect();
+
+    return {
+      stackOverflowPx: stack ? stack.scrollHeight - stack.clientHeight : 0,
+      screenClearancePx: Math.round((screenRect.bottom - innerRect.bottom) * 10) / 10,
+      deviceClearancePx: Math.round((deviceRect.bottom - innerRect.bottom) * 10) / 10,
+      bodyClearancePx: textRect
+        ? Math.round((screenRect.bottom - textRect.bottom) * 10) / 10
+        : null,
+      bodyClamped:
+        text !== null &&
+        (text.scrollHeight > text.clientHeight + 1 || text.offsetHeight < text.scrollHeight - 1),
+    };
+  });
+
+  expect(metrics).toBeTruthy();
+  expect(metrics!.stackOverflowPx).toBeLessThanOrEqual(1);
+  expect(metrics!.screenClearancePx).toBeGreaterThanOrEqual(-1);
+  expect(metrics!.screenClearancePx).toBeLessThanOrEqual(10);
+  expect(metrics!.deviceClearancePx).toBeGreaterThanOrEqual(-1);
+  expect(metrics!.bodyClearancePx).toBeGreaterThanOrEqual(2);
+  expect(metrics!.bodyClamped).toBe(false);
+}
+
 test.describe("landing phone notifications band", () => {
   test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/", { waitUntil: "networkidle" });
   });
 
@@ -44,7 +100,8 @@ test.describe("landing phone notifications band", () => {
       ]);
       expect(deviceBox?.height).toBeDefined();
       if (deviceBox?.height) {
-        expect(deviceBox.height).toBeLessThan(320);
+        expect(deviceBox.height).toBeGreaterThan(260);
+        expect(deviceBox.height).toBeLessThan(330);
       }
       if (panelBox && deviceBox) {
         expect(Math.abs(panelBox.y + panelBox.height - (deviceBox.y + deviceBox.height))).toBeLessThan(6);
@@ -66,20 +123,29 @@ test.describe("landing phone notifications band", () => {
     });
   }
 
-  test("reduced motion: static stack without color drift animation", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: 1280, height: 800 });
+  for (const viewport of [
+    { name: "desktop", width: 1280, height: 800 },
+    { name: "mobile", width: 390, height: 844 },
+  ] as const) {
+    test(`reduced motion ${viewport.name}: static stack and third row inside screen`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto("/", { waitUntil: "networkidle" });
 
-    const section = page.locator("#phone-updates");
-    await section.scrollIntoViewIfNeeded();
+      const section = page.locator("#phone-updates");
+      await section.scrollIntoViewIfNeeded();
 
-    const colorField = section.locator(".landing-phone-band__color-field");
-    const animationName = await colorField.evaluate((el) => getComputedStyle(el).animationName);
-    expect(animationName === "none" || animationName === "").toBe(true);
+      if (viewport.name === "desktop") {
+        const colorField = section.locator(".landing-phone-band__color-field");
+        const animationName = await colorField.evaluate((el) => getComputedStyle(el).animationName);
+        expect(animationName === "none" || animationName === "").toBe(true);
+      }
 
-    await expect(section.locator(".landing-phone-band__stack--static")).toBeVisible();
-    await expect(section.getByText("12 shops contacted")).toBeVisible();
-    await expect(section.getByText("Post is live")).toBeVisible();
-    await expect(section.getByText("Budget moved")).toBeVisible();
-  });
+      await expect(section.locator(".landing-phone-band__stack--static")).toBeVisible();
+      for (const title of NOTIFICATION_TITLES) {
+        await expectTitleInsidePhoneScreen(section, title);
+      }
+      await expectThirdNotificationFullyVisible(section);
+    });
+  }
 });
