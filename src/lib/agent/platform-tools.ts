@@ -5,8 +5,9 @@ import { TREG_ROUTE_MAX_COST_MICRO } from "./treg";
 import type { ProspectFeature } from "./treg-prospect";
 import { researchUrlNeedsApproval } from "./web-research";
 
-/** Workspace ops tab deep link fragment for Connections setup copy. */
+/** Legacy fragment; workspace maps this to Settings (Connections section). */
 export const CONNECTIONS_DEEP_LINK_FRAGMENT = "#connections";
+export const SETTINGS_DEEP_LINK_FRAGMENT = "#settings";
 
 export type PlatformToolKind = "prospect" | "research";
 

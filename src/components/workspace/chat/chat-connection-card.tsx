@@ -10,7 +10,7 @@ export function ChatConnectionCard({
   row: DeskPayload["agents"][number]["rows"][number];
   businessId: string;
 }) {
-  const href = String(row.body.href ?? `/workspace/${businessId}#connections`);
+  const href = String(row.body.href ?? `/workspace/${businessId}#settings`);
   return (
     <article className="workspace-chat-connection-card">
       <p className="font-medium">{String(row.body.title ?? "Connection needed")}</p>
@@ -19,7 +19,7 @@ export function ChatConnectionCard({
         href={href}
         className="mt-4 inline-flex text-sm font-medium text-accent underline-offset-4 hover:underline"
       >
-        Open Connections
+        Open settings
       </Link>
     </article>
   );

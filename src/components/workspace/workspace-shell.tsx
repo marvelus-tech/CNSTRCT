@@ -10,17 +10,20 @@ import { WorkspaceChatFabVisual } from "@/components/workspace/workspace-chat-fa
 import { WorkspaceEmpty } from "@/components/workspace/workspace-empty";
 import { WorkspaceTopicHint } from "@/components/workspace/workspace-topic-hint";
 import { WORKSPACE_CHAT_FAB_ID, WORKSPACE_CHAT_PANEL_ID } from "@/components/workspace/workspace-icon-rail";
-import { WorkspaceOpsTabPanel, type WorkspaceOpsTab, OPS_TAB_ORDER } from "@/components/workspace/workspace-tabs";
-import { ConnectionsPanel } from "@/components/workspace/panels/connections-panel";
-import { ComputersPanel } from "@/components/workspace/panels/computers-panel";
+import {
+  WorkspaceOpsTabPanel,
+  WorkspaceSettingsPanel,
+  OPS_TAB_ORDER,
+} from "@/components/workspace/workspace-tabs";
+import { SettingsPanel } from "@/components/workspace/panels/settings-panel";
 import { PinsPanel } from "@/components/workspace/panels/pins-panel";
 import { WorkspaceOrgoGateBanner } from "@/components/workspace/workspace-orgo-gate-banner";
-import { RoutinesPanel } from "@/components/workspace/panels/routines-panel";
 import { AuditPanel } from "@/components/workspace/panels/audit-panel";
-import { LeadsPanel } from "@/components/workspace/panels/leads-panel";
 import { TasksPanel } from "@/components/workspace/panels/tasks-panel";
+import { WorkspaceLeadsSheet } from "@/components/workspace/workspace-leads-sheet";
 import type { WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 import type { DeskPayload } from "@/lib/desk";
+import { parseWorkspaceDeepLink, type ChatPanelSection, type WorkspaceView } from "@/components/workspace/workspace-nav";
 import { cn } from "@/lib/utils";
 
 function crewTrayExpanded(): boolean {
@@ -33,12 +36,15 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   const [desk, setDesk] = useState<DeskPayload | null>(null);
   const [billing, setBilling] = useState<WorkspaceBillingStatus | null>(null);
   const [error, setError] = useState("");
-  const [view, setView] = useState<WorkspaceOpsTab>("connections");
+  const [view, setView] = useState<WorkspaceView>("settings");
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatSection, setChatSection] = useState<ChatPanelSection>("thread");
+  const [leadsOpen, setLeadsOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const chatFabRef = useRef<HTMLButtonElement>(null);
   const chatCloseRef = useRef<HTMLButtonElement>(null);
+  const deepLinkApplied = useRef(false);
 
   const reload = useCallback(async () => {
     const [deskRes, billingRes] = await Promise.all([
@@ -64,8 +70,15 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   }, [businessId, reload]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.location.hash === "#connections") setView("connections");
+    if (typeof window === "undefined" || deepLinkApplied.current) return;
+    deepLinkApplied.current = true;
+    const { view: linkedView, openChat, chatSection: linkedSection } = parseWorkspaceDeepLink(
+      window.location.hash,
+      window.location.search,
+    );
+    if (linkedView) setView(linkedView);
+    if (openChat) setChatOpen(true);
+    if (linkedSection) setChatSection(linkedSection);
   }, []);
 
   const closeChat = useCallback(() => {
@@ -186,8 +199,9 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           businessName={desk.business.name}
           siteHref={sitePath}
           desk={desk}
-          activeTab={view}
-          onTabChange={setView}
+          activeView={view}
+          onViewChange={setView}
+          onOpenLeads={() => setLeadsOpen(true)}
         />
         <WorkspaceTopicHint
           orchestratorName={agent.name}
@@ -196,7 +210,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           matcherName={matcher?.name}
         />
         <BusinessKpiStrip desk={desk} />
-        {showOrgoGate ? <WorkspaceOrgoGateBanner /> : null}
+        {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
       </header>
 
       <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
@@ -205,16 +219,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
             <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
               <div className="workspace-icon-frame__ops" data-testid="workspace-ops-panel">
                 {OPS_TAB_ORDER.map((tab) => (
-                  <WorkspaceOpsTabPanel key={tab} tab={tab} activeTab={view}>
-                    {tab === "connections" ? (
-                      <ConnectionsPanel
-                        desk={desk}
-                        businessId={businessId}
-                        busy={busy}
-                        onError={setError}
-                        onBusy={setBusy}
-                      />
-                    ) : null}
+                  <WorkspaceOpsTabPanel key={tab} tab={tab} activeView={view}>
                     {tab === "pins" ? (
                       <PinsPanel
                         desk={desk}
@@ -225,23 +230,19 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                         onBusy={setBusy}
                       />
                     ) : null}
-                    {tab === "computers" ? <ComputersPanel desk={desk} /> : null}
-                    {tab === "routines" ? (
-                      <RoutinesPanel
-                        desk={desk}
-                        businessId={businessId}
-                        busy={busy}
-                        onQueue={(agentId, routineId) => void runRoutine(agentId, routineId)}
-                        onRoutinesPausedChange={() => void reload()}
-                      />
-                    ) : null}
                     {tab === "tasks" ? <TasksPanel desk={desk} /> : null}
-                    {tab === "audit" ? (
-                      <AuditPanel desk={desk} businessId={businessId} onError={setError} />
-                    ) : null}
-                    {tab === "leads" ? <LeadsPanel desk={desk} /> : null}
+                    {tab === "audit" ? <AuditPanel desk={desk} /> : null}
                   </WorkspaceOpsTabPanel>
                 ))}
+                <WorkspaceSettingsPanel activeView={view}>
+                  <SettingsPanel
+                    desk={desk}
+                    businessId={businessId}
+                    busy={busy}
+                    onError={setError}
+                    onBusy={setBusy}
+                  />
+                </WorkspaceSettingsPanel>
               </div>
             </main>
           </div>
@@ -283,9 +284,15 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
             billing={billing}
             text={text}
             busy={busy}
+            businessId={businessId}
+            showOrgoGate={showOrgoGate}
+            section={chatSection}
+            onSectionChange={setChatSection}
             onTextChange={setText}
             onSend={() => void send()}
             onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
+            onQueueRoutine={(agentId, routineId) => void runRoutine(agentId, routineId)}
+            onRoutinesPausedChange={() => void reload()}
             drawerCloseSlot={
               <button
                 ref={chatCloseRef}
@@ -300,6 +307,13 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           />
         </div>
       </aside>
+
+      <WorkspaceLeadsSheet
+        open={leadsOpen}
+        onClose={() => setLeadsOpen(false)}
+        desk={desk}
+        leadCount={desk.leads.length}
+      />
     </div>
   );
 }
