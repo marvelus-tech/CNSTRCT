@@ -55,10 +55,10 @@ async function main() {
 
   const inlineGrayDarkTokens = (svg: string) =>
     svg
-      .replaceAll("var(--grok-bot-gray-dark-sheen)", "#464f59")
-      .replaceAll("var(--grok-bot-gray-dark-base)", "#1c2026")
-      .replaceAll("var(--grok-bot-gray-dark-rim)", "#0e1014")
-      .replaceAll("var(--grok-bot-gray-dark-highlight)", "#7a8694")
+      .replaceAll("var(--grok-bot-gray-dark-sheen)", "#5c6672")
+      .replaceAll("var(--grok-bot-gray-dark-base)", "#101318")
+      .replaceAll("var(--grok-bot-gray-dark-rim)", "#040506")
+      .replaceAll("var(--grok-bot-gray-dark-highlight)", "#a8b4c0")
       .replaceAll("var(--grok-mark-paper)", "#f6f4ef");
 
   const extractSvg = (markup: string) => {

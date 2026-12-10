@@ -3,7 +3,10 @@ import test from "node:test";
 import {
   GROK_MARK_DISC,
   GROK_MARK_EYES,
+  GROK_MARK_INK_BODY_GRADIENT,
   GROK_MARK_PAPER_FILL,
+  GROK_MARK_PAPER_HIGHLIGHT_GRADIENT,
+  GROK_MARK_RIM_STROKE_GRADIENT,
   grokMarkEyeBounds,
   grokMarkEyeRectAtHeight,
   grokMarkEyeTransform,
@@ -42,4 +45,17 @@ test("grokMarkEyeBounds: AABB + rim kiss per authoritative spec", () => {
 
 test("paper ink fill token", () => {
   assert.equal(GROK_MARK_PAPER_FILL, "#f6f4ef");
+});
+
+test("disc shading gradients: shadow upper-left, rim light lower-right", () => {
+  assert.equal(GROK_MARK_INK_BODY_GRADIENT.cx, "28%");
+  assert.equal(GROK_MARK_INK_BODY_GRADIENT.cy, "26%");
+  assert.equal(GROK_MARK_PAPER_HIGHLIGHT_GRADIENT.cx, "76%");
+  assert.equal(GROK_MARK_PAPER_HIGHLIGHT_GRADIENT.cy, "78%");
+  assert.ok(
+    Number.parseFloat(GROK_MARK_PAPER_HIGHLIGHT_GRADIENT.r) >= 55,
+    "highlight pool reaches lower-right mass",
+  );
+  assert.equal(GROK_MARK_RIM_STROKE_GRADIENT.x2, "94%");
+  assert.equal(GROK_MARK_RIM_STROKE_GRADIENT.y2, "96%");
 });
