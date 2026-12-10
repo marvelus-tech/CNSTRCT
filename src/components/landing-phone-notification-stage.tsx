@@ -68,11 +68,27 @@ function NotificationCard({
   );
 }
 
+function usePrefersReducedMotion() {
+  const [reduce, setReduce] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduce(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  return reduce;
+}
+
 export function LandingPhoneNotificationStage({
   notifications,
 }: LandingPhoneNotificationStageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  const phoneDrawn = inView || reducedMotion;
 
   useEffect(() => {
     const node = rootRef.current;
@@ -110,8 +126,10 @@ export function LandingPhoneNotificationStage({
           preserveAspectRatio="xMidYMin meet"
           aria-hidden
           data-testid="phone-notification-outline"
+          data-phone-drawn={phoneDrawn ? "true" : "false"}
         >
           <rect
+            className="landing-phone-band__phone-wire"
             x="4"
             y="4"
             width="212"
@@ -122,6 +140,7 @@ export function LandingPhoneNotificationStage({
             strokeWidth="3"
           />
           <line
+            className="landing-phone-band__phone-wire"
             x1="88"
             y1="28"
             x2="132"
@@ -129,7 +148,7 @@ export function LandingPhoneNotificationStage({
             stroke="currentColor"
             strokeWidth="4"
             strokeLinecap="round"
-            opacity="0.55"
+            opacity="0.72"
           />
         </svg>
 
