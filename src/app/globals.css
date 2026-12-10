@@ -796,8 +796,24 @@ h4 {
   container-type: inline-size;
 }
 
-.connectors-orbit-crt {
+.connectors-orbit-crt,
+.operational-flow-crt {
   font-size: 12.9cqw;
+}
+
+.landing-computer-mark__frame:has(.operational-flow-crt) {
+  container-type: inline-size;
+}
+
+.operational-flow-crt {
+  color: #2ee86a;
+  font-size: 10.5cqw;
+  line-height: 1.05;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 /* Gradient lockup only. Half the hex mark; Mac and cube stacks keep the hex metrics. */
@@ -2121,61 +2137,108 @@ h4 {
 
 .operational-flow-lockup__hex {
   display: block;
-  width: 3.5rem;
+  width: 5.75rem;
   height: auto;
 }
 
 @media (min-width: 768px) {
   .operational-flow-lockup__hex {
-    width: 4.25rem;
+    width: 7.25rem;
   }
 }
 
-/* Hidden copies of each full label share the typed line's cell and hold its width. */
-.operational-flow-lockup__label-sizer {
-  visibility: hidden;
+.operational-flow-wheel {
+  width: 100%;
+}
+
+.operational-flow-wheel__stage {
+  position: relative;
+  width: 100%;
+  min-height: 24rem;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+@media (min-width: 768px) {
+  .operational-flow-wheel__stage {
+    min-height: 28rem;
+  }
+}
+
+.operational-flow-wheel__spin-field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.operational-flow-wheel__hub {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
-.operational-flow-lockup__label-sizer .operational-flow-lockup__caret {
-  animation: none;
+.operational-flow-wheel__rotor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.operational-flow-lockup__caret {
-  display: inline-block;
-  margin-left: 0.05em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-weight: 400;
-  animation: operational-flow-caret-blink 1s step-end infinite;
-}
-
-@keyframes operational-flow-caret-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes operational-flow-label-reduced-fade {
+@keyframes operational-flow-wheel-spin {
   from {
-    opacity: 0.35;
+    transform: rotate(0deg);
   }
   to {
-    opacity: 1;
+    transform: rotate(360deg);
   }
 }
 
-.operational-flow-lockup__label--reduced-crossfade {
-  animation: operational-flow-label-reduced-fade 300ms ease forwards;
+.operational-flow-wheel__rotor--spin {
+  animation: operational-flow-wheel-spin 80s linear infinite;
+}
+
+.operational-flow-wheel__label {
+  position: absolute;
+  font-size: 0.75rem;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--foreground) 42%, transparent);
+  pointer-events: none;
+  transform-origin: 0 50%;
+  font-weight: 400;
+}
+
+@media (min-width: 768px) {
+  .operational-flow-wheel__label {
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+.operational-flow-wheel__label--focal {
+  font-weight: 600;
+  color: var(--foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .operational-flow-lockup__caret {
+  .operational-flow-wheel__rotor--spin {
     animation: none;
-    opacity: 0;
   }
 }
 

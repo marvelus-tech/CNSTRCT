@@ -19,52 +19,40 @@ test.describe("landing operational flow section", () => {
     await expect(mark).toHaveAttribute("alt", "");
     await expect(mark).toHaveAttribute("aria-hidden", "true");
     await expect(lockup.locator(".operational-flow-lockup__hex svg")).toHaveCount(0);
-    await expect(lockup.locator(".landing-computer-mark__screen")).toBeVisible();
+    // CRT wash is decorative inside aria-hidden wheel stage; assert presence, not visibility.
+    await expect(lockup.locator(".landing-computer-mark__screen")).toHaveCount(1);
   });
 
-  test("typewriter lockup eventually shows a flow step label", async ({ page }) => {
+  test("wheel lockup eventually shows a focal acquisition step on the ring", async ({ page }) => {
     const section = page.locator("#operational-flow");
     await section.scrollIntoViewIfNeeded();
 
     const lockup = section.getByTestId("operational-flow-lockup");
     await expect(lockup).toBeVisible();
 
-    const labelLocator = lockup.locator(".operational-flow-lockup__label");
+    await expect(lockup.getByTestId("operational-flow-wheel-rotor")).toHaveCount(1);
+
+    const focal = lockup.getByTestId("operational-flow-wheel-focal");
     await expect
       .poll(
         async () => {
-          const text = (await labelLocator.textContent()) ?? "";
+          const text = (await focal.textContent()) ?? "";
           return text.includes("Site goes live") || text.includes("First win");
         },
         { timeout: 15_000 },
       )
       .toBe(true);
 
-    await expect(section.getByText("Fit check")).toHaveCount(0);
-  });
+    await expect(lockup.locator(".operational-flow-wheel__label--focal")).toHaveCount(1);
 
-  test("computer left edge stays fixed while the title types", async ({ page }) => {
-    const section = page.locator("#operational-flow");
-    await section.scrollIntoViewIfNeeded();
+    await expect(
+      lockup.locator(".operational-flow-wheel__spin-field .operational-flow-wheel__label"),
+    ).toHaveCount(32);
 
-    const mark = section.locator(".operational-flow-lockup__hex");
-    const typed = section.locator(".operational-flow-lockup__typed");
-    await expect(mark).toBeVisible();
-
-    const lefts: number[] = [];
-    const texts = new Set<string>();
-    const start = Date.now();
-    while (Date.now() - start < 6_000) {
-      const text = (await typed.textContent()) ?? "";
-      const box = await mark.boundingBox();
-      if (box) lefts.push(box.x);
-      texts.add(text);
-      await page.waitForTimeout(40);
-    }
-
-    expect(texts.size).toBeGreaterThan(3);
-    const min = Math.min(...lefts);
-    const max = Math.max(...lefts);
-    expect(max - min).toBeLessThan(1);
+    const noVerticalSliceClip = await lockup.evaluate(() => {
+      const field = document.querySelector(".operational-flow-wheel__spin-field");
+      return getComputedStyle(field!).clipPath === "none";
+    });
+    expect(noVerticalSliceClip).toBe(true);
   });
 });

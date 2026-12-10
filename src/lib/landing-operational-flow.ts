@@ -22,10 +22,98 @@ export const OPERATIONAL_FLOW_GRADIENTS: Record<
 export const LANDING_OPERATIONAL_FLOW_COPY = {
   eyebrow: "Out of the box",
   title: "A full operating loop, already running.",
-  lead: "You are not buying a chatbot. BizOS stands up a public face for your business, then your founding bots run a repeatable playbook while you approve what goes out the door.",
+  lead: "BizOS stands up your public face. Founding bots run the playbook. You approve what goes out.",
   footnote:
     "Every niche gets its own flows. This is the default acquisition loop your founding team orchestrates on day one. You can swap steps later as the business matures.",
 } as const;
+
+/** Full activity ring (~28–32 labels); loop step labels repeat at even spacing. */
+export const LANDING_BOT_ACTIVITY_RING: readonly string[] = [
+  "Site goes live",
+  "Fit check",
+  "First outreach",
+  "Follow-up",
+  "Inbox triage",
+  "Leads come in",
+  "Reply drafting",
+  "Send approval",
+  "Meeting booked",
+  "Ad refresh",
+  "Social post",
+  "First win",
+  "Lead scoring",
+  "Calendar sync",
+  "Meeting prep",
+  "CRM update",
+  "Site goes live",
+  "Night shift",
+  "Pipeline review",
+  "Research",
+  "First outreach",
+  "Landing tweak",
+  "Analytics readout",
+  "Leads come in",
+  "Partner intro",
+  "Handoff note",
+  "Meeting booked",
+  "First win",
+] as const;
+
+/**
+ * Spokes for the landing wheel (~20° step, 18 labels → ~9 phrases in the right arc).
+ * Slot 0 = east (3 o'clock): "Site goes live".
+ */
+export const LANDING_BOT_ACTIVITY_RING_WHEEL: readonly string[] = [
+  "Site goes live",
+  "Fit check",
+  "First outreach",
+  "Follow-up",
+  "Inbox triage",
+  "Leads come in",
+  "Partner intro",
+  "Handoff note",
+  "Meeting booked",
+  "First win",
+  "Send approval",
+  "Meeting prep",
+  "Ad refresh",
+  "Social post",
+  "Pipeline review",
+  "Night shift",
+] as const;
+
+/** Repeat base wheel labels for a tighter angular step (2× → 32 spokes ~11.25°). */
+export function wheelRingDense<T extends string>(
+  base: readonly T[],
+  repeats = 2,
+): readonly T[] {
+  const out: T[] = [];
+  for (let i = 0; i < repeats; i++) {
+    out.push(...base);
+  }
+  return out;
+}
+
+export const LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE = wheelRingDense(
+  LANDING_BOT_ACTIVITY_RING_WHEEL,
+  2,
+);
+
+/**
+ * Index of `label` in `ring`, scanning from `startHint` (wraps). Returns -1 if missing.
+ */
+export function ringIndexForAcquisitionLabel(
+  label: string,
+  ring: readonly string[],
+  startHint = 0,
+): number {
+  if (ring.length === 0) return -1;
+  for (let offset = 0; offset < ring.length; offset++) {
+    const i = (startHint + offset) % ring.length;
+    if (ring[i] === label) return i;
+  }
+  return -1;
+}
 
 export const LANDING_OPERATIONAL_FLOW_STEPS: readonly OperationalFlowStep[] = [
   {

@@ -2,9 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  LANDING_BOT_ACTIVITY_RING,
+  LANDING_BOT_ACTIVITY_RING_WHEEL,
+  LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE,
   LANDING_OPERATIONAL_FLOW_COPY,
   LANDING_OPERATIONAL_FLOW_STEPS,
   OPERATIONAL_FLOW_GRADIENTS,
+  ringIndexForAcquisitionLabel,
+  wheelRingDense,
 } from "./landing-operational-flow";
 
 test("landing operational flow has five steps with labels and plan copy", () => {
@@ -39,4 +44,42 @@ test("each operational flow step has three gradient stops", () => {
   assert.equal(OPERATIONAL_FLOW_GRADIENTS.b.length, 3);
   assert.equal(OPERATIONAL_FLOW_GRADIENTS.c.length, 3);
   assert.equal(OPERATIONAL_FLOW_GRADIENTS.d.length, 3);
+});
+
+test("dense wheel ring doubles base spokes", () => {
+  assert.equal(
+    LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE.length,
+    LANDING_BOT_ACTIVITY_RING_WHEEL.length * 2,
+  );
+  assert.deepEqual(
+    wheelRingDense(LANDING_BOT_ACTIVITY_RING_WHEEL, 2),
+    LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE,
+  );
+  assert.equal(LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE[0], "Site goes live");
+});
+
+test("activity ring has enough labels and includes all acquisition step labels", () => {
+  assert.ok(LANDING_BOT_ACTIVITY_RING.length >= 24);
+  assert.ok(LANDING_BOT_ACTIVITY_RING.length <= 36);
+  for (const step of LANDING_OPERATIONAL_FLOW_STEPS) {
+    assert.ok(
+      LANDING_BOT_ACTIVITY_RING.includes(step.label),
+      `ring should include ${step.label}`,
+    );
+  }
+});
+
+test("ringIndexForAcquisitionLabel finds indices and respects startHint", () => {
+  const ring = ["a", "b", "Site goes live", "c", "Site goes live"] as const;
+  assert.equal(ringIndexForAcquisitionLabel("Site goes live", ring), 2);
+  assert.equal(ringIndexForAcquisitionLabel("Site goes live", ring, 3), 4);
+  assert.equal(ringIndexForAcquisitionLabel("missing", ring), -1);
+  assert.equal(ringIndexForAcquisitionLabel("Site goes live", LANDING_BOT_ACTIVITY_RING), 0);
+});
+
+test("landing operational flow copy uses shortened lead", () => {
+  assert.equal(
+    LANDING_OPERATIONAL_FLOW_COPY.lead,
+    "BizOS stands up your public face. Founding bots run the playbook. You approve what goes out.",
+  );
 });

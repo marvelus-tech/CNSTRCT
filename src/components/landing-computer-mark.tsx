@@ -22,6 +22,9 @@ type LandingComputerMarkProps = {
    * Phosphor "bizOS" on this cutout's glass. Connectors orbit hub only.
    */
   crtTerminal?: boolean;
+  /** Acquisition typewriter line on the CRT (operating loop wheel). */
+  crtLine?: string;
+  crtShowCaret?: boolean;
 };
 
 /**
@@ -33,6 +36,8 @@ export function LandingComputerMark({
   className,
   screenStops,
   crtTerminal = false,
+  crtLine,
+  crtShowCaret = false,
 }: LandingComputerMarkProps) {
   const screenStyle = screenStops
     ? ({
@@ -66,6 +71,15 @@ export function LandingComputerMark({
           >
             bizOS
             <span className="hero-crt-terminal__cursor" />
+          </div>
+        ) : null}
+        {crtLine != null && crtLine.length > 0 ? (
+          <div
+            className={`hero-crt-terminal operational-flow-crt ${crtTerminalFace.className}`}
+            aria-hidden="true"
+          >
+            {crtLine}
+            {crtShowCaret ? <span className="hero-crt-terminal__cursor" /> : null}
           </div>
         ) : null}
       </div>
