@@ -2139,12 +2139,12 @@ h4 {
 .operational-flow-orbit__stage {
   position: relative;
   width: 100%;
-  min-height: 22.5rem;
+  min-height: 28rem;
   margin-inline: auto;
   --orbit-cx: 30%;
   --orbit-cy: 50%;
-  --orbit-rx: clamp(7.5rem, 34vw, 16.25rem);
-  --orbit-ry: clamp(6.75rem, 29vw, 13.75rem);
+  --orbit-rx: clamp(9.5rem, 44vw, 14.5rem);
+  --orbit-ry: clamp(8.25rem, 38vw, 12.5rem);
 }
 
 @media (min-width: 768px) {
@@ -2177,7 +2177,7 @@ h4 {
   top: var(--orbit-cy);
   transform: translate(-50%, -50%)
     translate(calc(var(--orbit-ux) * var(--orbit-rx)), calc(var(--orbit-uy) * var(--orbit-ry)));
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.04em;
   white-space: nowrap;
   color: var(--foreground);

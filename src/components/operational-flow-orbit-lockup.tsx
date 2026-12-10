@@ -37,6 +37,29 @@ function ringThetaForIndex(index: number, count: number): number {
   return start + (index / count) * arc;
 }
 
+function useMobileOrbitSparse(): boolean {
+  const [sparse, setSparse] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const sync = () => setSparse(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  return sparse;
+}
+
+function mobileRingIndices(ring: readonly string[], focalIndex: number): number[] {
+  const picked = new Set<number>();
+  for (let i = 0; i < ring.length; i++) {
+    if (i % 2 === 0) picked.add(i);
+  }
+  if (focalIndex >= 0) picked.add(focalIndex);
+  return [...picked].sort((a, b) => a - b);
+}
+
 export function OperationalFlowOrbitLockup({
   steps,
   ring = LANDING_BOT_ACTIVITY_RING,
@@ -67,8 +90,13 @@ export function OperationalFlowOrbitLockup({
   const activeStep = steps[stepIndex] ?? steps[0]!;
   const [stop0, stop1, stop2] = activeStep.gradientStops;
   const focalIndex = ringIndexForAcquisitionLabel(activeStep.label, ring);
+  const mobileSparse = useMobileOrbitSparse();
 
   const count = ring.length;
+  const displayIndices = useMemo(() => {
+    if (!mobileSparse) return ring.map((_, index) => index);
+    return mobileRingIndices(ring, focalIndex);
+  }, [ring, mobileSparse, focalIndex]);
 
   return (
     <div
@@ -87,6 +115,11 @@ export function OperationalFlowOrbitLockup({
       <span className="sr-only" aria-live="polite">
         {announcedLabel}
       </span>
+      <ul className="sr-only">
+        {ring.map((ringLabel, i) => (
+          <li key={`${i}-${ringLabel}`}>{ringLabel}</li>
+        ))}
+      </ul>
 
       <div className="operational-flow-orbit__stage" aria-hidden>
         <div className="operational-flow-orbit__hub">
@@ -96,19 +129,22 @@ export function OperationalFlowOrbitLockup({
           />
         </div>
 
-        {ring.map((ringLabel, index) => {
-          const theta = ringThetaForIndex(index, count);
-          const radiusScale = index % 2 === 0 ? 1 : 0.74;
+        {displayIndices.map((ringIndex, positionIndex) => {
+          const ringLabel = ring[ringIndex]!;
+          const theta = ringThetaForIndex(positionIndex, displayIndices.length);
+          const radiusScale = mobileSparse ? 1 : ringIndex % 2 === 0 ? 1 : 0.74;
           const { x: unitX, y: unitY } = positionOnEllipse(theta, radiusScale, radiusScale * 0.88);
-          const isFocal = index === focalIndex;
-          const distance = focalIndex >= 0 ? angularDistance(index, focalIndex, count) : count / 2;
+          const isFocal = ringIndex === focalIndex;
+          const distance =
+            focalIndex >= 0 ? angularDistance(ringIndex, focalIndex, count) : count / 2;
           const opacity = labelOpacity(distance, count, isFocal);
           const displayText =
             isFocal && visibleText.length > 0 && !reducedMotion ? visibleText : ringLabel;
 
           return (
             <span
-              key={`${index}-${ringLabel}`}
+              key={`${ringIndex}-${ringLabel}`}
+              data-orbit-tier={mobileSparse ? "sparse" : "full"}
               className={cn(
                 "operational-flow-orbit__label",
                 isFocal && "operational-flow-orbit__label--focal",
