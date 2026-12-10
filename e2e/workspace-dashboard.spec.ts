@@ -57,6 +57,16 @@ test.describe("workspace dashboard", () => {
     await expect(page.locator("#workspace-dashboard-stage-detail")).toContainText("Ledger entries and won deals");
   });
 
+  test("uses wider dashboard content width at 1920px viewport", async ({ page }) => {
+    const { businessId } = await provisionWorkspace(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("workspace-dashboard-panel")).toBeVisible({ timeout: 15_000 });
+
+    const panelWidth = await page.getByTestId("workspace-dashboard-panel").evaluate((el) => el.getBoundingClientRect().width);
+    expect(panelWidth).toBeGreaterThan(1100);
+  });
+
   test("icon rail lists dashboard first", async ({ page }) => {
     const { businessId } = await provisionWorkspace(page);
     await page.setViewportSize({ width: 390, height: 844 });
