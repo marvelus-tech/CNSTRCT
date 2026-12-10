@@ -2365,7 +2365,7 @@ h4 {
   /* Speaker line in SVG: y=28 within viewBox height 220 */
   --phone-speaker-y: 28;
   --phone-viewbox-h: 220;
-  --phone-screen-top: calc(var(--phone-speaker-y) / var(--phone-viewbox-h) * 100% + 0.85rem);
+  --phone-screen-top: calc(var(--phone-speaker-y) / var(--phone-viewbox-h) * 100% + 1.6rem);
   --phone-card-block: 4rem;
   --phone-row-gap: 0.45rem;
   --phone-row-step: calc(var(--phone-card-block) + var(--phone-row-gap));
