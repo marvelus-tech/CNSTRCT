@@ -3,9 +3,9 @@ export const LANDING_PHONE_VIEWBOX_W = 220;
 
 /**
  * Max viewBox height (desktop gap). Keep in sync with globals.css `--phone-crop-h` formula.
- * Max of desktop/mobile crops in globals.css (`--phone-crop-h` 268 / 256).
+ * Max crop in globals.css (`--phone-crop-h` 256 desktop / 242 mobile).
  */
-export const LANDING_PHONE_VIEWBOX_H = 268;
+export const LANDING_PHONE_VIEWBOX_H = 256;
 
 export const LANDING_PHONE_STACK_STAGGER_MS = 500;
 export const LANDING_PHONE_STACK_CYCLE_HOLD_MS = 4_000;

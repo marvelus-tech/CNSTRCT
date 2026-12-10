@@ -30,31 +30,43 @@ async function expectTitleInsidePhoneScreen(section: Locator, title: string) {
   expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(screenBox.y + screenBox.height + 1);
 }
 
-async function expectThirdNotificationInsideDevice(section: Locator) {
-  const device = section.locator(".landing-phone-band__phone-device");
-  const thirdCard = section.locator(".landing-phone-band__notification");
-  await expect(thirdCard).toHaveCount(3);
+async function expectThirdNotificationFullyVisible(section: Locator) {
+  const third = section.locator(".landing-phone-band__notification").nth(2);
+  await expect(third).toBeVisible();
 
-  const inset = await thirdCard.nth(2).evaluate((card) => {
+  const metrics = await third.evaluate((card) => {
     const inner = card.querySelector(".landing-phone-band__notification-inner") as HTMLElement | null;
-    const deviceEl = card.closest(".landing-phone-band__phone-device") as HTMLElement | null;
-    if (!inner || !deviceEl) return null;
+    const screen = card.closest(".landing-phone-band__phone-screen") as HTMLElement | null;
+    const device = card.closest(".landing-phone-band__phone-device") as HTMLElement | null;
+    const stack = card.closest(".landing-phone-band__stack--static") as HTMLElement | null;
+    if (!inner || !screen || !device) return null;
+
     const innerRect = inner.getBoundingClientRect();
-    const deviceRect = deviceEl.getBoundingClientRect();
+    const screenRect = screen.getBoundingClientRect();
+    const deviceRect = device.getBoundingClientRect();
+    const text = inner.querySelector(".landing-phone-band__notification-text") as HTMLElement | null;
+    const textRect = text?.getBoundingClientRect();
+
     return {
-      clearancePx: Math.round((deviceRect.bottom - innerRect.bottom) * 10) / 10,
+      stackOverflowPx: stack ? stack.scrollHeight - stack.clientHeight : 0,
+      screenClearancePx: Math.round((screenRect.bottom - innerRect.bottom) * 10) / 10,
+      deviceClearancePx: Math.round((deviceRect.bottom - innerRect.bottom) * 10) / 10,
+      bodyClearancePx: textRect
+        ? Math.round((screenRect.bottom - textRect.bottom) * 10) / 10
+        : null,
+      bodyClamped:
+        text !== null &&
+        (text.scrollHeight > text.clientHeight + 1 || text.offsetHeight < text.scrollHeight - 1),
     };
   });
 
-  expect(inset).toBeTruthy();
-  expect(inset!.clearancePx).toBeGreaterThanOrEqual(0);
-
-  const deviceBox = await device.boundingBox();
-  const thirdInnerBox = await thirdCard.nth(2).locator(".landing-phone-band__notification-inner").boundingBox();
-  expect(deviceBox).toBeTruthy();
-  expect(thirdInnerBox).toBeTruthy();
-  if (!deviceBox || !thirdInnerBox) return;
-  expect(thirdInnerBox.y + thirdInnerBox.height).toBeLessThanOrEqual(deviceBox.y + deviceBox.height + 1);
+  expect(metrics).toBeTruthy();
+  expect(metrics!.stackOverflowPx).toBeLessThanOrEqual(1);
+  expect(metrics!.screenClearancePx).toBeGreaterThanOrEqual(-1);
+  expect(metrics!.screenClearancePx).toBeLessThanOrEqual(10);
+  expect(metrics!.deviceClearancePx).toBeGreaterThanOrEqual(-1);
+  expect(metrics!.bodyClearancePx).toBeGreaterThanOrEqual(2);
+  expect(metrics!.bodyClamped).toBe(false);
 }
 
 test.describe("landing phone notifications band", () => {
@@ -88,7 +100,8 @@ test.describe("landing phone notifications band", () => {
       ]);
       expect(deviceBox?.height).toBeDefined();
       if (deviceBox?.height) {
-        expect(deviceBox.height).toBeGreaterThan(270);
+        expect(deviceBox.height).toBeGreaterThan(260);
+        expect(deviceBox.height).toBeLessThan(330);
       }
       if (panelBox && deviceBox) {
         expect(Math.abs(panelBox.y + panelBox.height - (deviceBox.y + deviceBox.height))).toBeLessThan(6);
@@ -132,7 +145,7 @@ test.describe("landing phone notifications band", () => {
       for (const title of NOTIFICATION_TITLES) {
         await expectTitleInsidePhoneScreen(section, title);
       }
-      await expectThirdNotificationInsideDevice(section);
+      await expectThirdNotificationFullyVisible(section);
     });
   }
 });

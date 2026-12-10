@@ -2373,16 +2373,12 @@ h4 {
   --phone-stack-height: 12.9rem;
   /* ~0.65× card row: ~42px at 17rem width (target band 40–56px) */
   --phone-speaker-gap: clamp(1.25rem, calc(var(--phone-card-block) * 0.65), 2.25rem);
-  /* Padding beyond --phone-card-block estimate (body 2-line static stack, inner padding) */
-  --phone-stack-slack: 3.15rem;
   --phone-chin-pad: 0.25rem;
-  /* stack 12.9 + slack + chin */
-  --phone-stack-pack: 16.3rem;
   /*
-   * Unitless viewBox height at 17rem width:
-   * speaker_y + viewBox_w * (gap + stack-pack) / 17rem → ~268 desktop, ~256 mobile.
+   * viewBox height from layout at 17rem width (static 3×2-line cards ~241px):
+   * H = (stack + gap + chin) / (1 - speaker_y/crop_h); solved → ~256 desktop / ~242 mobile.
    */
-  --phone-crop-h: 268;
+  --phone-crop-h: 256;
   --phone-screen-top: calc(
     var(--phone-speaker-y) / var(--phone-crop-h) * 100% + var(--phone-speaker-gap)
   );
@@ -2467,8 +2463,6 @@ h4 {
   justify-content: flex-start;
   gap: var(--phone-row-gap);
   width: 100%;
-  max-height: calc(var(--phone-stack-max-rows) * var(--phone-row-step));
-  overflow: hidden;
 }
 
 .landing-phone-band__notification {
@@ -2663,8 +2657,8 @@ h4 {
 @media (max-width: 767px) {
   .landing-phone-band__phone-device {
     --phone-speaker-gap: clamp(1.125rem, 3.5vw, 1.5rem);
-    /* 28 + 220 * (1.5rem + 16.3rem) / 17rem ≈ 256 */
-    --phone-crop-h: 256;
+    /* Tighter crop for mobile gap; fits ~241px static stack flush to screen chin */
+    --phone-crop-h: 242;
   }
 }
 
