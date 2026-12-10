@@ -25,13 +25,13 @@ export function WorkspaceBusinessIdentity({
       data-testid="workspace-business-identity"
       aria-labelledby={titleId}
     >
-      <div className="flex items-center gap-2.5 md:gap-3">
+      <div className="flex w-full min-w-0 items-center gap-2.5 md:gap-3">
         <BusinessHexMark
           className="workspace-business-identity__hex shrink-0"
           aria-hidden
           shapeClassName="workspace-business-identity__hex-path"
         />
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <h1
             id={titleId}
             className="workspace-business-identity__title min-w-0 truncate"
@@ -52,7 +52,7 @@ export function WorkspaceBusinessIdentity({
           </Link>
         </div>
       </div>
-      {metaSlot}
+      {metaSlot ? <div className="workspace-business-identity__meta w-full min-w-0">{metaSlot}</div> : null}
     </div>
   );
 }
