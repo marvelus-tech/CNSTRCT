@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { ClipboardList, Cog, MessageSquare, Pin, ScrollText, type LucideIcon } from "lucide-react";
+import { ClipboardList, Cog, Pin, ScrollText, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DeskPayload } from "@/lib/desk";
 import { opsTabBadge, settingsAttentionBadge } from "@/components/workspace/workspace-utils";
@@ -121,30 +121,6 @@ export function WorkspaceIconRail({
         );
       })}
     </div>
-  );
-}
-
-export function WorkspaceChatNavButton({
-  active,
-  onClick,
-  className,
-}: {
-  active: boolean;
-  onClick: () => void;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      className={cn("workspace-icon-tab workspace-nav-aux-btn", active && "workspace-nav-aux-btn--active", className)}
-      aria-label="Chat with Bizzie"
-      title="Chat"
-      aria-current={active ? "page" : undefined}
-      onClick={onClick}
-      data-testid="workspace-chat-nav-btn"
-    >
-      <MessageSquare className="size-5 shrink-0" aria-hidden />
-    </button>
   );
 }
 

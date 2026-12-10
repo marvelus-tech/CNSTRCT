@@ -1,10 +1,12 @@
-/** Workspace shell navigation: chat-primary with slim ops pill + settings cog. */
+/** Workspace shell navigation: slim ops pill + settings cog (ops stage default). */
 
 export type WorkspaceOpsTab = "tasks" | "pins" | "audit";
 
-export type WorkspaceView = "chat" | WorkspaceOpsTab | "settings";
+export type WorkspaceView = WorkspaceOpsTab | "settings";
 
 export type WorkspaceBotInfraTab = "computers" | "routines";
+
+export type ChatPanelSection = "thread" | WorkspaceBotInfraTab;
 
 export const OPS_TAB_ORDER: WorkspaceOpsTab[] = ["tasks", "pins", "audit"];
 
@@ -23,19 +25,20 @@ export const WORKSPACE_SETTINGS_TAB_ID = "workspace-ops-settings-tab";
 export const WORKSPACE_SETTINGS_PANEL_ID = "workspace-ops-settings-panel";
 
 export function parseWorkspaceDeepLink(hash: string, search: string): {
-  view: WorkspaceView;
-  botInfraTab: WorkspaceBotInfraTab | null;
+  view: WorkspaceView | null;
+  openChat: boolean;
+  chatSection: ChatPanelSection | null;
 } {
   const normalized = hash.replace(/^#/, "").toLowerCase();
   const panel = new URLSearchParams(search).get("panel");
+  let view: WorkspaceView | null = null;
   if (normalized === WORKSPACE_CONNECTIONS_HASH || normalized === WORKSPACE_SETTINGS_HASH) {
-    return { view: "settings", botInfraTab: null };
-  }
-  if (normalized === "tasks" || normalized === "pins" || normalized === "audit") {
-    return { view: normalized, botInfraTab: null };
+    view = "settings";
+  } else if (normalized === "tasks" || normalized === "pins" || normalized === "audit") {
+    view = normalized;
   }
   if (panel === "computers" || panel === "routines") {
-    return { view: "chat", botInfraTab: panel };
+    return { view, openChat: true, chatSection: panel };
   }
-  return { view: "chat", botInfraTab: null };
+  return { view, openChat: false, chatSection: null };
 }

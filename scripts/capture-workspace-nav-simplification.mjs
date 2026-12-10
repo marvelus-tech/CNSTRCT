@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
 
-const baseURL = process.env.HERO_BASE_URL ?? "http://127.0.0.1:3010";
+const baseURL = process.env.HERO_BASE_URL ?? "http://127.0.0.1:3011";
 const outDir =
   process.env.SCREENSHOT_DIR ??
   "/cursor/stores/bc-01a1d7b6-44b8-7dfe-b446-1122a48a0db0/media/workspace-nav-simplification";
@@ -31,18 +31,6 @@ async function provision(page) {
   return body.businessId;
 }
 
-async function capture(viewport, file) {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport });
-  await page.addInitScript(() => localStorage.setItem("cnstrct.workspace.topic-hint.v4", "1"));
-  const businessId = await provision(page);
-  await page.goto(`${baseURL}/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
-  await page.getByTestId("workspace-chat-composer").waitFor({ timeout: 60_000 });
-  await page.getByTestId("workspace-ops-toggle-cluster").waitFor({ timeout: 15_000 });
-  await page.screenshot({ path: `${outDir}/${file}`, fullPage: true });
-  await browser.close();
-}
-
 for (let i = 0; i < 30; i++) {
   try {
     const res = await fetch(`${baseURL}/api/auth/status`);
@@ -53,16 +41,31 @@ for (let i = 0; i < 30; i++) {
   await new Promise((r) => setTimeout(r, 1000));
 }
 
+const browser = await chromium.launch();
+
+async function capture(viewport, path, setup) {
+  const page = await browser.newPage({ viewport });
+  await page.addInitScript(() => localStorage.setItem("cnstrct.workspace.topic-hint.v4", "1"));
+  const businessId = await provision(page);
+  await page.goto(`${baseURL}/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
+  await page.getByTestId("workspace-settings-btn").waitFor({ timeout: 60_000 });
+  if (setup) await setup(page);
+  await page.screenshot({ path: `${outDir}/${path}`, fullPage: true });
+  await page.close();
+}
+
 await capture({ width: 1280, height: 900 }, "desktop-chat-default.png");
 await capture({ width: 390, height: 844 }, "mobile-chat-default.png");
 
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-await page.addInitScript(() => localStorage.setItem("cnstrct.workspace.topic-hint.v4", "1"));
-const businessId = await provision(page);
-await page.goto(`${baseURL}/workspace/${businessId}#settings`, { waitUntil: "domcontentloaded" });
-await page.getByText("Settings", { exact: true }).first().waitFor({ timeout: 60_000 });
-await page.screenshot({ path: `${outDir}/desktop-settings.png`, fullPage: true });
-await browser.close();
+await capture({ width: 1280, height: 900 }, "desktop-settings.png", async (page) => {
+  /* already on settings */
+});
 
+await capture({ width: 1280, height: 900 }, "desktop-chat-computers-tab.png", async (page) => {
+  await page.locator("#workspace-chat-fab").click();
+  await page.getByRole("tab", { name: "Computers" }).click();
+  await page.getByTestId("workspace-chat-section-tabs").waitFor();
+});
+
+await browser.close();
 console.log("saved screenshots to", outDir);

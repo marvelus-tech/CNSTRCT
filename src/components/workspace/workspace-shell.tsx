@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { BusinessKpiStrip } from "@/components/workspace/business-kpi-strip";
@@ -23,11 +23,7 @@ import { TasksPanel } from "@/components/workspace/panels/tasks-panel";
 import { WorkspaceLeadsSheet } from "@/components/workspace/workspace-leads-sheet";
 import type { WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
 import type { DeskPayload } from "@/lib/desk";
-import {
-  parseWorkspaceDeepLink,
-  type WorkspaceBotInfraTab,
-  type WorkspaceView,
-} from "@/components/workspace/workspace-nav";
+import { parseWorkspaceDeepLink, type ChatPanelSection, type WorkspaceView } from "@/components/workspace/workspace-nav";
 import { cn } from "@/lib/utils";
 
 function crewTrayExpanded(): boolean {
@@ -36,64 +32,14 @@ function crewTrayExpanded(): boolean {
   return trigger?.getAttribute("aria-expanded") === "true";
 }
 
-function chatPanelProps(
-  desk: DeskPayload,
-  agent: DeskPayload["agents"][number],
-  billing: WorkspaceBillingStatus | null,
-  text: string,
-  busy: boolean,
-  businessId: string,
-  showOrgoGate: boolean,
-  botInfraOpen: boolean,
-  botInfraTab: WorkspaceBotInfraTab,
-  handlers: {
-    onTextChange: (value: string) => void;
-    onSend: () => void;
-    onDecide: (
-      agentId: string,
-      approvalId: string,
-      decision: "allow" | "deny" | "edit",
-      draft?: Record<string, string>,
-    ) => void;
-    onBotInfraOpen: (tab?: WorkspaceBotInfraTab) => void;
-    onBotInfraTabChange: (tab: WorkspaceBotInfraTab) => void;
-    onBotInfraClose: () => void;
-    onQueueRoutine: (agentId: string, routineId: string) => void;
-    onRoutinesPausedChange: () => void;
-    drawerCloseSlot?: ReactNode;
-  },
-) {
-  return {
-    desk,
-    agent,
-    billing,
-    text,
-    busy,
-    businessId,
-    showOrgoGate,
-    botInfraOpen,
-    botInfraTab,
-    onTextChange: handlers.onTextChange,
-    onSend: handlers.onSend,
-    onDecide: handlers.onDecide,
-    onBotInfraOpen: handlers.onBotInfraOpen,
-    onBotInfraTabChange: handlers.onBotInfraTabChange,
-    onBotInfraClose: handlers.onBotInfraClose,
-    onQueueRoutine: handlers.onQueueRoutine,
-    onRoutinesPausedChange: handlers.onRoutinesPausedChange,
-    drawerCloseSlot: handlers.drawerCloseSlot,
-  };
-}
-
 export function WorkspaceShell({ businessId }: { businessId: string }) {
   const [desk, setDesk] = useState<DeskPayload | null>(null);
   const [billing, setBilling] = useState<WorkspaceBillingStatus | null>(null);
   const [error, setError] = useState("");
-  const [view, setView] = useState<WorkspaceView>("chat");
-  const [mobileChatOpen, setMobileChatOpen] = useState(false);
+  const [view, setView] = useState<WorkspaceView>("settings");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatSection, setChatSection] = useState<ChatPanelSection>("thread");
   const [leadsOpen, setLeadsOpen] = useState(false);
-  const [botInfraOpen, setBotInfraOpen] = useState(false);
-  const [botInfraTab, setBotInfraTab] = useState<WorkspaceBotInfraTab>("computers");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const chatFabRef = useRef<HTMLButtonElement>(null);
@@ -126,39 +72,36 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   useEffect(() => {
     if (typeof window === "undefined" || deepLinkApplied.current) return;
     deepLinkApplied.current = true;
-    const { view: linkedView, botInfraTab: linkedBotTab } = parseWorkspaceDeepLink(
+    const { view: linkedView, openChat, chatSection: linkedSection } = parseWorkspaceDeepLink(
       window.location.hash,
       window.location.search,
     );
-    setView(linkedView);
-    if (linkedBotTab) {
-      setBotInfraTab(linkedBotTab);
-      setBotInfraOpen(true);
-    }
+    if (linkedView) setView(linkedView);
+    if (openChat) setChatOpen(true);
+    if (linkedSection) setChatSection(linkedSection);
   }, []);
 
-  const closeMobileChat = useCallback(() => {
-    setMobileChatOpen(false);
+  const closeChat = useCallback(() => {
+    setChatOpen(false);
     requestAnimationFrame(() => chatFabRef.current?.focus());
   }, []);
 
-  const openMobileChat = useCallback(() => {
-    setMobileChatOpen(true);
+  const toggleChat = useCallback(() => {
+    setChatOpen((open) => !open);
   }, []);
 
   useEffect(() => {
-    if (!mobileChatOpen) return;
+    if (!chatOpen) return;
     requestAnimationFrame(() => chatCloseRef.current?.focus());
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       if (crewTrayExpanded()) return;
-      if (botInfraOpen) return;
       event.preventDefault();
-      closeMobileChat();
+      closeChat();
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [mobileChatOpen, closeMobileChat, botInfraOpen]);
+  }, [chatOpen, closeChat]);
 
   const agent = desk?.agents.find((item) => item.role === "orchestrator") ?? desk?.agents[0];
   const scout = desk?.agents.find((item) => item.role === "scout");
@@ -245,29 +188,11 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
   const sitePath = `/b/${desk.business.slug}`;
   const showOrgoGate = desk.provisioning != null && !desk.provisioning.orgoToolsReady;
-  const chatIsMain = view === "chat";
-  const mobileDrawerChatOpen = mobileChatOpen && !chatIsMain;
-  const scrollMode = chatIsMain ? "stage" : "page";
-
-  const chatHandlers = {
-    onTextChange: setText,
-    onSend: () => void send(),
-    onDecide: (agentId: string, approvalId: string, decision: "allow" | "deny" | "edit", draft?: Record<string, string>) =>
-      void decide(agentId, approvalId, decision, draft),
-    onBotInfraOpen: (tab?: WorkspaceBotInfraTab) => {
-      setBotInfraTab(tab ?? "computers");
-      setBotInfraOpen(true);
-    },
-    onBotInfraTabChange: setBotInfraTab,
-    onBotInfraClose: () => setBotInfraOpen(false),
-    onQueueRoutine: (agentId: string, routineId: string) => void runRoutine(agentId, routineId),
-    onRoutinesPausedChange: () => void reload(),
-  };
 
   return (
     <div
       className="workspace-shell flex min-h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom,0px)]"
-      data-workspace-scroll-mode={scrollMode}
+      data-workspace-scroll-mode="page"
     >
       <header className="z-10 shrink-0 space-y-3 bg-background/95 px-4 py-3 backdrop-blur md:px-8">
         <BusinessWorkspaceHeader
@@ -285,39 +210,14 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
           matcherName={matcher?.name}
         />
         <BusinessKpiStrip desk={desk} />
-        {showOrgoGate && view !== "chat" ? <WorkspaceOrgoGateBanner /> : null}
+        {showOrgoGate ? <div className="mt-3"><WorkspaceOrgoGateBanner /></div> : null}
       </header>
 
       <div className="workspace-stage min-h-0 flex-1" data-testid="workspace-stage">
         <div className="workspace-stage__bezel" data-workspace-ops-tab={view}>
           <div className="workspace-stage__surface">
             <main className="workspace-icon-frame__body flex min-h-0 flex-1 flex-col">
-              {chatIsMain ? (
-                <div className="workspace-chat-main-stage flex min-h-0 flex-1 flex-col md:min-h-[28rem]">
-                  <ChatPanel
-                    {...chatPanelProps(
-                      desk,
-                      agent,
-                      billing,
-                      text,
-                      busy,
-                      businessId,
-                      showOrgoGate,
-                      botInfraOpen,
-                      botInfraTab,
-                      chatHandlers,
-                    )}
-                  />
-                </div>
-              ) : null}
-
-              <div
-                className={cn(
-                  "workspace-icon-frame__ops",
-                  chatIsMain && "hidden",
-                )}
-                data-testid="workspace-ops-panel"
-              >
+              <div className="workspace-icon-frame__ops" data-testid="workspace-ops-panel">
                 {OPS_TAB_ORDER.map((tab) => (
                   <WorkspaceOpsTabPanel key={tab} tab={tab} activeView={view}>
                     {tab === "pins" ? (
@@ -353,63 +253,59 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
 
       <SiteFooter className="mt-auto shrink-0" />
 
-      {!chatIsMain ? (
-        <button
-          ref={chatFabRef}
-          type="button"
-          id={WORKSPACE_CHAT_FAB_ID}
-          className={cn("workspace-chat-fab md:hidden", mobileDrawerChatOpen && "workspace-chat-fab--drawer-open")}
-          aria-label="Chat with Bizzie"
-          title="Chat"
-          aria-expanded={mobileDrawerChatOpen}
-          aria-hidden={mobileDrawerChatOpen}
-          aria-controls={WORKSPACE_CHAT_PANEL_ID}
-          tabIndex={mobileDrawerChatOpen ? -1 : 0}
-          onClick={openMobileChat}
-        >
-          <WorkspaceChatFabVisual />
-        </button>
-      ) : null}
+      <button
+        ref={chatFabRef}
+        type="button"
+        id={WORKSPACE_CHAT_FAB_ID}
+        className={cn("workspace-chat-fab", chatOpen && "workspace-chat-fab--drawer-open")}
+        aria-label="Chat"
+        title="Chat"
+        aria-expanded={chatOpen}
+        aria-hidden={chatOpen}
+        aria-controls={WORKSPACE_CHAT_PANEL_ID}
+        tabIndex={chatOpen ? -1 : 0}
+        onClick={toggleChat}
+      >
+        <WorkspaceChatFabVisual />
+      </button>
 
       <aside
         id={WORKSPACE_CHAT_PANEL_ID}
         role="dialog"
         aria-label="Chat"
         aria-modal="true"
-        aria-hidden={!mobileDrawerChatOpen}
-        className={cn("workspace-chat-drawer md:hidden", mobileDrawerChatOpen && "workspace-chat-drawer--open")}
+        aria-hidden={!chatOpen}
+        className={cn("workspace-chat-drawer", chatOpen && "workspace-chat-drawer--open")}
       >
-        {mobileDrawerChatOpen ? (
-          <div className="workspace-chat-drawer__inner flex min-h-0 flex-1 flex-col">
-            <ChatPanel
-              {...chatPanelProps(
-                desk,
-                agent,
-                billing,
-                text,
-                busy,
-                businessId,
-                showOrgoGate,
-                botInfraOpen,
-                botInfraTab,
-                {
-                  ...chatHandlers,
-                  drawerCloseSlot: (
-                    <button
-                      ref={chatCloseRef}
-                      type="button"
-                      className="workspace-chat-drawer__close"
-                      aria-label="Close chat"
-                      onClick={closeMobileChat}
-                    >
-                      <X className="size-4 shrink-0" aria-hidden />
-                    </button>
-                  ),
-                },
-              )}
-            />
-          </div>
-        ) : null}
+        <div className="workspace-chat-drawer__inner flex min-h-0 flex-1 flex-col">
+          <ChatPanel
+            desk={desk}
+            agent={agent}
+            billing={billing}
+            text={text}
+            busy={busy}
+            businessId={businessId}
+            showOrgoGate={showOrgoGate}
+            section={chatSection}
+            onSectionChange={setChatSection}
+            onTextChange={setText}
+            onSend={() => void send()}
+            onDecide={(agentId, approvalId, decision, draft) => void decide(agentId, approvalId, decision, draft)}
+            onQueueRoutine={(agentId, routineId) => void runRoutine(agentId, routineId)}
+            onRoutinesPausedChange={() => void reload()}
+            drawerCloseSlot={
+              <button
+                ref={chatCloseRef}
+                type="button"
+                className="workspace-chat-drawer__close"
+                aria-label="Close chat"
+                onClick={closeChat}
+              >
+                <X className="size-4 shrink-0" aria-hidden />
+              </button>
+            }
+          />
+        </div>
       </aside>
 
       <WorkspaceLeadsSheet

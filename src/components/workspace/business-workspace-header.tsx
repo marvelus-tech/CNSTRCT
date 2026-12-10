@@ -4,11 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceBusinessIdentity } from "@/components/workspace/workspace-business-identity";
-import {
-  WorkspaceChatNavButton,
-  WorkspaceIconRail,
-  WorkspaceSettingsButton,
-} from "@/components/workspace/workspace-icon-rail";
+import { WorkspaceIconRail, WorkspaceSettingsButton } from "@/components/workspace/workspace-icon-rail";
 import { WorkspaceHeaderMeta } from "@/components/workspace/workspace-header-meta";
 import type { WorkspaceOpsTab, WorkspaceView } from "@/components/workspace/workspace-nav";
 
@@ -30,8 +26,6 @@ export function BusinessWorkspaceHeader({
   onViewChange,
   onOpenLeads,
 }: BusinessWorkspaceHeaderProps) {
-  const chatActive = activeView === "chat";
-
   return (
     <nav className="shrink-0 space-y-3" aria-label="Business workspace">
       <div className="workspace-header-wayfind">
@@ -61,11 +55,6 @@ export function BusinessWorkspaceHeader({
             activeView={activeView}
             onOpsTabChange={(tab: WorkspaceOpsTab) => onViewChange(tab)}
             desk={desk}
-          />
-          <WorkspaceChatNavButton
-            active={chatActive}
-            onClick={() => onViewChange("chat")}
-            className="hidden md:inline-flex"
           />
           <WorkspaceSettingsButton
             active={activeView === "settings"}

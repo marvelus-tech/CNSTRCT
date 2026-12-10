@@ -1,15 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { CalendarClock, Monitor } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceAgentTabs } from "@/components/workspace/workspace-agent-tabs";
 import { WorkspaceCrewRoster } from "@/components/workspace/workspace-crew-roster";
-import { WorkspaceBotInfraSheet } from "@/components/workspace/workspace-bot-infra-sheet";
+import { ComputersPanel } from "@/components/workspace/panels/computers-panel";
+import { RoutinesPanel } from "@/components/workspace/panels/routines-panel";
 import { ChatComposer, ChatRowView } from "@/components/workspace/chat";
 import { cn } from "@/lib/utils";
 import { computeWorkspaceUsage, type WorkspaceBillingStatus } from "@/components/workspace/workspace-utils";
-import type { WorkspaceBotInfraTab } from "@/components/workspace/workspace-nav";
+import type { ChatPanelSection } from "@/components/workspace/workspace-nav";
+
+const CHAT_SECTION_LABELS: Record<ChatPanelSection, string> = {
+  thread: "Messages",
+  computers: "Computers",
+  routines: "Routines",
+};
 
 export function ChatPanel({
   desk,
@@ -23,11 +30,8 @@ export function ChatPanel({
   drawerCloseSlot,
   showOrgoGate,
   businessId,
-  botInfraOpen,
-  botInfraTab,
-  onBotInfraOpen,
-  onBotInfraTabChange,
-  onBotInfraClose,
+  section,
+  onSectionChange,
   onQueueRoutine,
   onRoutinesPausedChange,
 }: {
@@ -47,11 +51,8 @@ export function ChatPanel({
   drawerCloseSlot?: ReactNode;
   showOrgoGate?: boolean;
   businessId: string;
-  botInfraOpen: boolean;
-  botInfraTab: WorkspaceBotInfraTab;
-  onBotInfraOpen: (tab?: WorkspaceBotInfraTab) => void;
-  onBotInfraTabChange: (tab: WorkspaceBotInfraTab) => void;
-  onBotInfraClose: () => void;
+  section: ChatPanelSection;
+  onSectionChange: (section: ChatPanelSection) => void;
   onQueueRoutine: (agentId: string, routineId: string) => void;
   onRoutinesPausedChange: () => void;
 }) {
@@ -60,6 +61,7 @@ export function ChatPanel({
   const crewRootRef = useRef<HTMLDivElement>(null);
   const crewToggleId = useId();
   const crewTrayId = `${crewToggleId}-tray`;
+  const sectionTabId = useId();
 
   const closeCrew = useCallback(() => {
     setCrewOpen(false);
@@ -83,39 +85,13 @@ export function ChatPanel({
     };
   }, [crewOpen, closeCrew]);
 
+  const sections: ChatPanelSection[] = ["thread", "computers", "routines"];
+
   return (
     <section className="workspace-chat-stage workspace-chat-panel relative flex min-h-0 flex-1 flex-col bg-transparent">
       <header className="workspace-chat-header relative shrink-0 border-b border-border px-4 pb-3 pt-4 md:pt-5">
         {drawerCloseSlot ? <div className="absolute right-3 top-3 z-10">{drawerCloseSlot}</div> : null}
-        <div className="mb-2 flex flex-wrap items-center gap-2 pr-10">
-          <button
-            type="button"
-            className="workspace-chat-toolbar-btn"
-            data-testid="workspace-bot-infra-open"
-            onClick={() => onBotInfraOpen("computers")}
-          >
-            <Monitor className="size-4 shrink-0" aria-hidden />
-            <span>Computers</span>
-          </button>
-          <button
-            type="button"
-            className="workspace-chat-toolbar-btn"
-            onClick={() => onBotInfraOpen("routines")}
-          >
-            <CalendarClock className="size-4 shrink-0" aria-hidden />
-            <span>Routines</span>
-          </button>
-          {showOrgoGate ? (
-            <button
-              type="button"
-              className="workspace-chat-toolbar-btn workspace-chat-toolbar-btn--attention"
-              onClick={() => onBotInfraOpen("computers")}
-            >
-              Computers connecting
-            </button>
-          ) : null}
-        </div>
-        <div ref={crewRootRef} className="workspace-chat-capsule">
+        <div ref={crewRootRef} className="workspace-chat-capsule pr-10">
           <WorkspaceAgentTabs
             desk={desk}
             orchestratorId={agent.id}
@@ -138,58 +114,106 @@ export function ChatPanel({
             <WorkspaceCrewRoster desk={desk} billing={billing} orchestratorId={agent.id} />
           </div>
         </div>
+        <div
+          role="tablist"
+          aria-label="Chat sections"
+          className="workspace-chat-section-tabs mt-3 flex gap-1 pr-10"
+          data-testid="workspace-chat-section-tabs"
+        >
+          {sections.map((item) => {
+            const selected = section === item;
+            return (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                id={`${sectionTabId}-${item}`}
+                aria-selected={selected}
+                data-testid={item === "computers" ? "workspace-chat-section-computers" : undefined}
+                className={cn(
+                  "workspace-chat-section-tab min-h-[36px] flex-1 rounded-full border px-2 py-1.5 text-xs font-medium",
+                  selected
+                    ? "border-foreground bg-foreground/10 text-foreground"
+                    : "border-border text-muted hover:text-foreground",
+                )}
+                onClick={() => onSectionChange(item)}
+              >
+                {CHAT_SECTION_LABELS[item]}
+              </button>
+            );
+          })}
+        </div>
+        {showOrgoGate && section === "thread" ? (
+          <p className="mt-2 pr-10 text-xs text-muted">
+            Agent computers are still connecting.{" "}
+            <button
+              type="button"
+              className="font-medium text-foreground underline-offset-2 hover:underline"
+              onClick={() => onSectionChange("computers")}
+            >
+              Open Computers
+            </button>
+          </p>
+        ) : null}
       </header>
-      <div className="workspace-chat-transcript min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3">
-        {desk.agents.flatMap((item) =>
-          item.rows
-            .filter((row) => row.kind === "card" && row.body.status === "pending")
-            .map((row) => (
-              <ChatRowView
-                key={row.id}
-                row={row}
-                desk={desk}
-                businessId={businessId}
-                agentName={item.name}
-                agentRole={item.role}
-                busy={busy}
-                onDecide={(id, decision, draft) => onDecide(item.id, id, decision, draft)}
-              />
-            )),
-        )}
-        {agent.rows
-          .filter((row) => !(row.kind === "card" && row.body.status === "pending"))
-          .map((row) => (
-            <ChatRowView
-              key={row.id}
-              row={row}
+
+      {section === "thread" ? (
+        <>
+          <div className="workspace-chat-transcript min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3">
+            {desk.agents.flatMap((item) =>
+              item.rows
+                .filter((row) => row.kind === "card" && row.body.status === "pending")
+                .map((row) => (
+                  <ChatRowView
+                    key={row.id}
+                    row={row}
+                    desk={desk}
+                    businessId={businessId}
+                    agentName={item.name}
+                    agentRole={item.role}
+                    busy={busy}
+                    onDecide={(id, decision, draft) => onDecide(item.id, id, decision, draft)}
+                  />
+                )),
+            )}
+            {agent.rows
+              .filter((row) => !(row.kind === "card" && row.body.status === "pending"))
+              .map((row) => (
+                <ChatRowView
+                  key={row.id}
+                  row={row}
+                  desk={desk}
+                  businessId={businessId}
+                  agentName={agent.name}
+                  agentRole={agent.role}
+                  busy={busy}
+                  onDecide={(id, decision, draft) => onDecide(agent.id, id, decision, draft)}
+                />
+              ))}
+          </div>
+          <ChatComposer
+            agentName={agent.name}
+            text={text}
+            busy={busy}
+            tokenCapReached={usage.tokenCapReached}
+            onTextChange={onTextChange}
+            onSend={onSend}
+          />
+        </>
+      ) : (
+        <div className="workspace-chat-infra-panel min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          {section === "computers" ? <ComputersPanel desk={desk} /> : null}
+          {section === "routines" ? (
+            <RoutinesPanel
               desk={desk}
               businessId={businessId}
-              agentName={agent.name}
-              agentRole={agent.role}
               busy={busy}
-              onDecide={(id, decision, draft) => onDecide(agent.id, id, decision, draft)}
+              onQueue={onQueueRoutine}
+              onRoutinesPausedChange={onRoutinesPausedChange}
             />
-          ))}
-      </div>
-      <ChatComposer
-        agentName={agent.name}
-        text={text}
-        busy={busy}
-        tokenCapReached={usage.tokenCapReached}
-        onTextChange={onTextChange}
-        onSend={onSend}
-      />
-      <WorkspaceBotInfraSheet
-        open={botInfraOpen}
-        tab={botInfraTab}
-        onTabChange={onBotInfraTabChange}
-        onClose={onBotInfraClose}
-        desk={desk}
-        businessId={businessId}
-        busy={busy}
-        onQueue={onQueueRoutine}
-        onRoutinesPausedChange={onRoutinesPausedChange}
-      />
+          ) : null}
+        </div>
+      )}
     </section>
   );
 }
