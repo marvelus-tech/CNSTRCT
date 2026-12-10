@@ -2171,6 +2171,20 @@ h4 {
   z-index: 1;
   pointer-events: none;
   overflow: visible;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
 }
 
 .operational-flow-wheel__hub {

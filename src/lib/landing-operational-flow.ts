@@ -82,6 +82,23 @@ export const LANDING_BOT_ACTIVITY_RING_WHEEL: readonly string[] = [
   "Night shift",
 ] as const;
 
+/** Repeat base wheel labels for a tighter angular step (2× → 32 spokes ~11.25°). */
+export function wheelRingDense<T extends string>(
+  base: readonly T[],
+  repeats = 2,
+): readonly T[] {
+  const out: T[] = [];
+  for (let i = 0; i < repeats; i++) {
+    out.push(...base);
+  }
+  return out;
+}
+
+export const LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE = wheelRingDense(
+  LANDING_BOT_ACTIVITY_RING_WHEEL,
+  2,
+);
+
 /**
  * Index of `label` in `ring`, scanning from `startHint` (wraps). Returns -1 if missing.
  */

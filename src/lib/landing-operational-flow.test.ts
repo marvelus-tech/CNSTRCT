@@ -3,10 +3,13 @@ import test from "node:test";
 
 import {
   LANDING_BOT_ACTIVITY_RING,
+  LANDING_BOT_ACTIVITY_RING_WHEEL,
+  LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE,
   LANDING_OPERATIONAL_FLOW_COPY,
   LANDING_OPERATIONAL_FLOW_STEPS,
   OPERATIONAL_FLOW_GRADIENTS,
   ringIndexForAcquisitionLabel,
+  wheelRingDense,
 } from "./landing-operational-flow";
 
 test("landing operational flow has five steps with labels and plan copy", () => {
@@ -41,6 +44,18 @@ test("each operational flow step has three gradient stops", () => {
   assert.equal(OPERATIONAL_FLOW_GRADIENTS.b.length, 3);
   assert.equal(OPERATIONAL_FLOW_GRADIENTS.c.length, 3);
   assert.equal(OPERATIONAL_FLOW_GRADIENTS.d.length, 3);
+});
+
+test("dense wheel ring doubles base spokes", () => {
+  assert.equal(
+    LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE.length,
+    LANDING_BOT_ACTIVITY_RING_WHEEL.length * 2,
+  );
+  assert.deepEqual(
+    wheelRingDense(LANDING_BOT_ACTIVITY_RING_WHEEL, 2),
+    LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE,
+  );
+  assert.equal(LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE[0], "Site goes live");
 });
 
 test("activity ring has enough labels and includes all acquisition step labels", () => {

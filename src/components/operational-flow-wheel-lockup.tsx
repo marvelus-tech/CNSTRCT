@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { LandingComputerMark } from "@/components/landing-computer-mark";
 import { useTypewriterCycle } from "@/hooks/use-typewriter-cycle";
 import type { OperationalFlowStep } from "@/lib/landing-operational-flow";
-import { LANDING_BOT_ACTIVITY_RING_WHEEL } from "@/lib/landing-operational-flow";
+import { LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE } from "@/lib/landing-operational-flow";
 import {
   spokeClearsBezel,
   spokeDisplayOpacity,
@@ -28,6 +28,7 @@ function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
     width: 1,
     height: 1,
     computerPx: COMPUTER_WIDTH_REM.desktop * 16,
+    mobile: false,
   });
 
   useEffect(() => {
@@ -43,6 +44,7 @@ function useStageMetrics(rootRef: RefObject<HTMLDivElement | null>) {
         width: Math.max(1, rect.width),
         height: Math.max(1, rect.height),
         computerPx,
+        mobile,
       });
     };
 
@@ -76,7 +78,7 @@ function readRotorDeg(el: HTMLDivElement): number {
 
 export function OperationalFlowWheelLockup({
   steps,
-  ring = LANDING_BOT_ACTIVITY_RING_WHEEL,
+  ring = LANDING_BOT_ACTIVITY_RING_WHEEL_DENSE,
 }: OperationalFlowWheelLockupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const spinFieldRef = useRef<HTMLDivElement>(null);
@@ -91,8 +93,9 @@ export function OperationalFlowWheelLockup({
   const count = ring.length;
 
   const wheel = useMemo(
-    () => wheelMetricsForStage(stage.width, stage.height, stage.computerPx),
-    [stage.width, stage.height, stage.computerPx],
+    () =>
+      wheelMetricsForStage(stage.width, stage.height, stage.computerPx, stage.mobile),
+    [stage.width, stage.height, stage.computerPx, stage.mobile],
   );
   const hubOrigin = `${wheel.cx}px ${wheel.cy}px`;
 

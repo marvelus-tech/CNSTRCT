@@ -1,23 +1,25 @@
 export const WHEEL_SPIN_PERIOD_S = 80;
 
-/** East air gap: first letter sits this far past the bezel (px). */
-export const WHEEL_EAST_AIR_PX = 56;
+export const WHEEL_EAST_AIR_PX_DESKTOP = 78;
+export const WHEEL_EAST_AIR_PX_MOBILE = 46;
 
 /** Half-width of the readable right arc from east (degrees). */
-export const WHEEL_VISIBLE_ARC_HALF_DEG = 55;
+export const WHEEL_VISIBLE_ARC_HALF_DEG = 58;
 
 export type WheelStageMetrics = {
   cx: number;
   cy: number;
   hubR: number;
   computerHalf: number;
+  eastAirPx: number;
 };
 
-/** Hub radius: tight east gap; steep spokes hide via `spokeClearsBezel`. */
-export function hubRadiusPx(
-  computerHalf: number,
-  airPx = WHEEL_EAST_AIR_PX,
-): number {
+export function wheelEastAirPx(mobile: boolean): number {
+  return mobile ? WHEEL_EAST_AIR_PX_MOBILE : WHEEL_EAST_AIR_PX_DESKTOP;
+}
+
+/** Hub radius: east air past bezel; steep spokes hide via `spokeClearsBezel`. */
+export function hubRadiusPx(computerHalf: number, airPx: number): number {
   return computerHalf + airPx;
 }
 
@@ -26,12 +28,14 @@ export function wheelMetricsForStage(
   width: number,
   height: number,
   computerWidthPx: number,
+  mobile = false,
 ): WheelStageMetrics {
   const cx = width * 0.14;
   const cy = height * 0.5;
   const computerHalf = computerWidthPx / 2;
-  const hubR = hubRadiusPx(computerHalf);
-  return { cx, cy, hubR, computerHalf };
+  const eastAirPx = wheelEastAirPx(mobile);
+  const hubR = hubRadiusPx(computerHalf, eastAirPx);
+  return { cx, cy, hubR, computerHalf, eastAirPx };
 }
 
 /** Spoke angle in degrees; slot 0 = 3 o'clock (east). */
@@ -57,7 +61,7 @@ export function spokeOnRightSide(worldDeg: number): boolean {
 }
 
 export function spokeEastGapPx(metrics: WheelStageMetrics): number {
-  return metrics.hubR - metrics.computerHalf;
+  return metrics.eastAirPx;
 }
 
 /** Anchor x of spoke inner edge must clear the computer's right edge. */
@@ -79,9 +83,11 @@ export function spokeDisplayOpacity(worldDeg: number, isFocal: boolean): number 
   if (r > 180) r = 360 - r;
   if (r > WHEEL_VISIBLE_ARC_HALF_DEG) return 0;
 
-  if (r <= 14) return 0.72;
-  if (r <= 30) return 0.48;
-  return 0.3;
+  if (r <= 10) return 0.78;
+  if (r <= 22) return 0.58;
+  if (r <= 36) return 0.4;
+  if (r <= 50) return 0.28;
+  return 0.2;
 }
 
 /** Index of the spoke whose world angle is closest to east (θ = 0°) for rotor angle `rotorDeg`. */
