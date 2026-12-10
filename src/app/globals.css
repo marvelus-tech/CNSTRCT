@@ -2594,6 +2594,7 @@ h4 {
   --workspace-inner-r: 0.625rem;
   --workspace-chat-drawer-w: 25rem;
   --workspace-chat-drawer-sliver: 2.5rem;
+  --workspace-chat-drawer-duration: 280ms;
   --workspace-chat-drawer-motion: 280ms ease-out;
 }
 
@@ -2793,13 +2794,18 @@ h4 {
   transform: translateX(100%);
   pointer-events: none;
   visibility: hidden;
-  transition: transform var(--workspace-chat-drawer-motion);
+  transition:
+    transform var(--workspace-chat-drawer-duration) ease-in,
+    visibility 0s linear var(--workspace-chat-drawer-duration);
 }
 
 .workspace-chat-drawer--open {
   transform: translateX(0);
   pointer-events: auto;
   visibility: visible;
+  transition:
+    transform var(--workspace-chat-drawer-motion),
+    visibility 0s;
 }
 
 .workspace-chat-drawer__inner {

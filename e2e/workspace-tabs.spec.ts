@@ -42,6 +42,14 @@ async function openChatDrawer(page: import("@playwright/test").Page) {
   await expect(page.locator("#workspace-chat-panel")).toHaveAttribute("aria-hidden", "false");
 }
 
+async function closeChatDrawer(page: import("@playwright/test").Page) {
+  const fab = page.locator("#workspace-chat-fab");
+  const drawer = page.locator("#workspace-chat-panel");
+  await page.getByRole("button", { name: "Close chat" }).click();
+  await expect(fab).toHaveAttribute("aria-expanded", "false");
+  await expect(drawer).toHaveCSS("visibility", "hidden", { timeout: 500 });
+}
+
 test.describe("workspace SI tabs", () => {
   test("header ops default to connections; chat drawer toggles", async ({ page }) => {
     const { businessId, businessName } = await provisionWorkspace(page);
@@ -91,8 +99,7 @@ test.describe("workspace SI tabs", () => {
     await page.getByTestId("workspace-chat-send").click();
     await expect(page.getByText("Hello from e2e")).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole("button", { name: "Close chat" }).click();
-    await expect(page.locator("#workspace-chat-fab")).toHaveAttribute("aria-expanded", "false");
+    await closeChatDrawer(page);
 
     await page.getByRole("tab", { name: "Pins", exact: true }).click();
     await expect(page.getByText("Pins your crew maintains")).toBeVisible();
@@ -113,6 +120,7 @@ test.describe("workspace SI tabs", () => {
     await openChatDrawer(page);
     await expect(page.getByText("Hello from e2e")).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(page.locator("#workspace-chat-panel")).toHaveCSS("visibility", "hidden", { timeout: 500 });
     await expect(page.locator("#workspace-chat-fab")).toBeFocused({ timeout: 5_000 });
   });
 
