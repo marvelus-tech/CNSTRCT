@@ -12,6 +12,10 @@ import type {
   ComposioConnectionAttemptStatus,
   ComposioSessionRow,
   Lead,
+  LeadStage,
+  PipelineSummary,
+  RevenueLedgerEntry,
+  RevenueLedgerSource,
   PendingState,
   Profile,
   Routine,
@@ -864,33 +868,247 @@ export async function clearPending(agentId: string) {
   await (await db()).prepare("DELETE FROM pending_turns WHERE agent_id = ?").run(agentId);
 }
 
-export async function insertLead(input: Omit<Lead, "id" | "createdAt">): Promise<Lead> {
-  const lead: Lead = { ...input, id: newId("lead"), createdAt: Date.now() };
+const LEAD_STAGES = new Set<LeadStage>(["new", "qualified", "open", "won", "lost"]);
+const OPEN_PIPELINE_STAGES = new Set<LeadStage>(["new", "qualified", "open"]);
+
+function rowToLead(record: Record<string, unknown>): Lead {
+  const rawStage = String(record.stage ?? "new");
+  const stage = LEAD_STAGES.has(rawStage as LeadStage) ? (rawStage as LeadStage) : "new";
+  const dealRaw = record.deal_value_cents;
+  return {
+    id: String(record.id),
+    businessId: String(record.business_id),
+    name: String(record.name),
+    phone: String(record.phone),
+    address: String(record.address),
+    service: String(record.service),
+    source: String(record.source),
+    createdAt: Number(record.created_at),
+    stage,
+    dealValueCents: dealRaw == null || dealRaw === "" ? null : Number(dealRaw),
+    currency: String(record.currency ?? "USD"),
+    stageUpdatedAt: Number(record.stage_updated_at ?? record.created_at ?? 0),
+    wonAt: record.won_at == null || record.won_at === "" ? null : Number(record.won_at),
+  };
+}
+
+export async function insertLead(
+  input: Omit<Lead, "id" | "createdAt" | "stage" | "dealValueCents" | "currency" | "stageUpdatedAt" | "wonAt"> &
+    Partial<Pick<Lead, "stage" | "dealValueCents" | "currency" | "stageUpdatedAt" | "wonAt">>,
+): Promise<Lead> {
+  const now = Date.now();
+  const lead: Lead = {
+    stage: input.stage ?? "new",
+    dealValueCents: input.dealValueCents ?? null,
+    currency: input.currency ?? "USD",
+    stageUpdatedAt: input.stageUpdatedAt ?? now,
+    wonAt: input.wonAt ?? null,
+    ...input,
+    id: newId("lead"),
+    createdAt: now,
+  };
   await (await db())
     .prepare(
-      "INSERT INTO leads (id, business_id, name, phone, address, service, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      `INSERT INTO leads (
+        id, business_id, name, phone, address, service, source, created_at,
+        stage, deal_value_cents, currency, stage_updated_at, won_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(lead.id, lead.businessId, lead.name, lead.phone, lead.address, lead.service, lead.source, lead.createdAt);
+    .run(
+      lead.id,
+      lead.businessId,
+      lead.name,
+      lead.phone,
+      lead.address,
+      lead.service,
+      lead.source,
+      lead.createdAt,
+      lead.stage,
+      lead.dealValueCents,
+      lead.currency,
+      lead.stageUpdatedAt,
+      lead.wonAt,
+    );
   return lead;
+}
+
+export async function getLead(businessId: string, leadId: string): Promise<Lead | null> {
+  const row = asRecord(
+    await (await db()).prepare("SELECT * FROM leads WHERE business_id = ? AND id = ?").get(businessId, leadId),
+  );
+  if (!row) return null;
+  return rowToLead(row);
+}
+
+export async function findLeadByName(businessId: string, name: string): Promise<Lead | null> {
+  const needle = name.trim().toLowerCase();
+  if (!needle) return null;
+  const leads = await listLeads(businessId);
+  return leads.find((lead) => lead.name.toLowerCase() === needle) ?? leads.find((lead) => lead.name.toLowerCase().includes(needle)) ?? null;
 }
 
 export async function listLeads(businessId: string): Promise<Lead[]> {
   return await (await (await db())
     .prepare("SELECT * FROM leads WHERE business_id = ? ORDER BY created_at DESC")
     .all(businessId))
-    .map((row) => {
-      const record = asRecord(row)!;
-      return {
-        id: String(record.id),
-        businessId: String(record.business_id),
-        name: String(record.name),
-        phone: String(record.phone),
-        address: String(record.address),
-        service: String(record.service),
-        source: String(record.source),
-        createdAt: Number(record.created_at),
-      };
+    .map((row) => rowToLead(asRecord(row)!));
+}
+
+export type UpdateLeadPipelineInput = {
+  businessId: string;
+  leadId?: string;
+  leadName?: string;
+  stage?: LeadStage;
+  dealValueCents?: number | null;
+  currency?: string;
+  agentId?: string | null;
+};
+
+export type UpdateLeadPipelineResult =
+  | { ok: true; lead: Lead; ledgerRecorded: boolean; ledgerSkippedReason?: string }
+  | { ok: false; error: string };
+
+/** Apply pipeline fields; on stage won, append ledger once per lead (pipeline_won). */
+export async function updateLeadPipeline(input: UpdateLeadPipelineInput): Promise<UpdateLeadPipelineResult> {
+  if (input.stage != null && !LEAD_STAGES.has(input.stage)) {
+    return { ok: false, error: `Unknown stage ${input.stage}.` };
+  }
+  if (input.dealValueCents != null && (!Number.isFinite(input.dealValueCents) || input.dealValueCents < 0)) {
+    return { ok: false, error: "deal_value_cents must be a non-negative number." };
+  }
+  if (!input.leadId && !input.leadName?.trim()) {
+    return { ok: false, error: "Provide lead_id or lead_name." };
+  }
+  if (input.stage == null && input.dealValueCents === undefined && input.currency == null) {
+    return { ok: false, error: "Provide stage and/or deal_value_cents." };
+  }
+
+  const existing =
+    input.leadId != null
+      ? await getLead(input.businessId, input.leadId)
+      : await findLeadByName(input.businessId, input.leadName ?? "");
+  if (!existing) return { ok: false, error: "Lead not found." };
+
+  const now = Date.now();
+  const nextStage = input.stage ?? existing.stage;
+  const nextValue = input.dealValueCents !== undefined ? input.dealValueCents : existing.dealValueCents;
+  const nextCurrency = input.currency ?? existing.currency;
+  const nextWonAt = nextStage === "won" ? (existing.wonAt ?? now) : existing.wonAt;
+  const stageChanged = nextStage !== existing.stage;
+
+  await (await db())
+    .prepare(
+      `UPDATE leads SET stage = ?, deal_value_cents = ?, currency = ?, stage_updated_at = ?, won_at = ? WHERE id = ?`,
+    )
+    .run(
+      nextStage,
+      nextValue,
+      nextCurrency,
+      stageChanged || input.dealValueCents !== undefined ? now : existing.stageUpdatedAt,
+      nextWonAt,
+      existing.id,
+    );
+
+  const lead = (await getLead(input.businessId, existing.id))!;
+
+  let ledgerRecorded = false;
+  let ledgerSkippedReason: string | undefined;
+  if (nextStage === "won" && stageChanged) {
+    const ledger = await recordPipelineWonLedger({
+      businessId: input.businessId,
+      lead,
+      agentId: input.agentId ?? null,
     });
+    ledgerRecorded = ledger.recorded;
+    ledgerSkippedReason = ledger.skippedReason;
+  }
+
+  return { ok: true, lead, ledgerRecorded, ledgerSkippedReason };
+}
+
+async function recordPipelineWonLedger(input: {
+  businessId: string;
+  lead: Lead;
+  agentId: string | null;
+}): Promise<{ recorded: boolean; skippedReason?: string }> {
+  const amount = input.lead.dealValueCents;
+  if (amount == null || amount <= 0) {
+    return { recorded: false, skippedReason: "no_deal_value" };
+  }
+  const prior = asRecord(
+    await (await db())
+      .prepare(
+        "SELECT id FROM revenue_ledger WHERE business_id = ? AND source = ? AND ref_type = ? AND ref_id = ? LIMIT 1",
+      )
+      .get(input.businessId, "pipeline_won", "lead", input.lead.id),
+  );
+  if (prior) return { recorded: false, skippedReason: "already_recorded" };
+
+  const id = newId("rev");
+  const summary = `Won: ${input.lead.name} (${input.lead.service})`;
+  await (await db())
+    .prepare(
+      `INSERT INTO revenue_ledger (id, business_id, amount_cents, currency, source, ref_type, ref_id, summary, recorded_at, agent_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      id,
+      input.businessId,
+      amount,
+      input.lead.currency,
+      "pipeline_won",
+      "lead",
+      input.lead.id,
+      summary,
+      Date.now(),
+      input.agentId,
+    );
+  return { recorded: true };
+}
+
+function rowToLedger(record: Record<string, unknown>): RevenueLedgerEntry {
+  return {
+    id: String(record.id),
+    businessId: String(record.business_id),
+    amountCents: Number(record.amount_cents),
+    currency: String(record.currency),
+    source: String(record.source) as RevenueLedgerSource,
+    refType: String(record.ref_type),
+    refId: String(record.ref_id),
+    summary: String(record.summary),
+    recordedAt: Number(record.recorded_at),
+    agentId: record.agent_id == null || record.agent_id === "" ? null : String(record.agent_id),
+  };
+}
+
+export async function listRevenueLedger(businessId: string, limit = 20): Promise<RevenueLedgerEntry[]> {
+  return await (await (await db())
+    .prepare("SELECT * FROM revenue_ledger WHERE business_id = ? ORDER BY recorded_at DESC LIMIT ?")
+    .all(businessId, limit))
+    .map((row) => rowToLedger(asRecord(row)!));
+}
+
+export async function getPipelineSummary(businessId: string): Promise<PipelineSummary> {
+  const revenueRow = asRecord(
+    await (await db())
+      .prepare("SELECT COALESCE(SUM(amount_cents), 0) AS total, MIN(currency) AS currency FROM revenue_ledger WHERE business_id = ?")
+      .get(businessId),
+  );
+  const leads = await listLeads(businessId);
+  let openPipelineCents = 0;
+  let currency = revenueRow?.currency != null ? String(revenueRow.currency) : "USD";
+  for (const lead of leads) {
+    if (!OPEN_PIPELINE_STAGES.has(lead.stage)) continue;
+    if (lead.dealValueCents != null && lead.dealValueCents > 0) {
+      openPipelineCents += lead.dealValueCents;
+      if (!revenueRow?.currency) currency = lead.currency;
+    }
+  }
+  return {
+    revenueBookedCents: Number(revenueRow?.total ?? 0),
+    openPipelineCents,
+    currency,
+  };
 }
 
 export async function countRecentLeads(businessId: string, since: number) {
@@ -1234,6 +1452,7 @@ export async function deleteBusinessForUser(userId: string, businessId: string) 
     }
   }
   for (const sql of [
+    "DELETE FROM revenue_ledger WHERE business_id = ?",
     "DELETE FROM leads WHERE business_id = ?",
     "DELETE FROM tasks WHERE business_id = ?",
     "DELETE FROM audit_events WHERE business_id = ?",

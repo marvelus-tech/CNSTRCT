@@ -1,3 +1,5 @@
+import { migration010PipelineRevenue } from "./migrations/010_pipeline_revenue";
+
 /**
  * Append-only schema for the tables the store already uses.
  * Do not edit a version after it has shipped. Add the next number.
@@ -293,6 +295,7 @@ ALTER TABLE businesses ADD COLUMN schedule_timezone TEXT NOT NULL DEFAULT 'UTC';
 ALTER TABLE routines ADD COLUMN schedule_spec TEXT;
 `,
   },
+  migration010PipelineRevenue,
 ] as const;
 
 export const SCHEMA_MIGRATIONS_SQL = `
