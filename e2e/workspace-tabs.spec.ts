@@ -65,7 +65,9 @@ test.describe("workspace SI tabs", () => {
     await expect(businessIdentity).toContainText(businessName);
 
     const iconRail = page.getByTestId("workspace-ops-toggle-cluster");
-    await expect(iconRail.getByRole("tab")).toHaveCount(3);
+    await expect(iconRail.getByRole("tab")).toHaveCount(4);
+    await expect(iconRail).toHaveAttribute("data-active-index", "3");
+    await expect(page.getByTestId("workspace-settings-btn")).toHaveClass(/workspace-icon-tab--active/);
 
     await openChatDrawer(page);
 

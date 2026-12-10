@@ -4,9 +4,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { DeskPayload } from "@/lib/desk";
 import { WorkspaceBusinessIdentity } from "@/components/workspace/workspace-business-identity";
-import { WorkspaceIconRail, WorkspaceSettingsButton } from "@/components/workspace/workspace-icon-rail";
+import { WorkspaceIconRail } from "@/components/workspace/workspace-icon-rail";
 import { WorkspaceHeaderMeta } from "@/components/workspace/workspace-header-meta";
-import type { WorkspaceOpsTab, WorkspaceView } from "@/components/workspace/workspace-nav";
+import type { WorkspaceView } from "@/components/workspace/workspace-nav";
 
 export type BusinessWorkspaceHeaderProps = {
   businessName: string;
@@ -46,21 +46,8 @@ export function BusinessWorkspaceHeader({
           className="min-w-0 flex-1 shrink"
           metaSlot={<WorkspaceHeaderMeta desk={desk} onOpenLeads={onOpenLeads} />}
         />
-        <div
-          className="workspace-header-nav-cluster flex w-full min-w-0 shrink-0 items-center gap-2 justify-start sm:w-auto sm:justify-end"
-          role="tablist"
-          aria-label="Workspace modes"
-        >
-          <WorkspaceIconRail
-            activeView={activeView}
-            onOpsTabChange={(tab: WorkspaceOpsTab) => onViewChange(tab)}
-            desk={desk}
-          />
-          <WorkspaceSettingsButton
-            active={activeView === "settings"}
-            onClick={() => onViewChange("settings")}
-            desk={desk}
-          />
+        <div className="workspace-header-nav-cluster flex w-full min-w-0 shrink-0 items-center justify-start sm:w-auto sm:justify-end">
+          <WorkspaceIconRail activeView={activeView} onViewChange={onViewChange} desk={desk} />
         </div>
       </div>
     </nav>

@@ -10,6 +10,9 @@ export type ChatPanelSection = "thread" | WorkspaceBotInfraTab;
 
 export const OPS_TAB_ORDER: WorkspaceOpsTab[] = ["tasks", "pins", "audit"];
 
+/** Full ops pill order (tasks, pins, audit, settings cog). */
+export const WORKSPACE_NAV_ORDER: WorkspaceView[] = [...OPS_TAB_ORDER, "settings"];
+
 export const WORKSPACE_SETTINGS_HASH = "settings";
 export const WORKSPACE_CONNECTIONS_HASH = "connections";
 
@@ -23,6 +26,10 @@ export function workspaceOpsTabId(tab: WorkspaceOpsTab) {
 
 export const WORKSPACE_SETTINGS_TAB_ID = "workspace-ops-settings-tab";
 export const WORKSPACE_SETTINGS_PANEL_ID = "workspace-ops-settings-panel";
+
+export function workspaceNavTabId(view: WorkspaceView): string {
+  return view === "settings" ? WORKSPACE_SETTINGS_TAB_ID : workspaceOpsTabId(view);
+}
 
 export function parseWorkspaceDeepLink(hash: string, search: string): {
   view: WorkspaceView | null;
