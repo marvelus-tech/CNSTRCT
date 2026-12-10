@@ -110,6 +110,10 @@ export interface StoredMessage {
   createdAt: number;
 }
 
+export type LeadStage = "new" | "qualified" | "open" | "won" | "lost";
+
+export type RevenueLedgerSource = "pipeline_won" | "manual" | "stripe";
+
 export interface Lead {
   id: string;
   businessId: string;
@@ -119,6 +123,30 @@ export interface Lead {
   service: string;
   source: string;
   createdAt: number;
+  stage: LeadStage;
+  dealValueCents: number | null;
+  currency: string;
+  stageUpdatedAt: number;
+  wonAt: number | null;
+}
+
+export interface RevenueLedgerEntry {
+  id: string;
+  businessId: string;
+  amountCents: number;
+  currency: string;
+  source: RevenueLedgerSource;
+  refType: string;
+  refId: string;
+  summary: string;
+  recordedAt: number;
+  agentId: string | null;
+}
+
+export interface PipelineSummary {
+  revenueBookedCents: number;
+  openPipelineCents: number;
+  currency: string;
 }
 
 export interface Approval {

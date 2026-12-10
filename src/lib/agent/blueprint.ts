@@ -59,9 +59,9 @@ const SPEC_DAILY_9: RoutineScheduleSpec = { kind: "dailyAt", hour: 9, minute: 0 
 const COMPUTER = ["shell", "write_file", "read_file", "list_files", "screenshot"];
 
 /** Per-role tools beyond the shared platform registry. */
-export const ORCHESTRATOR_TOOL_EXTRAS = ["delegate", "list_leads"];
+export const ORCHESTRATOR_TOOL_EXTRAS = ["delegate", "list_leads", "update_lead_pipeline"];
 export const SCOUT_TOOL_EXTRAS = [...COMPUTER, "send_outreach"];
-export const MATCHER_TOOL_EXTRAS = ["list_leads", ...COMPUTER, "send_match"];
+export const MATCHER_TOOL_EXTRAS = ["list_leads", "update_lead_pipeline", ...COMPUTER, "send_match"];
 
 const ROLE_TOOL_EXTRAS: Record<AgentRole, readonly string[]> = {
   orchestrator: ORCHESTRATOR_TOOL_EXTRAS,
