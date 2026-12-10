@@ -15,8 +15,8 @@ import { LANDING_BOT_ACTIVITY_RING_WHEEL } from "./landing-operational-flow";
 describe("landing-wheel-math", () => {
   const N = LANDING_BOT_ACTIVITY_RING_WHEEL.length;
 
-  it("east air gap stays within 16–28px band", () => {
-    assert.ok(WHEEL_EAST_AIR_PX >= 16 && WHEEL_EAST_AIR_PX <= 28);
+  it("east air gap targets desktop fan spacing", () => {
+    assert.ok(WHEEL_EAST_AIR_PX >= 48 && WHEEL_EAST_AIR_PX <= 64);
     const half = 58;
     assert.equal(hubRadiusPx(half), half + WHEEL_EAST_AIR_PX);
   });
@@ -28,7 +28,7 @@ describe("landing-wheel-math", () => {
 
   it("steep spokes may fail bezel; east clears", () => {
     const m = wheelMetricsForStage(1152, 448, 116);
-    assert.ok(spokeEastGapPx(m) >= 16 && spokeEastGapPx(m) <= 28);
+    assert.ok(spokeEastGapPx(m) >= 48 && spokeEastGapPx(m) <= 64);
     assert.ok(spokeClearsBezel(0, m));
     assert.ok(!spokeClearsBezel(70, m));
   });

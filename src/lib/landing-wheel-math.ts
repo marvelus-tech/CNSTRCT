@@ -1,7 +1,7 @@
 export const WHEEL_SPIN_PERIOD_S = 80;
 
 /** East air gap: first letter sits this far past the bezel (px). */
-export const WHEEL_EAST_AIR_PX = 24;
+export const WHEEL_EAST_AIR_PX = 56;
 
 /** Half-width of the readable right arc from east (degrees). */
 export const WHEEL_VISIBLE_ARC_HALF_DEG = 55;
