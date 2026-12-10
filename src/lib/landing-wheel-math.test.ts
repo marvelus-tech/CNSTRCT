@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  focalMeridianX,
   labelTransform,
   opacityAtTheta,
   shortestAngularDistance,
   spinForFocalIndex,
   spinTowardTarget,
   thetaForIndex,
+  wheelMetricsForStage,
   WHEEL_TAU,
 } from "./landing-wheel-math";
 
@@ -56,6 +58,15 @@ describe("landing-wheel-math", () => {
     const target = spinForFocalIndex(10, N);
     const next = spinTowardTarget(current, target);
     assert.ok(Math.abs(next - target) < Math.PI);
+  });
+
+  it("mobile metrics keep focal meridian inside the visible clip band at 390px", () => {
+    const w = 390;
+    const h = 28 * 16;
+    const m = wheelMetricsForStage(w, h, true);
+    const focalX = focalMeridianX(m);
+    assert.ok(focalX > w * 0.3, `focal too far left: ${focalX}`);
+    assert.ok(focalX < w * 0.95, `focal off-screen right: ${focalX}`);
   });
 
   it("labelTransform snaps world rotation horizontal at focal meridian", () => {

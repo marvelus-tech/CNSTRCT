@@ -67,17 +67,30 @@ export type WheelStageMetrics = {
   ry: number;
 };
 
-/** Pixel geometry from measured viewport (matches plan defaults). */
+/** Pixel geometry from measured stage (desktop: large shallow arc; mobile: focal stays in clip). */
 export function wheelMetricsForStage(
   width: number,
   height: number,
   mobile: boolean,
 ): WheelStageMetrics {
-  const cx = width * (mobile ? 0.22 : 0.2);
+  if (mobile) {
+    const cx = width * 0.18;
+    const cy = height * 0.5;
+    // East meridian (focal) ≈ cx + rx must sit inside the clipped band (~28%–100% width).
+    const rx = width * 0.72;
+    const ry = height * 0.44;
+    return { cx, cy, rx, ry };
+  }
+  const cx = width * 0.2;
   const cy = height * 0.5;
-  const rx = width * (mobile ? 1.65 : 1.55);
-  const ry = height * (mobile ? 1.05 : 0.95);
+  const rx = width * 1.55;
+  const ry = height * 0.95;
   return { cx, cy, rx, ry };
+}
+
+/** Horizontal position of the focal meridian (θ = 0) for layout QA. */
+export function focalMeridianX(metrics: WheelStageMetrics): number {
+  return metrics.cx + metrics.rx;
 }
 
 /** ~120s per full revolution. */
