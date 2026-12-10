@@ -36,10 +36,18 @@ test.describe("landing phone notifications band", () => {
       await expect(section.getByTestId("phone-notification-outline")).toBeVisible();
       await expect(section.locator(".landing-phone-band__stack--live")).toBeVisible();
 
-      const deviceBox = await section.locator(".landing-phone-band__phone-device").boundingBox();
+      const panel = section.locator(".landing-phone-band__panel");
+      const device = section.locator(".landing-phone-band__phone-device");
+      const [panelBox, deviceBox] = await Promise.all([
+        panel.boundingBox(),
+        device.boundingBox(),
+      ]);
       expect(deviceBox?.height).toBeDefined();
       if (deviceBox?.height) {
         expect(deviceBox.height).toBeLessThan(320);
+      }
+      if (panelBox && deviceBox) {
+        expect(Math.abs(panelBox.y + panelBox.height - (deviceBox.y + deviceBox.height))).toBeLessThan(6);
       }
 
       const visibleBeforeWait = await countOpaqueNotifications(section);

@@ -2291,9 +2291,11 @@ h4 {
 .landing-phone-band__panel {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border-radius: clamp(1.5rem, 2.4vw, 2rem);
-  padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem);
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem) 0;
   color: rgba(255, 255, 255, 0.94);
   background: rgba(24, 26, 32, 0.22);
   box-shadow:
@@ -2304,16 +2306,23 @@ h4 {
 
 .landing-phone-band__layout {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: stretch;
   gap: 2.5rem;
   min-height: 22rem;
 }
 
+@media (max-width: 767px) {
+  .landing-phone-band__layout {
+    justify-content: space-between;
+  }
+}
+
 @media (min-width: 768px) {
   .landing-phone-band__layout {
     flex-direction: row;
-    align-items: center;
+    align-items: stretch;
     gap: clamp(1.5rem, 3vw, 2.5rem);
     min-height: 26rem;
   }
@@ -2321,10 +2330,12 @@ h4 {
   .landing-phone-band__copy {
     flex: 0 1 45%;
     max-width: 28rem;
+    align-self: center;
   }
 
   .landing-phone-band__stage-wrap {
     flex: 1 1 55%;
+    align-self: stretch;
   }
 }
 
@@ -2342,15 +2353,24 @@ h4 {
 
 .landing-phone-band__stage-wrap {
   display: flex;
+  flex: 1;
   justify-content: center;
-  align-items: center;
+  align-items: flex-end;
   width: 100%;
   min-height: 11rem;
   color: rgba(255, 255, 255, 0.88);
 }
 
 .landing-phone-band__phone-device {
+  /* Speaker line in SVG: y=28 within viewBox height 220 */
+  --phone-speaker-y: 28;
+  --phone-viewbox-h: 220;
   --phone-card-block: 4rem;
+  /* Status band below earpiece: ~1× notification row at 17rem / 272px device (76px measured) */
+  --phone-speaker-gap: calc(var(--phone-card-block) + 0.75rem);
+  --phone-screen-top: calc(
+    var(--phone-speaker-y) / var(--phone-viewbox-h) * 100% + var(--phone-speaker-gap)
+  );
   --phone-row-gap: 0.45rem;
   --phone-row-step: calc(var(--phone-card-block) + var(--phone-row-gap));
   --phone-stack-max-rows: 3;
@@ -2362,15 +2382,7 @@ h4 {
 }
 
 .landing-phone-band__phone-device-mask {
-  position: absolute;
-  z-index: 3;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 18%;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgba(24, 26, 32, 0.55));
-  opacity: 0.35;
+  display: none;
 }
 
 .landing-phone-band__phone {
@@ -2385,7 +2397,7 @@ h4 {
 .landing-phone-band__phone-screen {
   position: absolute;
   z-index: 1;
-  top: 16%;
+  top: var(--phone-screen-top);
   right: 6%;
   bottom: 4%;
   left: 6%;
@@ -2439,8 +2451,9 @@ h4 {
 .landing-phone-band__stack--static {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   gap: var(--phone-row-gap);
-  height: 100%;
+  width: 100%;
   max-height: calc(var(--phone-stack-max-rows) * var(--phone-row-step));
   overflow: hidden;
 }
