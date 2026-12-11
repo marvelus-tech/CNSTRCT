@@ -4,6 +4,7 @@ import { blueprintFor } from "./blueprint";
 import { dayZeroOpenerText } from "./day-zero-copy";
 import { queueRoutine } from "./scheduler";
 import { defaultFlipPack } from "../flip-pack";
+import { mirrorWorkspaceSeedsToOrgoComputer } from "./workspace-seeds-orgo";
 import { seedWorkspacePins } from "./workspace-seeds";
 
 export const DESK_BOOT_AUDIT_KIND = "desk.boot.v1";
@@ -37,10 +38,18 @@ export async function maybeBootDesk(
   const blueprint = blueprintFor(business.templateId);
   const flipPack =
     business.templateId === "marketplace-local-flip" ? defaultFlipPack(business.city) : undefined;
-  const pinPaths = seedWorkspacePins(
-    { templateId: business.templateId, city: business.city, businessName: business.name, flipPack },
-    agents,
-  );
+  const seedCtx = {
+    templateId: business.templateId,
+    city: business.city,
+    businessName: business.name,
+    flipPack,
+  };
+  const pinPaths = seedWorkspacePins(seedCtx, agents);
+  let orgoMirrored = 0;
+  if (business.orgoComputerId) {
+    const mirror = await mirrorWorkspaceSeedsToOrgoComputer(business.orgoComputerId, seedCtx);
+    orgoMirrored = mirror.mirrored;
+  }
 
   const orchestrator = agents.find((agent) => agent.role === "orchestrator");
   if (orchestrator) {
@@ -82,7 +91,7 @@ export async function maybeBootDesk(
     userId: business.userId,
     actor: "system",
     kind: DESK_BOOT_AUDIT_KIND,
-    summary: `Desk boot: ${pinPaths.length} pin file(s), ${routinesQueued} routine(s) queued.`,
+    summary: `Desk boot: ${pinPaths.length} pin file(s)${orgoMirrored ? ` (${orgoMirrored} on agent computer)` : ""}, ${routinesQueued} routine(s) queued.`,
     refId: business.templateId,
   });
 

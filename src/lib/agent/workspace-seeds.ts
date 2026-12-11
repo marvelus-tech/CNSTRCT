@@ -125,11 +125,17 @@ function isMatcherPinRel(rel: string) {
   return MATCHER_PIN_MARKERS.some((marker) => rel.includes(marker));
 }
 
-/** Write template starter files to specialist sandboxes (idempotent overwrite). */
-export function seedWorkspacePins(ctx: WorkspaceSeedContext, agents: Agent[]): string[] {
+/** Template pin markdown/json for one vertical (before agent split). */
+export function workspaceSeedDefinitions(ctx: WorkspaceSeedContext): { rel: string; content: string }[] {
   const writer = SEEDS[ctx.templateId];
   if (!writer) return [];
-  const seeds = writer(ctx);
+  return writer(ctx);
+}
+
+/** Write template starter files to specialist sandboxes (idempotent overwrite). */
+export function seedWorkspacePins(ctx: WorkspaceSeedContext, agents: Agent[]): string[] {
+  const seeds = workspaceSeedDefinitions(ctx);
+  if (!seeds.length) return [];
   const paths: string[] = [];
   const scout = scoutAgent(agents);
   const matcher = matcherAgent(agents);
