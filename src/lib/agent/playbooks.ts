@@ -104,7 +104,7 @@ export function marketplaceLocalFlipMatcherInstructions(ctx: PlaybookContext): s
 }
 
 export function marketplaceLocalFlipMatcherRoutinePrompt(): string {
-  return "Draft a relist title, price, and two negotiation message options from the latest scout note. Do not post or send.";
+  return "Draft a relist title, price, and two negotiation message options from the latest scout note. Repeat the photo shot list from notes/photo-shot-list.md in your draft so the owner knows what to shoot before anything goes live. Do not post or send.";
 }
 
 // --- marketplace-ship-flip ---

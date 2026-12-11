@@ -16,6 +16,7 @@ const CATALOG: Record<string, WorkspacePinCatalogEntry[]> = {
     { rel: "notes/edit-briefs.md", title: "Edit briefs", description: "Caption and QA briefs for each clip.", ownerRole: "matcher" },
   ],
   "marketplace-local-flip": [
+    { rel: "notes/flip-pack.json", title: "Flip rules", description: "Radius, city, and minimum margin Cole uses.", ownerRole: "scout" },
     { rel: "notes/saved-searches.md", title: "Saved searches", description: "Keywords and radius around your city.", ownerRole: "scout" },
     { rel: "notes/flip-math.md", title: "Flip math", description: "Ask, resale, pickup, and margin table.", ownerRole: "scout" },
     { rel: "notes/photo-shot-list.md", title: "Photo shot list", description: "What you shoot before anything goes live.", ownerRole: "scout" },
