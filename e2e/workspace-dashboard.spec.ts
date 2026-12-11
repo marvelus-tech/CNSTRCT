@@ -17,6 +17,16 @@ async function demoSignIn(page: import("@playwright/test").Page) {
   expect(response.ok()).toBeTruthy();
 }
 
+async function assertNoHorizontalPageOverflow(page: import("@playwright/test").Page) {
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+    scrollLeft: document.documentElement.scrollLeft,
+  }));
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+  expect(metrics.scrollLeft).toBe(0);
+}
+
 async function provisionWorkspace(page: import("@playwright/test").Page): Promise<{ businessId: string }> {
   await demoSignIn(page);
   const profileRes = await page.request.put("/api/profile", { data: profilePayload });
@@ -77,5 +87,13 @@ test.describe("workspace dashboard", () => {
     await expect(iconRail.getByRole("tab")).toHaveCount(5);
     await expect(iconRail).toHaveAttribute("data-active-index", "0");
     await expect(page.locator("#workspace-ops-dashboard-tab")).toHaveClass(/workspace-icon-tab--active/);
+  });
+
+  test("has no document horizontal overflow at mobile viewport", async ({ page }) => {
+    const { businessId } = await provisionWorkspace(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/workspace/${businessId}`, { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("workspace-dashboard-panel")).toBeVisible({ timeout: 15_000 });
+    await assertNoHorizontalPageOverflow(page);
   });
 });
