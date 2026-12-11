@@ -1,4 +1,5 @@
 import { migration010PipelineRevenue } from "./migrations/010_pipeline_revenue";
+import { migration011BetaWaitlist } from "./migrations/011_beta_waitlist";
 
 /**
  * Append-only schema for the tables the store already uses.
@@ -296,6 +297,7 @@ ALTER TABLE routines ADD COLUMN schedule_spec TEXT;
 `,
   },
   migration010PipelineRevenue,
+  migration011BetaWaitlist,
 ] as const;
 
 export const SCHEMA_MIGRATIONS_SQL = `

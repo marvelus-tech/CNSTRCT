@@ -22,7 +22,13 @@ Future native apps may add bearer tokens; not shipped yet (see `docs/ios-readine
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/session` | Current user + optional workspace snapshot. 401 if unsigned. |
-| PUT | `/api/profile` | Triage answers for the signed-in user. |
+| PUT | `/api/profile` | Triage answers for the signed-in user. Returns `403` with `code: beta_private` when private beta gating is on and the email is not allowlisted. |
+
+## Waitlist
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/api/waitlist` | Body `{ "email", "verticalInterest?", "sourcePage?" }`. Idempotent per email (`duplicate: true` on repeat). No auth. |
 
 ## Businesses
 

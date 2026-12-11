@@ -17,6 +17,9 @@ export function LandingSiteNav({ initialSignedIn }: { initialSignedIn: boolean }
           Cmd center
         </Link>
       )}
+      <Link href="/waitlist" className="text-muted">
+        Waitlist
+      </Link>
       <Link href="/triage" className="font-medium">
         Start a BIZ
       </Link>

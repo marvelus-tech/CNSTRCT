@@ -34,6 +34,8 @@ const TABLES = [
   "composio_sessions",
   "billing_usage",
   "revenue_ledger",
+  "waitlist_entries",
+  "beta_allowlist",
   "schema_migrations",
 ];
 
@@ -84,7 +86,7 @@ test("fresh sqlite migration seeds once and keeps a millisecond timestamp", asyn
   const seeded = await first.prepare("SELECT slug FROM businesses WHERE slug = ?").get("harbor-tradie-desk");
   assert.ok(seeded);
   const versions = await first.query("SELECT version FROM schema_migrations");
-  assert.equal(versions.length, 10);
+  assert.equal(versions.length, 11);
   const leadColumns = (await first.query("PRAGMA table_info(leads)")) as { name: string }[];
   assert.ok(leadColumns.some((column) => column.name === "stage"));
   assert.ok(leadColumns.some((column) => column.name === "deal_value_cents"));
@@ -93,7 +95,7 @@ test("fresh sqlite migration seeds once and keeps a millisecond timestamp", asyn
   const second = await openSqliteFile(file);
   const businesses = await second.query("SELECT id FROM businesses");
   assert.equal(businesses.length, 1);
-  assert.equal((await second.query("SELECT version FROM schema_migrations")).length, 10);
+  assert.equal((await second.query("SELECT version FROM schema_migrations")).length, 11);
   second.close();
 });
 

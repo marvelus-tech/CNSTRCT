@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { assertBetaConstructAccess, BETA_PRIVATE_CODE } from "@/lib/beta-access";
 import { constructionAccess } from "@/lib/billing/access";
 import { openDesk } from "@/lib/agent/provision";
 import { kickProvisioningAfterBusinessCreate, provisionSummary } from "@/lib/agent/provisioning";
@@ -15,6 +16,10 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const beta = await assertBetaConstructAccess(user);
+  if (!beta.ok) {
+    return NextResponse.json({ error: beta.error, code: beta.code ?? BETA_PRIVATE_CODE }, { status: 403 });
+  }
   const profile = await getProfile(user.id);
   if (!profile) return NextResponse.json({ error: "Answer the triage first." }, { status: 401 });
 

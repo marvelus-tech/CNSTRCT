@@ -30,6 +30,11 @@ export const CONTACT_TITLE = "BizOS contact us | Feedback, questions, and partne
 export const CONTACT_DESCRIPTION =
   "Reach the BizOS team with product feedback, setup questions, or partnership ideas. We read every note and reply when we can. Your details stay with us.";
 
+export const WAITLIST_TITLE = "BizOS waitlist | Private beta access for new owners";
+
+export const WAITLIST_DESCRIPTION =
+  "BizOS is in a private beta. Join the waitlist with your email to get early access to triage, construction, and your Cmd center founding team when invites go out.";
+
 export const CALLBACK_TITLE = "BizOS sign-in | Finish your email magic link today";
 
 export const CALLBACK_DESCRIPTION =
