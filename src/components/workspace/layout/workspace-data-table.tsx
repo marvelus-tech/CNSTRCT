@@ -47,7 +47,7 @@ export function WorkspaceDataTable({
   }
 
   return (
-    <div className={cn("overflow-x-auto", className)}>
+    <div className={cn("workspace-scroll-x", className)}>
       <table className="workspace-data-table">
         <thead>
           <tr>
@@ -99,7 +99,7 @@ export function WorkspaceDataTableGeneric<T>({
   }
 
   return (
-    <div className={cn("overflow-x-auto", className)}>
+    <div className={cn("workspace-scroll-x", className)}>
       <table className="workspace-data-table">
         <thead>
           <tr>
