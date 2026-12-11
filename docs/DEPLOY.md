@@ -41,6 +41,8 @@ You only need to do this once per Vercel team. After that, every push to `main` 
    | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL when using magic-link auth (public). |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (public). |
    | `SUPABASE_SERVICE_ROLE_KEY` | Optional server-only Supabase admin (future admin tasks; magic link uses anon + REST today). |
+   | `BETA_GATING_ENABLED` | Set `true` for private beta (gates new triage and construct). See [docs/beta-invites.md](./beta-invites.md). |
+   | `BETA_ALLOWLIST_EMAILS` | Optional comma-separated invite emails when gating is on. |
 
    Optional server-only names (empty in demo mode): `ORGO_API_KEY`, `TREG_TOKEN`, `TREG_ORG_ID`, `COMPOSIO_API_KEY`, `COMPOSIO_WEBHOOK_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` (product mail, post P06). No `NEXT_PUBLIC_` copies of provider secrets.
 

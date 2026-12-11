@@ -1468,3 +1468,69 @@ export async function deleteBusinessForUser(userId: string, businessId: string) 
   await (await db()).transaction(statements);
   return agents.map((agent) => agent.id);
 }
+
+function normalizeWaitlistEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export type WaitlistEntry = {
+  id: string;
+  email: string;
+  verticalInterest: string;
+  sourcePage: string;
+  createdAt: number;
+};
+
+export async function getWaitlistByEmail(email: string): Promise<WaitlistEntry | null> {
+  const normalized = normalizeWaitlistEmail(email);
+  const row = asRecord(
+    await (await db()).prepare("SELECT * FROM waitlist_entries WHERE email = ?").get(normalized),
+  );
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    email: String(row.email),
+    verticalInterest: String(row.vertical_interest ?? ""),
+    sourcePage: String(row.source_page ?? ""),
+    createdAt: Number(row.created_at),
+  };
+}
+
+export async function isOnWaitlist(email: string): Promise<boolean> {
+  return Boolean(await getWaitlistByEmail(email));
+}
+
+export type EnrollWaitlistResult =
+  | { ok: true; duplicate: false; entry: WaitlistEntry }
+  | { ok: true; duplicate: true; entry: WaitlistEntry };
+
+export async function enrollInWaitlist(input: {
+  email: string;
+  verticalInterest?: string;
+  sourcePage?: string;
+}): Promise<EnrollWaitlistResult> {
+  const email = normalizeWaitlistEmail(input.email);
+  const existing = await getWaitlistByEmail(email);
+  if (existing) {
+    return { ok: true, duplicate: true, entry: existing };
+  }
+  const entry: WaitlistEntry = {
+    id: newId("wl"),
+    email,
+    verticalInterest: (input.verticalInterest ?? "").trim(),
+    sourcePage: (input.sourcePage ?? "").trim(),
+    createdAt: Date.now(),
+  };
+  await (await db())
+    .prepare(
+      "INSERT INTO waitlist_entries (id, email, vertical_interest, source_page, created_at) VALUES (?, ?, ?, ?, ?)",
+    )
+    .run(entry.id, entry.email, entry.verticalInterest, entry.sourcePage, entry.createdAt);
+  return { ok: true, duplicate: false, entry };
+}
+
+export async function isBetaAllowlistedInDb(email: string): Promise<boolean> {
+  const normalized = normalizeWaitlistEmail(email);
+  const row = await (await db()).prepare("SELECT 1 FROM beta_allowlist WHERE email = ?").get(normalized);
+  return Boolean(row);
+}

@@ -74,11 +74,15 @@ export function LandingHero() {
         </div>
         <div className="hero-overlap-copy-stack w-full max-w-lg shrink-0">
           <p className="text-base font-normal leading-[1.55] text-muted sm:text-lg sm:leading-[1.6]">
-            Start a custom biz with AI working on your behalf from day one.
+            Start a custom biz with AI working on your behalf from day one. New builds are in a private beta while we
+            invite owners in waves.
           </p>
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button size="lg" asChild className={`hero-primary-cta ${heroCtaFace.className}`}>
               <Link href="/triage">Start a BIZ</Link>
+            </Button>
+            <Button size="lg" variant="outline" asChild className={heroCtaFace.className}>
+              <Link href="/waitlist">Join waitlist</Link>
             </Button>
           </div>
         </div>
