@@ -225,14 +225,7 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                 {OPS_TAB_ORDER.map((tab) => (
                   <WorkspaceOpsTabPanel key={tab} tab={tab} activeView={view}>
                     {tab === "pins" ? (
-                      <PinsPanel
-                        desk={desk}
-                        businessId={businessId}
-                        busy={busy}
-                        onReload={() => void reload()}
-                        onError={setError}
-                        onBusy={setBusy}
-                      />
+                      <PinsPanel desk={desk} businessId={businessId} />
                     ) : null}
                     {tab === "tasks" ? <TasksPanel desk={desk} /> : null}
                     {tab === "audit" ? <AuditPanel desk={desk} /> : null}

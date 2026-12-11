@@ -1,8 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useEffect } from "react";
 import type { DeskPayload } from "@/lib/desk";
 import type { FlipPackSettings } from "@/lib/flip-pack";
 import { pinsLatestMtime, pinsVisitedStorageKey } from "@/lib/workspace-pin-visit";
@@ -33,13 +31,9 @@ function markPinsVisited(businessId: string, pins: DeskPayload["pins"]) {
 type PinsPanelProps = {
   desk: DeskPayload;
   businessId: string;
-  busy: boolean;
-  onReload: () => void;
-  onError: (message: string) => void;
-  onBusy: (busy: boolean) => void;
 };
 
-export function PinsPanel({ desk, businessId, busy, onReload, onError, onBusy }: PinsPanelProps) {
+export function PinsPanel({ desk, businessId }: PinsPanelProps) {
   const isFlip = desk.business?.templateId === "marketplace-local-flip";
   const flipPack = desk.flipPack;
   const templateHint =
@@ -63,16 +57,7 @@ export function PinsPanel({ desk, businessId, busy, onReload, onError, onBusy }:
         <p className="-mt-2 text-sm text-muted">{templateHint}</p>
       ) : null}
 
-      {isFlip && flipPack ? (
-        <FlipRulesCard
-          businessId={businessId}
-          flipPack={flipPack}
-          busy={busy}
-          onBusy={onBusy}
-          onError={onError}
-          onSaved={onReload}
-        />
-      ) : null}
+      {isFlip && flipPack ? <FlipRulesReadOnly flipPack={flipPack} /> : null}
 
       {desk.pins.length === 0 ? (
         <WorkspaceSoftCard padded>
@@ -102,110 +87,27 @@ export function PinsPanel({ desk, businessId, busy, onReload, onError, onBusy }:
   );
 }
 
-function FlipRulesCard({
-  businessId,
-  flipPack,
-  busy,
-  onBusy,
-  onError,
-  onSaved,
-}: {
-  businessId: string;
-  flipPack: FlipPackSettings;
-  busy: boolean;
-  onBusy: (v: boolean) => void;
-  onError: (m: string) => void;
-  onSaved: () => void;
-}) {
-  const [radiusKm, setRadiusKm] = useState(String(flipPack.radiusKm));
-  const [minMarginPct, setMinMarginPct] = useState(String(flipPack.minMarginPct));
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    setRadiusKm(String(flipPack.radiusKm));
-    setMinMarginPct(String(flipPack.minMarginPct));
-  }, [flipPack]);
-
-  const save = useCallback(async () => {
-    onBusy(true);
-    setSaved(false);
-    const res = await fetch(`/api/businesses/${encodeURIComponent(businessId)}/flip-pack`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        radiusKm: Number(radiusKm),
-        minMarginPct: Number(minMarginPct),
-      }),
-    });
-    onBusy(false);
-    if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
-      onError(body.error ?? "Could not save flip rules.");
-      return;
-    }
-    setSaved(true);
-    onSaved();
-  }, [businessId, minMarginPct, onBusy, onError, onSaved, radiusKm]);
-
+function FlipRulesReadOnly({ flipPack }: { flipPack: FlipPackSettings }) {
   return (
-    <WorkspaceSoftCard
-      padded
-      className={cn(
-        "border-accent/35 bg-accent-soft/40",
-      )}
-    >
-      <h3 className="workspace-section-title text-sm">Your flip rules</h3>
+    <WorkspaceSoftCard padded className={cn("border-accent/35 bg-accent-soft/40")}>
+      <h3 className="workspace-section-title text-sm">Flip rules (read-only)</h3>
       <p className="mt-1 text-xs text-muted">
-        Cole uses these for searches and buy recommendations. You can change them anytime.
+        Cole maintains these on his computer. Ask Bizzie in chat if you want different radius or margin.
       </p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        <p className="text-sm text-muted sm:col-span-3">
-          City from your profile: <span className="font-medium text-foreground">{flipPack.city}</span>
-        </p>
-        <FormField
-          id="flip-radius"
-          label="Max drive (km)"
-          value={radiusKm}
-          onChange={setRadiusKm}
-          inputMode="numeric"
-        />
-        <FormField
-          id="flip-margin"
-          label="Minimum margin (%)"
-          value={minMarginPct}
-          onChange={setMinMarginPct}
-          inputMode="numeric"
-        />
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button type="button" disabled={busy} onClick={() => void save()}>
-          Save rules
-        </Button>
-        {saved ? <span className="text-xs text-muted">Saved.</span> : null}
-      </div>
+      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+        <div>
+          <dt className="text-xs text-muted">City</dt>
+          <dd className="font-medium">{flipPack.city}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted">Max drive</dt>
+          <dd className="font-medium">{flipPack.radiusKm} km</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted">Minimum margin</dt>
+          <dd className="font-medium">{flipPack.minMarginPct}%</dd>
+        </div>
+      </dl>
     </WorkspaceSoftCard>
-  );
-}
-
-function FormField({
-  id,
-  label,
-  value,
-  onChange,
-  inputMode,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  inputMode?: "numeric" | "text";
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="text-xs text-muted">
-        {label}
-      </label>
-      <Input id={id} className="mt-1" value={value} inputMode={inputMode} onChange={(e) => onChange(e.target.value)} />
-    </div>
   );
 }
