@@ -49,6 +49,7 @@ test("maybeBootDesk runs once for marketplace-local-flip", async () => {
   const assistant = rows.find((row) => row.kind === "message" && row.body.role === "assistant");
   assert.ok(assistant);
   assert.match(String(assistant?.body.text ?? ""), /first 15 minutes/i);
+  assert.match(String(assistant?.body.text ?? ""), /Routines tab/i);
 
   const again = await maybeBootDesk(desk.business.id, { previousStatus: "provisioning", newStatus: "ready" });
   assert.equal(again.action, "skipped");

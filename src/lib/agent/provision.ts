@@ -144,7 +144,7 @@ export async function provisionBlueprint(
     userId,
     actor: "owner",
     kind: "team.provisioned",
-    summary: `Provisioned ${agents.map((agent) => agent.name).join(", ")}. Routines are scheduled; first automatic runs after setup finishes and the routine timer runs.`,
+    summary: `Provisioned ${agents.map((agent) => agent.name).join(", ")}. Routines are scheduled; day-0 boot queues your morning brief when setup finishes.`,
   });
   return {
     business,
