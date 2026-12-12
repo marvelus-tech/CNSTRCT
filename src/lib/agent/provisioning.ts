@@ -4,6 +4,7 @@ import { provisionOrgoForBusiness } from "./provision-orgo";
 import { provisionTregForBusiness } from "./provision-treg";
 import { maybeBootDesk } from "./desk-boot";
 import { maybeNotifyDeskReady } from "../email";
+import { customerProvisionError } from "./provision-labels";
 import { mapProvisionProgress } from "./provision-progress";
 import { redactProvisioningError } from "./redact";
 import {
@@ -52,10 +53,14 @@ export async function provisionSummary(businessId: string) {
     nextAttemptAt: job.nextAttemptAt,
     lastError: job.lastError,
   }));
+  const failedJob = jobs.find((job) => job.status === "failed" && job.lastError);
+  const customerError = failedJob
+    ? customerProvisionError(failedJob.provider, failedJob.lastError)
+    : null;
   return {
     businessId,
     provisionStatus: business.provisionStatus,
-    provisionError: business.provisionError ?? null,
+    provisionError: customerError,
     jobs: jobPayload,
     progress: mapProvisionProgress(
       business.provisionStatus,

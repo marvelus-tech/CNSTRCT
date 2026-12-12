@@ -124,7 +124,10 @@ export function mapProvisionProgress(
     detail = "Everything is connected. Open the Cmd center to work with your team.";
   } else if (status === "failed" || status === "partial") {
     const failedSteps = steps.filter((step) => step.state === "failed");
-    if (failedSteps.length > 0) {
+    const orgoFailed = failedSteps.find((step) => step.id === "orgo");
+    if (orgoFailed?.subtitle?.includes("capacity")) {
+      detail = orgoFailed.subtitle;
+    } else if (failedSteps.length > 0) {
       detail = `We couldn't finish ${failedStepNames(steps)}. Try again.`;
     } else {
       detail = "Try again to finish background setup for this biz.";

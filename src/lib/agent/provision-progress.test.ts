@@ -44,6 +44,20 @@ test("failed orgo marks step failed", () => {
   assert.doesNotMatch(progress.steps[2]?.subtitle ?? "", /\bOrgo\b/);
 });
 
+test("orgo capacity failure uses launch-readiness detail on construct", () => {
+  const progress = mapProvisionProgress("failed", [
+    { provider: "composio", status: "succeeded" },
+    { provider: "treg", status: "succeeded" },
+    {
+      provider: "orgo",
+      status: "failed",
+      lastError: "Orgo POST /computers: Free includes 1 computer.",
+    },
+  ]);
+  assert.match(progress.detail, /capacity/i);
+  assert.doesNotMatch(progress.detail, /POST|\/computers/i);
+});
+
 test("partial status uses Almost there headline", () => {
   const progress = mapProvisionProgress("partial", [
     { provider: "composio", status: "succeeded" },
