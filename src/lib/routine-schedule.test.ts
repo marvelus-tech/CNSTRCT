@@ -6,6 +6,7 @@ import {
   formatNextRunLabel,
   isValidTimeZone,
   normalizeTimeZone,
+  routineScheduleSubline,
   wallTimeToUtc,
 } from "./routine-schedule";
 
@@ -31,4 +32,19 @@ test("computeNextRunAt interval spec", () => {
 test("formatNextRunLabel is non-empty for a future timestamp", () => {
   const label = formatNextRunLabel(Date.now() + 86_400_000, "Australia/Melbourne");
   assert.ok(label.length > 3);
+});
+
+test("routineScheduleSubline mentions external cron checker", () => {
+  const line = routineScheduleSubline(
+    {
+      scheduleLabel: "Weekdays at 8:00",
+      scheduleSpec: { kind: "weekdaysAt", hour: 8, minute: 0, weekdays: [1, 2, 3, 4, 5] },
+      intervalMs: 86_400_000,
+      nextRunAt: Date.now() + 3_600_000,
+      enabled: true,
+    },
+    "Australia/Melbourne",
+  );
+  assert.match(line, /15 minutes/i);
+  assert.match(line, /Weekdays at 8:00/);
 });

@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import type { DeskPayload } from "@/lib/desk";
-import { ROUTINES_CRON_HELPER, formatNextRunLabel } from "@/lib/routine-schedule";
+import { ROUTINES_CRON_HELPER, routineScheduleSubline } from "@/lib/routine-schedule";
 
 export function RoutinesPanel({
   desk,
@@ -56,9 +56,16 @@ export function RoutinesPanel({
                   {routine.name} <span className="text-muted">{item.name}</span>
                 </p>
                 <p className="text-xs text-muted">
-                  {routine.scheduleLabel}
-                  {routine.enabled ? "" : " · off"}
-                  {routine.nextRunAt ? ` · next ${formatNextRunLabel(routine.nextRunAt, timeZone)}` : ""}
+                  {routineScheduleSubline(
+                    {
+                      scheduleLabel: routine.scheduleLabel,
+                      scheduleSpec: routine.scheduleSpec ?? null,
+                      intervalMs: routine.intervalMs,
+                      nextRunAt: routine.nextRunAt,
+                      enabled: routine.enabled,
+                    },
+                    timeZone,
+                  )}
                 </p>
               </div>
               <Button

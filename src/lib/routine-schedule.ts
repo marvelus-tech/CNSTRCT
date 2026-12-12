@@ -156,3 +156,29 @@ export function formatNextRunLabel(nextRunAt: number | null, timeZone: string): 
     minute: "2-digit",
   });
 }
+
+type RoutineScheduleInput = {
+  scheduleLabel: string;
+  scheduleSpec: RoutineScheduleSpec | null;
+  intervalMs: number;
+  nextRunAt: number | null;
+  enabled: boolean;
+};
+
+/** Owner-facing one-liner: wall-clock intent, external cron checker, next run. */
+export function routineScheduleSubline(routine: RoutineScheduleInput, timeZone: string): string {
+  const spec = effectiveScheduleSpec(routine);
+  const tz = normalizeTimeZone(timeZone);
+  const parts: string[] = [];
+  if (spec.kind === "interval") {
+    parts.push(ROUTINE_SCHEDULE_HONEST_LABEL);
+  } else {
+    parts.push(`${routine.scheduleLabel} (${tz})`);
+  }
+  parts.push(ROUTINES_CRON_HELPER);
+  if (routine.enabled && routine.nextRunAt) {
+    parts.push(`Next ${formatNextRunLabel(routine.nextRunAt, tz)}`);
+  }
+  if (!routine.enabled) parts.push("Off");
+  return parts.join(" · ");
+}
