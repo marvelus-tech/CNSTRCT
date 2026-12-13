@@ -1983,6 +1983,48 @@ h4 {
   color: var(--muted);
 }
 
+.blog-article {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+
+.blog-article .lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.blog-article h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.blog-article p {
+  margin-top: 1rem;
+  color: var(--type-muted);
+}
+
+.blog-article ul,
+.blog-article ol {
+  margin-top: 1rem;
+  padding-left: 1.25rem;
+  color: var(--type-muted);
+}
+
+.blog-article li {
+  margin-top: 0.5rem;
+}
+
+.blog-article a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Landing FAQ — reference-style accordion */
 .landing-faq-intro {
   font-size: 0.875rem;

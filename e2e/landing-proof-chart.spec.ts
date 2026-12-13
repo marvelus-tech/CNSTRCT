@@ -1,16 +1,24 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("landing proof chart", () => {
+const PROOF_ARTICLE_PATH = "/blog/ai-default-new-business-growth-2026";
+
+test.describe("blog proof chart (relocated from landing)", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto(PROOF_ARTICLE_PATH, { waitUntil: "networkidle" });
   });
 
-  test("endpoint labels in SVG, no below-chart KPI row", async ({ page }) => {
+  test("homepage no longer shows proof section", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
     const section = page.locator(
       'section[aria-label="Enterprise AI adoption and business formation trends"]',
     );
+    await expect(section).toHaveCount(0);
+  });
+
+  test("endpoint labels in SVG, no below-chart KPI row", async ({ page }) => {
+    const section = page.locator('aside[aria-label="Enterprise AI adoption and business formation trends"]');
     await expect(section).toBeVisible();
 
     const chartSvg = section.locator("figure.proof-chart-figure svg");
@@ -63,7 +71,6 @@ test.describe("landing proof chart", () => {
       const byCy = circles
         .map((node) => Number(node.getAttribute("cy")))
         .sort((a, b) => a - b);
-      // Higher on chart = smaller cy: AI (89%) sits above BFS (5.7M) after visual Y headroom.
       const aiDotY = byCy[0]!;
       const bfsDotY = byCy[1]!;
 
@@ -100,9 +107,7 @@ test.describe("landing proof chart", () => {
   });
 
   test("stats share one visual column with three equal columns on mobile", async ({ page }) => {
-    const section = page.locator(
-      'section[aria-label="Enterprise AI adoption and business formation trends"]',
-    );
+    const section = page.locator('aside[aria-label="Enterprise AI adoption and business formation trends"]');
     const visual = section.locator(".proof-strip-visual");
     await expect(visual).toBeVisible();
 

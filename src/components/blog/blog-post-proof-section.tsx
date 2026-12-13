@@ -1,22 +1,21 @@
 import { LandingProofTrendChart } from "@/components/landing-proof-trend-chart";
-import { LandingSection } from "@/components/landing-section";
 import {
   LANDING_PROOF_SOURCES,
   LANDING_PROOF_STATS,
-  LANDING_PROOF_TITLE,
 } from "@/lib/landing-stats";
 
-export function LandingProofStrip() {
+/**
+ * Proof chart and survey tiles relocated from the marketing homepage into long-form blog content.
+ */
+export function BlogPostProofSection() {
   return (
-    <LandingSection
-      variant="plain"
+    <aside
       aria-label="Enterprise AI adoption and business formation trends"
-      className="[&>div]:max-w-3xl md:[&>div]:py-4"
+      className="my-12 rounded-2xl border border-border bg-muted/30 px-4 py-8 sm:px-6 md:px-8"
     >
       <div className="mx-auto max-w-3xl text-center">
-        <h2 className="landing-section-title text-pretty">{LANDING_PROOF_TITLE}</h2>
-
-        <div className="proof-strip-visual mt-10 sm:mt-12">
+        <p className="text-sm font-medium uppercase tracking-wide text-muted">By the numbers</p>
+        <div className="proof-strip-visual mt-8">
           <LandingProofTrendChart />
 
           <ul className="proof-strip-visual-stats mt-8 grid grid-cols-3 items-start gap-x-2 gap-y-6 text-left sm:gap-x-5 md:mt-14 md:gap-12">
@@ -29,9 +28,7 @@ export function LandingProofStrip() {
                   {stat.value}
                 </p>
                 <span className="h-px w-6 bg-accent/40 md:w-8" aria-hidden />
-                <p className="landing-section-lead text-xs leading-tight md:text-sm md:leading-snug">
-                  {stat.label}
-                </p>
+                <p className="text-xs leading-tight text-muted md:text-sm md:leading-snug">{stat.label}</p>
               </li>
             ))}
           </ul>
@@ -56,6 +53,6 @@ export function LandingProofStrip() {
           .
         </p>
       </div>
-    </LandingSection>
+    </aside>
   );
 }
