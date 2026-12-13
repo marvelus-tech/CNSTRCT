@@ -17,6 +17,10 @@ export function SiteFooter({ className }: SiteFooterProps) {
           <Link href="/contact" className="site-footer-inline-link">
             Contact us
           </Link>
+          <span aria-hidden> · </span>
+          <Link href="/blog" className="site-footer-inline-link">
+            Blog
+          </Link>
         </p>
         <p className="landing-fine-print">
           © {year} BizOS. All rights reserved.

@@ -8,7 +8,6 @@ import { LandingOperationalFlow } from "@/components/landing-operational-flow";
 import { LandingConnectors } from "@/components/landing-connectors";
 import { LandingFaq } from "@/components/landing-faq";
 import { LandingPricing } from "@/components/landing-pricing";
-import { LandingProofStrip } from "@/components/landing-proof-strip";
 import { LandingSiteNav } from "@/components/landing-site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
@@ -56,7 +55,7 @@ export default async function HomePage() {
       <div className="landing-first-screen flex flex-col max-md:min-h-svh">
         <header className="landing-site-header flex shrink-0 items-center justify-between px-4 py-4 sm:px-5 md:px-10">
           <Wordmark />
-          <LandingSiteNav initialSignedIn={Boolean(user)} />
+          <LandingSiteNav initialSignedIn={Boolean(user)} marketingHome />
         </header>
         <LandingHero />
       </div>
@@ -66,7 +65,6 @@ export default async function HomePage() {
         <LandingAlwaysOn />
         <LandingPhoneNotifications />
         <LandingOperationalFlow />
-        <LandingProofStrip />
         <LandingConnectors />
         <LandingPricing />
         <LandingFaq />

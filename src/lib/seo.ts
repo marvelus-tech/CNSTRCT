@@ -35,6 +35,11 @@ export const WAITLIST_TITLE = "BizOS waitlist | Private beta access for new owne
 export const WAITLIST_DESCRIPTION =
   "BizOS is in a private beta. Join the waitlist with your email to get early access to triage, construction, and your Cmd center founding team when invites go out.";
 
+export const BLOG_INDEX_TITLE = "BizOS blog | AI adoption and US new business growth";
+
+export const BLOG_INDEX_DESCRIPTION =
+  "BizOS blog on AI adoption for small businesses, new US business applications, revenue trends, and founding agents that provision your custom business workspace.";
+
 export const CALLBACK_TITLE = "BizOS sign-in | Finish your email magic link today";
 
 export const CALLBACK_DESCRIPTION =
