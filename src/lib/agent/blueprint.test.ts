@@ -25,12 +25,26 @@ test("specialists inherit PLATFORM_TOOLS plus role extras", async () => {
     assert.equal(orchestrator.includes(id), false);
   }
 
+  const { hydrateBlueprintTools } = await import("./blueprint");
   for (const blueprint of Object.values(BLUEPRINTS)) {
-    for (const role of blueprint.roles) {
-      const expected = toolsForRole(role.role);
+    const hydrated = hydrateBlueprintTools(blueprint);
+    for (const role of hydrated.roles) {
+      const expected = toolsForRole(role.role, blueprint.templateId);
       assert.deepEqual(role.tools, expected, `${blueprint.templateId} ${role.role} tools drifted from toolsForRole`);
     }
   }
+});
+
+test("flip and liquidation scouts include spend and web_search", async () => {
+  const { toolsForRole, SCOUT_SPEND_TEMPLATE_IDS } = await import("./blueprint");
+  for (const templateId of SCOUT_SPEND_TEMPLATE_IDS) {
+    const tools = toolsForRole("scout", templateId);
+    assert.ok(tools.includes("spend"), templateId);
+    assert.ok(tools.includes("web_search"), templateId);
+  }
+  const home = toolsForRole("scout", "home-services");
+  assert.equal(home.includes("spend"), false);
+  assert.ok(home.includes("web_search"));
 });
 
 test("orchestrator extras are delegate and list_leads", async () => {

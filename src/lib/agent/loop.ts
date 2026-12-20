@@ -42,6 +42,7 @@ import { runTool, toolSchemasFor } from "./tools";
 
 const queues = new Map<string, Promise<void>>();
 const MAX_STEPS = 8;
+export const PROACTIVE_SYNTHESIS_MAX_DEPTH = 1;
 const CONTEXT_ROW_LIMIT = 48;
 
 export function enqueue(agentId: string, trigger: Trigger) {
@@ -82,6 +83,16 @@ async function runTurn(agentId: string, trigger: Trigger) {
     if (paused) return;
   } else if (trigger.type === "user") {
     await appendRow(agentId, "message", { role: "user", text: trigger.text });
+  } else if (trigger.type === "proactive_synthesis") {
+    if (trigger.depth > PROACTIVE_SYNTHESIS_MAX_DEPTH) {
+      await appendRow(agentId, "notice", { tone: "info", text: "Skipped proactive synthesis (depth guard)." });
+      return;
+    }
+    if (agent.role !== "orchestrator") {
+      await appendRow(agentId, "notice", { tone: "info", text: "Proactive synthesis runs on Bizzie only." });
+      return;
+    }
+    await appendRow(agentId, "event", { event: "proactive-synthesis", text: trigger.specialistReport });
   } else if (trigger.type === "task") {
     const task = await getTask(trigger.taskId);
     if (!task || task.status === "cancelled" || task.status === "failed") {
@@ -173,6 +184,19 @@ async function processCalls(agentId: string, state: PendingState, trigger: Trigg
   while (state.calls.length) {
     const call = state.calls[0]!;
     const args = parseArgs(call.arguments);
+    if (trigger.type === "proactive_synthesis" && call.name === "delegate") {
+      await appendRow(agentId, "tool-result", {
+        tool: call.name,
+        callId: call.callId,
+        output: "Proactive synthesis cannot delegate again. Wait for the owner to reply.",
+        status: "denied",
+        summary: "Delegation blocked",
+        args,
+      });
+      await markTool(agentId, call.rowId, "denied");
+      state.calls.shift();
+      continue;
+    }
     const approval = state.approvalId ? await getApproval(state.approvalId) : null;
     const policy = await policyFor(agent.userId, call.name, {
       businessId: business.id,
@@ -347,7 +371,7 @@ async function settleSpecialist(agent: Agent, text: string) {
   if (!task) return;
   const report = text || `${agent.name} finished without a draft.`;
   await setTaskStatus(task.id, "reported", report);
-  await tellOrchestrator(agent.businessId, `${agent.name}: ${report}`);
+  await tellOrchestrator(agent.businessId, `${agent.name}: ${report}`, { synthesis: true });
   await recordAudit({
     businessId: agent.businessId,
     userId: agent.userId,
@@ -359,10 +383,28 @@ async function settleSpecialist(agent: Agent, text: string) {
   });
 }
 
-async function tellOrchestrator(businessId: string, text: string) {
+export function isSubstantiveSpecialistReport(text: string) {
+  const trimmed = text.trim();
+  if (trimmed.length < 40) return false;
+  if (/waiting for you to approve/i.test(trimmed)) return false;
+  return true;
+}
+
+async function tellOrchestrator(
+  businessId: string,
+  text: string,
+  opts?: { synthesis?: boolean },
+) {
   const orchestrator = (await listAgents(businessId)).find((agent) => agent.role === "orchestrator");
   if (!orchestrator) return;
   await appendRow(orchestrator.id, "notice", { tone: "info", text });
+  if (opts?.synthesis && isSubstantiveSpecialistReport(text)) {
+    await enqueue(orchestrator.id, {
+      type: "proactive_synthesis",
+      specialistReport: text,
+      depth: 0,
+    });
+  }
 }
 
 async function expirePending(agentId: string, state: PendingState) {
