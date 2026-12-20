@@ -7,19 +7,19 @@ import {
   type FlipPackSettings,
 } from "@/lib/flip-pack";
 
-export function readFlipPackForAgents(
+export async function readFlipPackForAgents(
   agents: { id: string; role: string }[],
   cityFallback: string,
-): FlipPackSettings | null {
+): Promise<FlipPackSettings | null> {
   const scout = agents.find((agent) => agent.role === "scout");
   if (!scout) return null;
   try {
-    return parseFlipPack(readSandboxFile(scout.id, FLIP_PACK_REL), cityFallback);
+    return parseFlipPack(await readSandboxFile(scout.id, FLIP_PACK_REL), cityFallback);
   } catch {
     return defaultFlipPack(cityFallback);
   }
 }
 
-export function writeFlipPackForScout(scoutAgentId: string, settings: FlipPackSettings) {
-  writeSandboxFile(scoutAgentId, FLIP_PACK_REL, flipPackJson(settings));
+export async function writeFlipPackForScout(scoutAgentId: string, settings: FlipPackSettings) {
+  await writeSandboxFile(scoutAgentId, FLIP_PACK_REL, flipPackJson(settings));
 }

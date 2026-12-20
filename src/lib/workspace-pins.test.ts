@@ -41,7 +41,7 @@ test("listWorkspacePins reads seeded scout files", async () => {
   await maybeBootDesk(desk.business.id, { previousStatus: "provisioning", newStatus: "ready" });
 
   const agents = desk.agents.map((a) => ({ id: a.id, role: a.role, name: a.name }));
-  const pins = listWorkspacePins(agents as never, "marketplace-local-flip");
+  const pins = await listWorkspacePins(agents as never, "marketplace-local-flip");
   assert.ok(pins.length >= 3);
   assert.ok(pins.some((pin) => pin.title === "Flip math"));
 });

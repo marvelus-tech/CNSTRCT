@@ -1,4 +1,5 @@
 import type { ModelInput, ModelResult } from "./contracts";
+import type { StoredMessage } from "../types";
 import { partnersForTemplate } from "./directory";
 import { TOKENS_PER_MOCK_TURN } from "./limits";
 import { systemPrompt } from "./prompts";
@@ -295,24 +296,121 @@ export function modelMode(): "mock" | "xai" | "openai" {
   return getModelProviderSummary().mode;
 }
 
-export async function callModel(input: ModelInput, schemas: unknown[]): Promise<ModelResult> {
-  const live = liveConfigured();
-  if (!live) return mockModel(input);
+function toolResultContent(row: StoredMessage) {
+  const status = String(row.body.status ?? "done");
+  const output = String(row.body.output ?? "");
+  return JSON.stringify({ status, output }).slice(0, 12_000);
+}
+
+/** OpenAI/xAI chat message array for a turn (exported for regression tests). */
+export function buildLiveChatMessages(input: ModelInput): Record<string, unknown>[] {
   const messages: Record<string, unknown>[] = [
     { role: "system", content: systemPrompt(input.agent, input.business, input.profile) },
   ];
-  for (const row of input.turnRows) {
-    if (row.kind === "message" && row.body.role === "user") messages.push({ role: "user", content: String(row.body.text ?? "") });
+  const rows = input.turnRows;
+  let index = 0;
+  while (index < rows.length) {
+    const row = rows[index]!;
+    if (row.kind === "message" && row.body.role === "user") {
+      messages.push({ role: "user", content: String(row.body.text ?? "") });
+      index += 1;
+      continue;
+    }
     if (row.kind === "message" && row.body.role === "assistant" && row.body.text) {
       messages.push({ role: "assistant", content: String(row.body.text) });
+      index += 1;
+      continue;
+    }
+    if (row.kind === "notice" && row.body.text) {
+      messages.push({ role: "user", content: `[Team update] ${String(row.body.text)}` });
+      index += 1;
+      continue;
+    }
+    if (row.kind === "event" && row.body.event === "task") {
+      messages.push({
+        role: "user",
+        content: String(
+          row.body.text ?? (input.trigger.type === "task" ? input.trigger.instruction : ""),
+        ),
+      });
+      index += 1;
+      continue;
+    }
+    if (row.kind === "event" && row.body.event === "routine-run" && input.trigger.type === "routine") {
+      messages.push({
+        role: "user",
+        content: `[Routine "${input.trigger.name}" is running now. Do this:]\n${input.trigger.prompt}`,
+      });
+      index += 1;
+      continue;
+    }
+    if (row.kind === "tool-call") {
+      const toolCalls: { id: string; type: "function"; function: { name: string; arguments: string } }[] = [];
+      while (index < rows.length && rows[index]?.kind === "tool-call") {
+        const callRow = rows[index]!;
+        const args =
+          callRow.body.args && typeof callRow.body.args === "object"
+            ? JSON.stringify(callRow.body.args)
+            : "{}";
+        toolCalls.push({
+          id: String(callRow.body.callId),
+          type: "function",
+          function: {
+            name: String(callRow.body.name),
+            arguments: args,
+          },
+        });
+        index += 1;
+      }
+      messages.push({ role: "assistant", content: null, tool_calls: toolCalls });
+      continue;
     }
     if (row.kind === "tool-result") {
-      messages.push({ role: "user", content: `Tool ${String(row.body.tool)} ${String(row.body.status)}: ${String(row.body.output ?? "")}` });
+      messages.push({
+        role: "tool",
+        tool_call_id: String(row.body.callId),
+        content: toolResultContent(row),
+      });
+      index += 1;
+      continue;
+    }
+    index += 1;
+  }
+  if (input.trigger.type === "task" && !rows.some((row) => row.kind === "event" && row.body.event === "task")) {
+    messages.push({ role: "user", content: input.trigger.instruction });
+  }
+  if (input.trigger.type === "routine" && !rows.some((row) => row.kind === "event" && row.body.event === "routine-run")) {
+    messages.push({
+      role: "user",
+      content: `[Routine "${input.trigger.name}" is running now. Do this:]\n${input.trigger.prompt}`,
+    });
+  }
+  return messages;
+}
+
+export function parseToolCalls(
+  toolCalls: { id: string; function?: { name?: string; arguments?: string } }[] | undefined,
+): { calls: ModelResult["calls"]; parseError: string | null } {
+  const calls: ModelResult["calls"] = [];
+  for (const call of toolCalls ?? []) {
+    const name = call.function?.name || "unknown";
+    const raw = call.function?.arguments ?? "{}";
+    try {
+      calls.push({ name, arguments: JSON.parse(raw) as Record<string, unknown> });
+    } catch {
+      return {
+        calls: [],
+        parseError: `The model returned invalid JSON for tool "${name}". Try again with valid arguments.`,
+      };
     }
   }
-  if (input.trigger.type === "routine") {
-    messages.push({ role: "user", content: `[Routine "${input.trigger.name}" is running now. Do this:]\n${input.trigger.prompt}` });
-  }
+  return { calls, parseError: null };
+}
+
+export async function callModel(input: ModelInput, schemas: unknown[]): Promise<ModelResult> {
+  const live = liveConfigured();
+  if (!live) return mockModel(input);
+  const messages = buildLiveChatMessages(input);
   const response = await fetch(`${live.base}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${live.key}`, "Content-Type": "application/json" },
@@ -325,13 +423,17 @@ export async function callModel(input: ModelInput, schemas: unknown[]): Promise<
     choices?: { message?: { content?: string; tool_calls?: { id: string; function?: { name?: string; arguments?: string } }[] } }[];
   };
   const message = json.choices?.[0]?.message;
-  const calls = (message?.tool_calls ?? []).map((call) => ({
-    name: call.function?.name || "unknown",
-    arguments: JSON.parse(call.function?.arguments || "{}") as Record<string, unknown>,
-  }));
+  const parsed = parseToolCalls(message?.tool_calls);
+  if (parsed.parseError) {
+    return {
+      text: parsed.parseError,
+      calls: [],
+      tokens: json.usage?.total_tokens || TOKENS_PER_MOCK_TURN,
+    };
+  }
   return {
     text: message?.content?.trim() || "",
-    calls,
+    calls: parsed.calls,
     tokens: json.usage?.total_tokens || TOKENS_PER_MOCK_TURN,
   };
 }

@@ -93,9 +93,9 @@ export async function loadDesk(userId: string, businessId?: string) {
     gmailApps: deskConnectionsBase.apps,
   };
   const scopeNote = business ? ownerIntegrationsScopeNote(integrationsCtx) : "";
-  const pins = business ? listWorkspacePins(agents, business.templateId) : [];
+  const pins = business ? await listWorkspacePins(agents, business.templateId) : [];
   const flipPack =
-    business?.templateId === "marketplace-local-flip" ? readFlipPackForAgents(agents, business.city) : null;
+    business?.templateId === "marketplace-local-flip" ? await readFlipPackForAgents(agents, business.city) : null;
   const deskConnections = {
     ...deskConnectionsBase,
     scopes: (["orchestrator", "scout", "matcher"] as const).map((role) => ({

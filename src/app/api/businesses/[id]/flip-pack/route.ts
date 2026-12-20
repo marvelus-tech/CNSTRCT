@@ -32,6 +32,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const agents = await listAgents(business.id);
   const scout = agents.find((agent) => agent.role === "scout");
   if (!scout) return NextResponse.json({ error: "Scout not found." }, { status: 404 });
-  writeFlipPackForScout(scout.id, settings);
+  await writeFlipPackForScout(scout.id, settings);
   return NextResponse.json({ ok: true, flipPack: settings });
 }

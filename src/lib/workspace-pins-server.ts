@@ -11,14 +11,14 @@ function excerpt(text: string) {
   return `${flat.slice(0, EXCERPT_LEN - 1)}…`;
 }
 
-export function listWorkspacePins(agents: Agent[], templateId: string): WorkspacePin[] {
+export async function listWorkspacePins(agents: Agent[], templateId: string): Promise<WorkspacePin[]> {
   const catalog = pinCatalogForTemplate(templateId);
   const pins: WorkspacePin[] = [];
   for (const entry of catalog) {
     const agent = agents.find((item) => item.role === entry.ownerRole);
     if (!agent) continue;
     try {
-      const content = readSandboxFile(agent.id, entry.rel);
+      const content = await readSandboxFile(agent.id, entry.rel);
       pins.push({
         path: entry.rel,
         title: entry.title,
@@ -28,7 +28,7 @@ export function listWorkspacePins(agents: Agent[], templateId: string): Workspac
         agentName: agent.name,
         content,
         excerpt: excerpt(content),
-        updatedAt: sandboxFileMtimeMs(agent.id, entry.rel),
+        updatedAt: await sandboxFileMtimeMs(agent.id, entry.rel),
       });
     } catch {
       // File not written yet (pre-boot or partial seed).

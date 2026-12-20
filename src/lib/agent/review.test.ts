@@ -56,7 +56,7 @@ test("approval buttons follow the textarea, and a dirty allow does not run", asy
   await assert.rejects(async () => await resolveApproval(user.id, String(card?.body.approvalId), "ship-it", undefined, mara.id), /not allowed/);
 });
 
-test("a new message to Bizzie expires the specialist approval before it can run", async () => {
+test("a new message to Bizzie does not cancel specialist approvals or running tasks", async () => {
   const { createUser, getApproval, listTasks, saveProfile } = await import("../store");
   const { openDesk } = await import("./provision");
   const { enqueue, resolveApproval } = await import("./loop");
@@ -71,12 +71,15 @@ test("a new message to Bizzie expires the specialist approval before it can run"
   await enqueue(bizzie.id, { type: "user", text: "Find tradies and draft outreach" });
   const card = (await listRows(mara.id)).find((row) => row.kind === "card" && row.body.status === "pending");
   const approvalId = String(card?.body.approvalId);
-  await enqueue(bizzie.id, { type: "user", text: "Stop that request" });
-  assert.equal((await getApproval(approvalId))?.status, "expired");
-  assert.equal((await listTasks(desk.business.id))[0]?.status, "cancelled");
+  await enqueue(bizzie.id, { type: "user", text: "Also focus on plumbers" });
+  assert.equal((await getApproval(approvalId))?.status, "pending");
+  const task = (await listTasks(desk.business.id))[0];
+  assert.ok(task);
+  assert.notEqual(task?.status, "cancelled");
   await resolveApproval(user.id, approvalId, "allow", undefined, mara.id);
-  assert.equal((await getApproval(approvalId))?.status, "expired");
-  assert.equal(readTerminal(mara.id).includes("cnstrct-search"), false);
+  assert.equal((await getApproval(approvalId))?.status, "allowed");
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.ok(readTerminal(mara.id).includes("cnstrct-search"));
 });
 
 test("commands reject chaining and interpreters, and a failed Orgo bash stays on Orgo", async () => {

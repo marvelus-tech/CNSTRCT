@@ -1534,3 +1534,92 @@ export async function isBetaAllowlistedInDb(email: string): Promise<boolean> {
   const row = await (await db()).prepare("SELECT 1 FROM beta_allowlist WHERE email = ?").get(normalized);
   return Boolean(row);
 }
+
+export type BusinessArtifactRow = {
+  path: string;
+  content: string;
+  metadata: Record<string, unknown>;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export async function getBusinessArtifact(businessId: string, path: string): Promise<BusinessArtifactRow | null> {
+  const row = asRecord(
+    await (await db()).prepare("SELECT * FROM business_artifacts WHERE business_id = ? AND path = ?").get(businessId, path),
+  );
+  if (!row) return null;
+  let metadata: Record<string, unknown> = {};
+  try {
+    metadata = JSON.parse(String(row.metadata ?? "{}")) as Record<string, unknown>;
+  } catch {
+    metadata = {};
+  }
+  return {
+    path: String(row.path),
+    content: String(row.content),
+    metadata,
+    createdAt: Number(row.created_at),
+    updatedAt: Number(row.updated_at),
+  };
+}
+
+export async function upsertBusinessArtifact(
+  businessId: string,
+  path: string,
+  content: string,
+  metadata: Record<string, unknown> = {},
+) {
+  const now = Date.now();
+  const existing = await getBusinessArtifact(businessId, path);
+  const metadataJson = JSON.stringify(metadata);
+  if (existing) {
+    await (await db())
+      .prepare("UPDATE business_artifacts SET content = ?, metadata = ?, updated_at = ? WHERE business_id = ? AND path = ?")
+      .run(content, metadataJson, now, businessId, path);
+    return;
+  }
+  await (await db())
+    .prepare(
+      "INSERT INTO business_artifacts (business_id, path, content, metadata, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+    )
+    .run(businessId, path, content, metadataJson, now, now);
+}
+
+export async function listBusinessArtifacts(businessId: string): Promise<BusinessArtifactRow[]> {
+  const rows = await (await db())
+    .prepare("SELECT * FROM business_artifacts WHERE business_id = ? ORDER BY path ASC")
+    .all(businessId);
+  return rows.map((raw) => {
+    const row = asRecord(raw)!;
+    let metadata: Record<string, unknown> = {};
+    try {
+      metadata = JSON.parse(String(row.metadata ?? "{}")) as Record<string, unknown>;
+    } catch {
+      metadata = {};
+    }
+    return {
+      path: String(row.path),
+      content: String(row.content),
+      metadata,
+      createdAt: Number(row.created_at),
+      updatedAt: Number(row.updated_at),
+    };
+  });
+}
+
+export async function deleteBusinessArtifact(businessId: string, path: string) {
+  await (await db()).prepare("DELETE FROM business_artifacts WHERE business_id = ? AND path = ?").run(businessId, path);
+}
+
+/** Bounded cross-turn context: newest rows strictly before `beforeSeq`. */
+export async function recentRowsBefore(agentId: string, beforeSeq: number, limit = 48): Promise<StoredMessage[]> {
+  if (limit <= 0 || beforeSeq <= 1) return [];
+  const rows = await (await db())
+    .prepare(
+      "SELECT * FROM messages WHERE agent_id = ? AND seq < ? ORDER BY seq DESC LIMIT ?",
+    )
+    .all(agentId, beforeSeq, limit);
+  return rows
+    .map((row) => mapMessage(asRecord(row)!))
+    .reverse();
+}

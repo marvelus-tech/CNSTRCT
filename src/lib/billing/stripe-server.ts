@@ -8,6 +8,11 @@ export function stripeClient() {
   return new Stripe(stripeSecretKey());
 }
 
+export function subscriptionPeriodEndMs(subscription: Stripe.Subscription | null | undefined) {
+  const end = subscription?.items?.data[0]?.current_period_end;
+  return end ? end * 1000 : null;
+}
+
 export async function createCheckoutSession(input: { userId: string; userEmail: string; planId: PlanId; returnPath: string }) {
   const stripe = stripeClient();
   if (!stripe) return { ok: false as const, error: "Payments are not configured yet." };

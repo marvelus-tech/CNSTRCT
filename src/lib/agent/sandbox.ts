@@ -1,9 +1,12 @@
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { isAgentLocalPath, normalizeBusinessArtifactPath } from "../business-artifacts";
 import { sandboxBaseDir } from "../db/paths";
+import { getBusinessArtifact, listBusinessArtifacts, upsertBusinessArtifact } from "../store";
 import { searchDetailers, searchTradies } from "./directory";
 import { orgo } from "./orgo";
+import { mirrorArtifactToOrgo } from "./sandbox-artifact-mirror";
 import { getAgent, getBusiness, getComputer, upsertComputer } from "../store";
 
 /**
@@ -78,7 +81,7 @@ function safePath(root: string, rel: string) {
   return abs;
 }
 
-export function writeSandboxFile(agentId: string, rel: string, content: string) {
+function writeSandboxFileLocal(agentId: string, rel: string, content: string) {
   const root = ensureWorkspace(agentId);
   const abs = safePath(root, rel);
   fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -87,12 +90,37 @@ export function writeSandboxFile(agentId: string, rel: string, content: string) 
   return rel;
 }
 
-export function readSandboxFile(agentId: string, rel: string) {
+export async function writeSandboxFile(agentId: string, rel: string, content: string) {
+  const agent = await getAgent(agentId);
+  const normalized = normalizeBusinessArtifactPath(rel);
+  if (agent && normalized && !isAgentLocalPath(normalized)) {
+    await upsertBusinessArtifact(agent.businessId, normalized, content);
+    void mirrorArtifactToOrgo(agent.businessId, normalized, content);
+  }
+  return writeSandboxFileLocal(agentId, rel, content);
+}
+
+export async function readSandboxFile(agentId: string, rel: string) {
+  const agent = await getAgent(agentId);
+  const normalized = normalizeBusinessArtifactPath(rel);
+  if (agent && normalized && !isAgentLocalPath(normalized)) {
+    const row = await getBusinessArtifact(agent.businessId, normalized);
+    if (row) {
+      writeSandboxFileLocal(agentId, rel, row.content);
+      return row.content;
+    }
+  }
   const abs = safePath(ensureWorkspace(agentId), rel);
   return fs.readFileSync(abs, "utf8");
 }
 
-export function sandboxFileMtimeMs(agentId: string, rel: string): number | null {
+export async function sandboxFileMtimeMs(agentId: string, rel: string): Promise<number | null> {
+  const agent = await getAgent(agentId);
+  const normalized = normalizeBusinessArtifactPath(rel);
+  if (agent && normalized && !isAgentLocalPath(normalized)) {
+    const row = await getBusinessArtifact(agent.businessId, normalized);
+    if (row) return row.updatedAt;
+  }
   try {
     const abs = safePath(ensureWorkspace(agentId), rel);
     if (!fs.existsSync(abs)) return null;
@@ -102,15 +130,27 @@ export function sandboxFileMtimeMs(agentId: string, rel: string): number | null 
   }
 }
 
-export function listSandboxFiles(agentId: string) {
-  const root = ensureWorkspace(agentId);
+export async function listSandboxFiles(agentId: string) {
+  const agent = await getAgent(agentId);
   const out: { path: string; bytes: number }[] = [];
+  const seen = new Set<string>();
+  if (agent) {
+    const artifacts = await listBusinessArtifacts(agent.businessId);
+    for (const row of artifacts) {
+      seen.add(row.path);
+      out.push({ path: row.path, bytes: Buffer.byteLength(row.content, "utf8") });
+    }
+  }
+  const root = ensureWorkspace(agentId);
   const walk = (dir: string) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const abs = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(abs);
-      else if (entry.name !== "terminal.log") {
-        out.push({ path: path.relative(root, abs).split(path.sep).join("/"), bytes: fs.statSync(abs).size });
+      else {
+        const relPath = path.relative(root, abs).split(path.sep).join("/");
+        if (relPath === "terminal.log" || !seen.has(relPath)) {
+          out.push({ path: relPath, bytes: fs.statSync(abs).size });
+        }
       }
     }
   };
@@ -325,7 +365,7 @@ export async function computerSnapshot(agentId: string) {
     status: saved?.status ?? "running",
     note: saved?.note || providerNote(provider),
     terminal: readTerminal(agentId),
-    files: listSandboxFiles(agentId),
+    files: await listSandboxFiles(agentId),
     preview: workspacePreview(agentId),
   };
 }
