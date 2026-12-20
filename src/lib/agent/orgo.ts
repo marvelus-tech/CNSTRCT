@@ -167,6 +167,9 @@ export const orgo = {
   resume(id: string) {
     return call<{ id: string; status?: string }>("POST", `/computers/${id}/resume`);
   },
+  stop(id: string) {
+    return call<{ id: string; status?: string }>("POST", `/computers/${id}/stop`);
+  },
   start(id: string) {
     return call<{ id: string; status?: string }>("POST", `/computers/${id}/start`);
   },

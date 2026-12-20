@@ -185,6 +185,14 @@ function matcherPlan(input: ModelInput): ModelResult {
 }
 
 function orchestratorPlan(input: ModelInput): ModelResult {
+  if (input.trigger.type === "proactive_synthesis") {
+    const report = input.trigger.specialistReport;
+    return {
+      text: `Quick update from your team:\n\n${report}\n\nReply when you want me to queue the next approval or delegate more work.`,
+      calls: [],
+      tokens: TOKENS_PER_MOCK_TURN,
+    };
+  }
   const text =
     input.trigger.type === "user"
       ? input.trigger.text
@@ -383,6 +391,15 @@ export function buildLiveChatMessages(input: ModelInput): Record<string, unknown
     messages.push({
       role: "user",
       content: `[Routine "${input.trigger.name}" is running now. Do this:]\n${input.trigger.prompt}`,
+    });
+  }
+  if (
+    input.trigger.type === "proactive_synthesis" &&
+    !rows.some((row) => row.kind === "event" && row.body.event === "proactive-synthesis")
+  ) {
+    messages.push({
+      role: "user",
+      content: `[A specialist just finished. Summarize crisply for the owner and call out the next approval. Do not delegate in this turn.]\n${input.trigger.specialistReport}`,
     });
   }
   return messages;

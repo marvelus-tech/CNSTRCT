@@ -15,7 +15,11 @@ import {
 } from "./platform-tools";
 import { newId } from "../ids";
 import { runProspectCall } from "./treg-prospect";
+import { orgoConfigured } from "./adapters";
+import { orgo, OrgoError } from "./orgo";
 import { runWebResearch } from "./web-research";
+import { runWebSearch } from "./web-search";
+import { upsertBusinessArtifact } from "../store";
 import {
   ensureWorkspace,
   execInSandbox,
@@ -40,7 +44,19 @@ const SCHEMAS = [
   { type: "function", function: { name: "write_file", description: "Write a text file inside your computer.", parameters: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"] } } },
   { type: "function", function: { name: "read_file", description: "Read a file on your computer.", parameters: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } } },
   { type: "function", function: { name: "list_files", description: "List files on your computer.", parameters: { type: "object", properties: {} } } },
-  { type: "function", function: { name: "screenshot", description: "Describe your current screen from the files and terminal.", parameters: { type: "object", properties: {} } } },
+  {
+    type: "function",
+    function: {
+      name: "web_search",
+      description: "Search the public web for live listings, comps, partners, or trends. Returns real results, not fabricated contacts.",
+      parameters: {
+        type: "object",
+        properties: { query: { type: "string", description: "What to search for." } },
+        required: ["query"],
+      },
+    },
+  },
+  { type: "function", function: { name: "screenshot", description: "Capture the live business computer screen when provisioned, else summarize local sandbox state.", parameters: { type: "object", properties: {} } } },
   { type: "function", function: { name: "list_leads", description: "Read homeowner leads captured on the business site.", parameters: { type: "object", properties: {} } } },
   {
     type: "function",
@@ -111,6 +127,60 @@ async function recordOutbox(agentId: string, file: string, payload: Record<strin
   await writeSandboxFile(agentId, rel, JSON.stringify(prior, null, 2));
 }
 
+async function captureScreenshot(ctx: ToolContext): Promise<ToolOutcome> {
+  const computerId = ctx.business.orgoComputerId;
+  if (computerId && orgoConfigured()) {
+    try {
+      const info = await orgo.getComputer(computerId);
+      const status = (info.status ?? "").toLowerCase();
+      if (status !== "running") {
+        try {
+          await orgo.resume(computerId);
+        } catch {
+          await orgo.start(computerId);
+        }
+      }
+      const shot = await orgo.screenshot(computerId);
+      const meta = {
+        capturedAt: new Date().toISOString(),
+        computerId,
+        hasImage: Boolean(shot.image),
+        imageChars: shot.image?.length ?? 0,
+        url: shot.url ?? null,
+      };
+      await upsertBusinessArtifact(
+        ctx.business.id,
+        "screenshots/latest.json",
+        JSON.stringify(meta),
+        { kind: "screenshot", agentId: ctx.agent.id },
+      );
+      const output = [
+        "Captured the live business computer screen.",
+        meta.url ? `preview_url: ${meta.url}` : "",
+        meta.hasImage ? `image_payload_chars: ${meta.imageChars}` : "",
+        "Artifact path: screenshots/latest.json",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      await writeSandboxFile(ctx.agent.id, "notes/screen.txt", output);
+      return { output, summary: "Captured live screen", status: "done", computer: true };
+    } catch (error) {
+      const detail = error instanceof OrgoError ? error.message : error instanceof Error ? error.message : "Orgo screenshot failed";
+      const files = (await listSandboxFiles(ctx.agent.id)).map((file) => file.path).join(", ") || "none yet";
+      const terminal = readTerminal(ctx.agent.id) || "(terminal is clear)";
+      const output = `Orgo screenshot unavailable (${detail}). Local sandbox snapshot instead. Files: ${files}.\nTerminal:\n${terminal}`;
+      await writeSandboxFile(ctx.agent.id, "notes/screen.txt", output);
+      return { output, summary: "Local screen snapshot", status: "done", computer: true };
+    }
+  }
+
+  const files = (await listSandboxFiles(ctx.agent.id)).map((file) => file.path).join(", ") || "none yet";
+  const terminal = readTerminal(ctx.agent.id) || "(terminal is clear)";
+  const output = `No live business computer is connected. Local sandbox files: ${files}.\nTerminal:\n${terminal}`;
+  await writeSandboxFile(ctx.agent.id, "notes/screen.txt", output);
+  return { output, summary: "Local screen snapshot", status: "done", computer: true };
+}
+
 export async function runTool(name: string, args: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutcome> {
   if (!ctx.agent.tools.includes(name)) {
     return {
@@ -147,13 +217,22 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
         const files = (await listSandboxFiles(ctx.agent.id)).map((file) => file.path).join("\n") || "(empty)";
         return { output: files, summary: "Listed files", status: "done", computer: true };
       }
+      case "web_search": {
+        const query = String(args.query ?? "").trim();
+        const result = await runWebSearch(query);
+        if (!result.ok) {
+          return { output: result.error, summary: "Web search failed", status: "error", computer: false };
+        }
+        return {
+          output: result.output,
+          summary: `Web search (${result.provider})`,
+          status: "done",
+          computer: false,
+        };
+      }
       case "screenshot": {
         await charge(ctx.agent.id);
-        const files = (await listSandboxFiles(ctx.agent.id)).map((file) => file.path).join(", ") || "none yet";
-        const terminal = readTerminal(ctx.agent.id) || "(terminal is clear)";
-        const output = `Local sandbox files and terminal. This is not an Orgo desktop. Files: ${files}.\nTerminal:\n${terminal}`;
-        await writeSandboxFile(ctx.agent.id, "notes/screen.txt", output);
-        return { output, summary: "Looked at the screen", status: "done", computer: true };
+        return captureScreenshot(ctx);
       }
       case "list_leads": {
         const leads = await listLeads(ctx.business.id);

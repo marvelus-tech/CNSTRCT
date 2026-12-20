@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { runOrgoIdleSuspendPass } from "@/lib/agent/orgo-idle-sweep";
 import { runDueRoutines } from "@/lib/agent/scheduler";
 
 export const runtime = "nodejs";
@@ -19,5 +20,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
   const result = await runDueRoutines();
-  return NextResponse.json({ ok: true, ...result });
+  const orgoIdle = await runOrgoIdleSuspendPass();
+  return NextResponse.json({ ok: true, ...result, orgoIdle });
 }

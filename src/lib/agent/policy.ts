@@ -19,6 +19,7 @@ function gatedTool(toolName: string) {
 }
 
 const TITLES: Record<string, string> = {
+  web_search: "search the web",
   send_outreach: "send a partnership email",
   send_match: "send a match introduction",
   spend: "spend money",

@@ -57,11 +57,19 @@ const SPEC_WEEKDAY_8: RoutineScheduleSpec = {
 const SPEC_DAILY_9: RoutineScheduleSpec = { kind: "dailyAt", hour: 9, minute: 0 };
 
 const COMPUTER = ["shell", "write_file", "read_file", "list_files", "screenshot"];
+const WEB_SEARCH = "web_search";
+
+/** Scout niches that may propose purchases (still approval-gated in policy.ts). */
+export const SCOUT_SPEND_TEMPLATE_IDS = new Set([
+  "marketplace-local-flip",
+  "marketplace-ship-flip",
+  "liquidation-reseller",
+]);
 
 /** Per-role tools beyond the shared platform registry. */
 export const ORCHESTRATOR_TOOL_EXTRAS = ["delegate", "list_leads", "update_lead_pipeline"];
-export const SCOUT_TOOL_EXTRAS = [...COMPUTER, "send_outreach"];
-export const MATCHER_TOOL_EXTRAS = ["list_leads", "update_lead_pipeline", ...COMPUTER, "send_match"];
+export const SCOUT_TOOL_EXTRAS = [...COMPUTER, WEB_SEARCH, "send_outreach"];
+export const MATCHER_TOOL_EXTRAS = ["list_leads", "update_lead_pipeline", ...COMPUTER, WEB_SEARCH, "send_match"];
 
 const ROLE_TOOL_EXTRAS: Record<AgentRole, readonly string[]> = {
   orchestrator: ORCHESTRATOR_TOOL_EXTRAS,
@@ -77,8 +85,11 @@ function dedupeTools(tools: readonly string[]) {
 }
 
 /** Merge role extras with platform tools for specialists. */
-export function toolsForRole(role: AgentRole): string[] {
-  const extras = ROLE_TOOL_EXTRAS[role];
+export function toolsForRole(role: AgentRole, templateId?: string): string[] {
+  let extras = [...ROLE_TOOL_EXTRAS[role]];
+  if (role === "scout" && templateId && SCOUT_SPEND_TEMPLATE_IDS.has(templateId)) {
+    extras = dedupeTools([...extras, "spend"]);
+  }
   if (role === "orchestrator") return dedupeTools(extras);
   return dedupeTools([...extras, ...PLATFORM_TOOL_IDS]);
 }
@@ -117,7 +128,7 @@ function orchestratorRole(scoutName: string, matcherName: string): RoleBlueprint
     title: "Chief of staff",
     specialty: "Routes the owner's requests to the specialists",
     instructions: (ctx) => playbooks.orchestratorInstructions(ctx, scoutName, matcherName),
-    tools: toolsForRole("orchestrator"),
+    tools: toolsForRole("orchestrator", undefined),
     routines: [
       {
         name: "Morning owner brief",
@@ -529,6 +540,18 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
   },
 };
 
+export function hydrateBlueprintTools(blueprint: BusinessBlueprint): BusinessBlueprint {
+  return {
+    ...blueprint,
+    roles: blueprint.roles.map((role) => ({
+      ...role,
+      tools: toolsForRole(role.role, blueprint.templateId),
+    })),
+  };
+}
+
 export function blueprintFor(templateId: string): BusinessBlueprint | null {
-  return BLUEPRINTS[templateId] ?? null;
+  const raw = BLUEPRINTS[templateId];
+  if (!raw) return null;
+  return hydrateBlueprintTools(raw);
 }

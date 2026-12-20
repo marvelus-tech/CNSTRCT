@@ -165,6 +165,11 @@ export type Trigger =
   | { type: "user"; text: string }
   | { type: "routine"; routineId: string; name: string; prompt: string }
   | { type: "task"; taskId: string; instruction: string }
+  | {
+      type: "proactive_synthesis";
+      specialistReport: string;
+      depth: number;
+    }
   | { type: "resume" };
 
 export type TaskStatus = "queued" | "running" | "waiting_approval" | "reported" | "failed" | "cancelled";

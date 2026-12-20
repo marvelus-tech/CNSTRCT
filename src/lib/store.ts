@@ -506,6 +506,41 @@ export async function getBusiness(id: string): Promise<Business | null> {
   return row ? mapBusiness(row) : null;
 }
 
+export async function listBusinessesWithOrgoComputer(): Promise<Business[]> {
+  const rows = await (await db())
+    .prepare("SELECT * FROM businesses WHERE orgo_computer_id IS NOT NULL AND orgo_computer_id != ''")
+    .all();
+  return rows.map((row) => mapBusiness(asRecord(row)!));
+}
+
+export async function lastBusinessDeskActivityAt(businessId: string): Promise<number | null> {
+  const messageRow = asRecord(
+    await (await db())
+      .prepare(
+        `SELECT MAX(m.created_at) AS ts
+         FROM messages m
+         INNER JOIN agents a ON a.id = m.agent_id
+         WHERE a.business_id = ?`,
+      )
+      .get(businessId),
+  );
+  const computerRow = asRecord(
+    await (await db())
+      .prepare(
+        `SELECT MAX(c.updated_at) AS ts
+         FROM computers c
+         INNER JOIN agents a ON a.id = c.agent_id
+         WHERE a.business_id = ?`,
+      )
+      .get(businessId),
+  );
+  const messageTs = messageRow?.ts == null ? null : Number(messageRow.ts);
+  const computerTs = computerRow?.ts == null ? null : Number(computerRow.ts);
+  const values = [messageTs, computerTs].filter((value): value is number => value != null && value > 0);
+  if (!values.length) return null;
+  return Math.max(...values);
+}
+
 export async function listBusinessSlugs(): Promise<string[]> {
   return await (await (await db())
     .prepare("SELECT slug FROM businesses ORDER BY created_at ASC")
