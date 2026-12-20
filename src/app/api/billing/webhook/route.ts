@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { verifyWebhookEvent } from "@/lib/billing/stripe-server";
+import { stripeClient, subscriptionPeriodEndMs, verifyWebhookEvent } from "@/lib/billing/stripe-server";
 import { upsertEntitlement } from "@/lib/billing/entitlements";
 import type { PlanId } from "@/lib/billing/plans";
 import { planFromId } from "@/lib/billing/plans";
@@ -12,11 +12,6 @@ function planFromMetadata(metadata: Stripe.Metadata | null | undefined, subscrip
   return planFromId(raw)?.id ?? null;
 }
 
-function periodEnd(subscription: Stripe.Subscription | null | undefined) {
-  const end = subscription?.items?.data[0]?.current_period_end;
-  return end ? end * 1000 : null;
-}
-
 async function applySubscription(userId: string, planId: PlanId, subscription: Stripe.Subscription) {
   await upsertEntitlement({
     userId,
@@ -24,7 +19,7 @@ async function applySubscription(userId: string, planId: PlanId, subscription: S
     status: subscription.status === "active" || subscription.status === "trialing" ? "active" : "canceled",
     stripeCustomerId: typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id,
     stripeSubscriptionId: subscription.id,
-    currentPeriodEnd: periodEnd(subscription),
+    currentPeriodEnd: subscriptionPeriodEndMs(subscription),
   });
 }
 
@@ -45,13 +40,25 @@ export async function POST(request: Request) {
       if (!userId || !planId) break;
       if (session.mode !== "subscription") break;
       const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+      let currentPeriodEnd: number | null = null;
+      if (subscriptionId) {
+        const stripe = stripeClient();
+        if (stripe) {
+          try {
+            const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+            currentPeriodEnd = subscriptionPeriodEndMs(subscription);
+          } catch {
+            currentPeriodEnd = null;
+          }
+        }
+      }
       await upsertEntitlement({
         userId,
         planId,
         status: "active",
         stripeCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id,
         stripeSubscriptionId: subscriptionId ?? null,
-        currentPeriodEnd: session.expires_at ? session.expires_at * 1000 : null,
+        currentPeriodEnd,
       });
       break;
     }

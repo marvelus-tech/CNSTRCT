@@ -105,7 +105,7 @@ test("update_lead_pipeline tool handler and policy", async () => {
 
   assert.equal(
     (await policyFor(user.id, "update_lead_pipeline", { businessId: desk.business.id, agentId: matcher.id })).decision,
-    "ask",
+    "allow",
   );
 
   const scout = desk.agents.find((agent) => agent.role === "scout")!;

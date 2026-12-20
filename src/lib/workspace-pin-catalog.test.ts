@@ -21,13 +21,13 @@ test("local flip catalog includes photo shot list", () => {
 });
 
 test("pin catalog rel paths match seed writers", async () => {
-  const { seedWorkspacePins } = await import("./agent/workspace-seeds");
+  const { plannedWorkspaceSeedPaths } = await import("./agent/workspace-seeds");
   const scout = { id: "agt_scout", role: "scout" as const, businessId: "biz", userId: "u" } as import("./types").Agent;
   const matcher = { id: "agt_match", role: "matcher" as const, businessId: "biz", userId: "u" } as import("./types").Agent;
   const agents = [scout, matcher];
   for (const templateId of LIVE_TEMPLATE_IDS) {
     const catalogRels = pinCatalogForTemplate(templateId).map((e) => e.rel);
-    const seeded = seedWorkspacePins(
+    const seeded = plannedWorkspaceSeedPaths(
       { templateId, city: "Melbourne", businessName: "Smoke", flipPack: undefined },
       agents,
     );

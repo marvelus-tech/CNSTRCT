@@ -3,7 +3,6 @@ import { mapSeq } from "../seq";
 import {
   addUsage,
   appendRow,
-  cancelOpenTasks,
   clearPending,
   getAgent,
   getApproval,
@@ -15,9 +14,9 @@ import {
   insertTask,
   listAgents,
   listLeads,
-  listPendingApprovalsForBusiness,
   listRows,
   maxSeq,
+  recentRowsBefore,
   openTaskForAgent,
   recordAudit,
   rowsSince,
@@ -43,6 +42,7 @@ import { runTool, toolSchemasFor } from "./tools";
 
 const queues = new Map<string, Promise<void>>();
 const MAX_STEPS = 8;
+const CONTEXT_ROW_LIMIT = 48;
 
 export function enqueue(agentId: string, trigger: Trigger) {
   const prev = queues.get(agentId) ?? Promise.resolve();
@@ -69,12 +69,8 @@ async function runTurn(agentId: string, trigger: Trigger) {
   if (!business || !profile) return;
 
   if (trigger.type !== "resume") {
-    if (trigger.type === "user" && agent.role === "orchestrator") {
-      await expireDeskChain(business.id);
-    } else {
-      const pending = await getPending(agentId);
-      if (pending) await expirePending(agentId, pending);
-    }
+    const pending = await getPending(agentId);
+    if (pending) await expirePending(agentId, pending);
   }
 
   let startSeq = await maxSeq(agentId) + 1;
@@ -106,7 +102,8 @@ async function runTurn(agentId: string, trigger: Trigger) {
     const fresh = await getAgent(agentId);
     if (!fresh) return;
     const meter = await tokenMeterForUser(fresh.userId);
-    const visible = await rowsSince(agentId, startSeq);
+    const prior = await recentRowsBefore(agentId, startSeq, CONTEXT_ROW_LIMIT);
+    const visible = [...prior, ...(await rowsSince(agentId, startSeq))];
     const modelInput = {
       agent: fresh,
       business,
@@ -155,6 +152,17 @@ async function runTurn(agentId: string, trigger: Trigger) {
     const paused = await processCalls(agentId, state, trigger);
     if (paused) return;
   }
+
+  const freshAfterSteps = await getAgent(agentId);
+  if (!freshAfterSteps || freshAfterSteps.role === "orchestrator") return;
+  await appendRow(agentId, "notice", {
+    tone: "info",
+    text: "Step limit reached. Wrapping up this task now.",
+  });
+  await settleSpecialist(
+    freshAfterSteps,
+    `${freshAfterSteps.name} hit the step limit. Review what is in the chat and approve any open cards.`,
+  );
 }
 
 async function processCalls(agentId: string, state: PendingState, trigger: Trigger) {
@@ -391,30 +399,6 @@ async function expirePending(agentId: string, state: PendingState) {
     await markTool(agentId, call.rowId, "denied");
   }
   await clearPending(agentId);
-}
-
-async function expireDeskChain(businessId: string) {
-  for (const member of await listAgents(businessId)) {
-    const pending = await getPending(member.id);
-    if (pending) await expirePending(member.id, pending);
-  }
-  for (const approval of await listPendingApprovalsForBusiness(businessId)) {
-    await setApprovalStatus(approval.id, "expired");
-    const card = (await listRows(approval.agentId)).find((row) => row.id === approval.rowId);
-    if (card) await updateRow(card.id, { ...card.body, status: "expired" });
-    await recordAudit({
-      businessId,
-      userId: approval.userId,
-      agentId: approval.agentId,
-      actor: "owner",
-      kind: "approval.expired",
-      tool: approval.tool,
-      decision: "expired",
-      summary: "A new message closed the open approval.",
-      refId: approval.id,
-    });
-  }
-  await cancelOpenTasks(businessId, "Closed because a new owner message arrived.");
 }
 
 async function markTool(agentId: string, rowId: string, status: string) {

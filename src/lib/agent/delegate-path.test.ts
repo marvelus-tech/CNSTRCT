@@ -23,7 +23,7 @@ const profile = {
 };
 
 test("orchestrator message triggers delegate tool, task row, and specialist approval", async () => {
-  const { createUser, listRows, listTasks, saveProfile } = await import("../store");
+  const { createUser, insertLead, listRows, listTasks, saveProfile } = await import("../store");
   const { openDesk } = await import("./provision");
   const { enqueue } = await import("./loop");
 
@@ -32,6 +32,14 @@ test("orchestrator message triggers delegate tool, task row, and specialist appr
   const desk = await openDesk(user.id, { ...profile, userId: user.id });
   const bizzie = desk.agents.find((agent) => agent.role === "orchestrator")!;
   const matcher = desk.agents.find((agent) => agent.role === "matcher")!;
+  await insertLead({
+    businessId: desk.business.id,
+    name: "Jamie Kim",
+    phone: "555-0101",
+    address: "9 Elm St",
+    service: "Gutter clean",
+    source: "test",
+  });
 
   await enqueue(bizzie.id, { type: "user", text: "Check the newest lead and draft an intro." });
 
@@ -46,5 +54,9 @@ test("orchestrator message triggers delegate tool, task row, and specialist appr
   const specialistRows = await listRows(matcher.id);
   const pending = specialistRows.find((row) => row.kind === "card" && row.body.status === "pending");
   assert.ok(pending);
-  assert.ok(pending?.body.tool === "shell" || pending?.body.tool === "write_file");
+  assert.ok(
+    pending?.body.tool === "send_match" ||
+      pending?.body.tool === "shell" ||
+      pending?.body.tool === "write_file",
+  );
 });

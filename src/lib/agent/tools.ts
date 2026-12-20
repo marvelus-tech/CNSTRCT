@@ -102,13 +102,13 @@ async function charge(agentId: string) {
   await addUsage(agentId, 0, SECONDS_PER_COMPUTER_CALL);
 }
 
-function recordOutbox(agentId: string, file: string, payload: Record<string, unknown>) {
+async function recordOutbox(agentId: string, file: string, payload: Record<string, unknown>) {
   const rel = `outbox/${file}`;
   const root = ensureWorkspace(agentId);
   const abs = path.join(root, "outbox", file);
   const prior = fs.existsSync(abs) ? (JSON.parse(fs.readFileSync(abs, "utf8")) as unknown[]) : [];
   prior.push({ mocked: true, network: false, ...payload, at: new Date().toISOString() });
-  writeSandboxFile(agentId, rel, JSON.stringify(prior, null, 2));
+  await writeSandboxFile(agentId, rel, JSON.stringify(prior, null, 2));
 }
 
 export async function runTool(name: string, args: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutcome> {
@@ -134,25 +134,25 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       }
       case "write_file": {
         await charge(ctx.agent.id);
-        writeSandboxFile(ctx.agent.id, String(args.path ?? "notes/note.md"), String(args.content ?? ""));
+        await writeSandboxFile(ctx.agent.id, String(args.path ?? "notes/note.md"), String(args.content ?? ""));
         return { output: `Saved ${String(args.path)}`, summary: `Saved ${String(args.path)}`, status: "done", computer: true };
       }
       case "read_file": {
         await charge(ctx.agent.id);
-        const text = readSandboxFile(ctx.agent.id, String(args.path ?? ""));
+        const text = await readSandboxFile(ctx.agent.id, String(args.path ?? ""));
         return { output: text.slice(0, 8000), summary: `Read ${String(args.path)}`, status: "done", computer: true };
       }
       case "list_files": {
         await charge(ctx.agent.id);
-        const files = listSandboxFiles(ctx.agent.id).map((file) => file.path).join("\n") || "(empty)";
+        const files = (await listSandboxFiles(ctx.agent.id)).map((file) => file.path).join("\n") || "(empty)";
         return { output: files, summary: "Listed files", status: "done", computer: true };
       }
       case "screenshot": {
         await charge(ctx.agent.id);
-        const files = listSandboxFiles(ctx.agent.id).map((file) => file.path).join(", ") || "none yet";
+        const files = (await listSandboxFiles(ctx.agent.id)).map((file) => file.path).join(", ") || "none yet";
         const terminal = readTerminal(ctx.agent.id) || "(terminal is clear)";
         const output = `Local sandbox files and terminal. This is not an Orgo desktop. Files: ${files}.\nTerminal:\n${terminal}`;
-        writeSandboxFile(ctx.agent.id, "notes/screen.txt", output);
+        await writeSandboxFile(ctx.agent.id, "notes/screen.txt", output);
         return { output, summary: "Looked at the screen", status: "done", computer: true };
       }
       case "list_leads": {
@@ -239,7 +239,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       case "spend": {
         await charge(ctx.agent.id);
         if (name === "spend") {
-          recordOutbox(ctx.agent.id, "spend.json", args);
+          await recordOutbox(ctx.agent.id, "spend.json", args);
           return {
             output: "Recorded a mock charge. No card was billed.",
             summary: "Recorded locally",
@@ -266,7 +266,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
         });
         const file = name === "send_outreach" ? "outreach.json" : "matches.json";
         if (delivery.delivered) {
-          recordOutbox(ctx.agent.id, file, { ...args, network: true, mocked: false, composioLogId: delivery.logId });
+          await recordOutbox(ctx.agent.id, file, { ...args, network: true, mocked: false, composioLogId: delivery.logId });
           return {
             output: `Sent from your connected Gmail (id: ${delivery.logId}).`,
             summary: "Sent",
@@ -287,7 +287,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
             };
           }
         }
-        recordOutbox(ctx.agent.id, file, { ...args, network: false, mocked: true, composio: delivery.reason });
+        await recordOutbox(ctx.agent.id, file, { ...args, network: false, mocked: true, composio: delivery.reason });
         if (delivery.reason === "provider_error" || delivery.reason === "sdk_not_loaded") {
           return {
             output: `Send failed (${delivery.reason}). No message was sent.`,

@@ -39,12 +39,13 @@ export async function maybeBootDesk(
   const flipPack =
     business.templateId === "marketplace-local-flip" ? defaultFlipPack(business.city) : undefined;
   const seedCtx = {
+    businessId: business.id,
     templateId: business.templateId,
     city: business.city,
     businessName: business.name,
     flipPack,
   };
-  const pinPaths = seedWorkspacePins(seedCtx, agents);
+  const pinPaths = await seedWorkspacePins(seedCtx, agents);
   let orgoMirrored = 0;
   if (business.orgoComputerId) {
     const mirror = await mirrorWorkspaceSeedsToOrgoComputer(business.orgoComputerId, seedCtx);

@@ -7,9 +7,11 @@ import {
   flipPackJson,
   type FlipPackSettings,
 } from "../flip-pack";
+import { upsertBusinessArtifact } from "../store";
 import { writeSandboxFile } from "./sandbox";
 
 export type WorkspaceSeedContext = {
+  businessId: string;
   templateId: string;
   city: string;
   businessName: string;
@@ -26,9 +28,10 @@ function matcherAgent(agents: Agent[]) {
   return agents.find((agent) => agent.role === "matcher");
 }
 
-function writeSeeds(agentId: string, seeds: { rel: string; content: string }[]) {
+async function writeSeeds(businessId: string, agentId: string, seeds: { rel: string; content: string }[]) {
   for (const seed of seeds) {
-    writeSandboxFile(agentId, seed.rel, seed.content);
+    await upsertBusinessArtifact(businessId, seed.rel, seed.content);
+    await writeSandboxFile(agentId, seed.rel, seed.content);
   }
 }
 
@@ -132,8 +135,23 @@ export function workspaceSeedDefinitions(ctx: WorkspaceSeedContext): { rel: stri
   return writer(ctx);
 }
 
-/** Write template starter files to specialist sandboxes (idempotent overwrite). */
-export function seedWorkspacePins(ctx: WorkspaceSeedContext, agents: Agent[]): string[] {
+/** Paths that would be written for this template (no I/O). */
+export function plannedWorkspaceSeedPaths(ctx: Omit<WorkspaceSeedContext, "businessId">, agents: Agent[]): string[] {
+  const seeds = workspaceSeedDefinitions(ctx as WorkspaceSeedContext);
+  if (!seeds.length) return [];
+  const paths: string[] = [];
+  const scout = scoutAgent(agents);
+  const matcher = matcherAgent(agents);
+  const scoutFiles = seeds.filter((s) => !isMatcherPinRel(s.rel));
+  const matcherFiles = seeds.filter((s) => isMatcherPinRel(s.rel));
+  if (scout && scoutFiles.length) paths.push(...scoutFiles.map((s) => s.rel));
+  if (matcher && matcherFiles.length) paths.push(...matcherFiles.map((s) => s.rel));
+  if (scout && !matcherFiles.length && seeds.length) paths.push(...seeds.map((s) => s.rel));
+  return paths;
+}
+
+/** Write template starter files to the shared business artifact store (idempotent). */
+export async function seedWorkspacePins(ctx: WorkspaceSeedContext, agents: Agent[]): Promise<string[]> {
   const seeds = workspaceSeedDefinitions(ctx);
   if (!seeds.length) return [];
   const paths: string[] = [];
@@ -142,15 +160,15 @@ export function seedWorkspacePins(ctx: WorkspaceSeedContext, agents: Agent[]): s
   const scoutFiles = seeds.filter((s) => !isMatcherPinRel(s.rel));
   const matcherFiles = seeds.filter((s) => isMatcherPinRel(s.rel));
   if (scout && scoutFiles.length) {
-    writeSeeds(scout.id, scoutFiles);
+    await writeSeeds(ctx.businessId, scout.id, scoutFiles);
     paths.push(...scoutFiles.map((s) => s.rel));
   }
   if (matcher && matcherFiles.length) {
-    writeSeeds(matcher.id, matcherFiles);
+    await writeSeeds(ctx.businessId, matcher.id, matcherFiles);
     paths.push(...matcherFiles.map((s) => s.rel));
   }
   if (scout && !matcherFiles.length && seeds.length) {
-    writeSeeds(scout.id, seeds);
+    await writeSeeds(ctx.businessId, scout.id, seeds);
     paths.push(...seeds.map((s) => s.rel));
   }
   return paths;

@@ -11,17 +11,8 @@ import { isPlatformTool, isResearchTool, platformPolicyTitle, researchPolicyDeci
 
 export type Decision = "allow" | "ask" | "block";
 
-const GATED = new Set([
-  "update_lead_pipeline",
-  "send_outreach",
-  "send_match",
-  "spend",
-  "shell",
-  "write_file",
-  "read_file",
-  "list_files",
-  "screenshot",
-]);
+/** External or irreversible side effects only; workspace reads/writes run by default. */
+const GATED = new Set(["send_outreach", "send_match", "spend", "shell"]);
 
 function gatedTool(toolName: string) {
   return GATED.has(toolName) || isPlatformTool(toolName);

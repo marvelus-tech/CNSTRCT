@@ -17,6 +17,7 @@ import {
   setBusinessProvisionFields,
   updateProvisioningJobResult,
 } from "../store";
+import { after } from "next/server";
 import type { Business, ProvisioningJob, ProvisioningProvider } from "../types";
 
 export const PROVISIONING_PROVIDERS: ProvisioningProvider[] = ["orgo", "treg", "composio"];
@@ -99,11 +100,18 @@ export async function retryProvisioning(businessId: string, options: RetryProvis
   return bumped;
 }
 
-/** Fire-and-forget worker pass after business create (same process; may hit serverless time limits). */
+/** Post-create provisioning: uses Next.js after() so Vercel keeps the pass alive after the HTTP response. */
 export function kickProvisioningAfterBusinessCreate() {
-  void runProvisioningWorkerPass().catch((error) => {
-    console.error("[provision] post-create kick failed", error instanceof Error ? error.message : "unknown");
-  });
+  const run = () => {
+    void runProvisioningWorkerPass().catch((error) => {
+      console.error("[provision] post-create kick failed", error instanceof Error ? error.message : "unknown");
+    });
+  };
+  try {
+    after(run);
+  } catch {
+    run();
+  }
 }
 
 export async function runProvisioningWorkerPass(now = Date.now()) {
