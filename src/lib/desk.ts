@@ -18,6 +18,7 @@ import { COMPUTER_LIMIT_SECONDS, TOKEN_LIMIT } from "./agent/limits";
 import { getModelProviderSummary, modelMode } from "./agent/model";
 import { mapProvisionProgress, orgoSpecialistToolsReady } from "./agent/provision-progress";
 import { ensureTeamShape } from "./agent/provision";
+import { ensureWorkspaceBooted } from "./agent/desk-boot";
 import { readFlipPackForAgents } from "./flip-pack-sandbox";
 import { computerSnapshot, lastOrgoShellError } from "./agent/sandbox";
 import { listWorkspacePins } from "./workspace-pins-server";
@@ -45,6 +46,7 @@ export async function loadDesk(userId: string, businessId?: string) {
   const loaded = businessId ? await getBusiness(businessId) : await getBusinessForUser(userId);
   const business = loaded && (!businessId || loaded.userId === userId) ? loaded : null;
   if (businessId && !business) return null;
+  if (business) await ensureWorkspaceBooted(business.id);
   const agents = business
     ? await mapSeq(await ensureTeamShape(business.id), async (agent) => ({
         ...agent,
@@ -157,12 +159,13 @@ export async function loadDesk(userId: string, businessId?: string) {
         size: agent.role === "orchestrator" ? ("none" as const) : business?.orgoComputerId ? ("Medium" as const) : ("Small" as const),
         localNote:
           agent.role === "orchestrator"
-            ? `${agent.name} does not get an Orgo computer. Specialists share the business workspace VM.`
+            ? "Bizzie does not use a computer. Specialists share one workspace computer."
             : shellError
-              ? `Orgo shell error: ${shellError}. Commands did not fall back to a local sandbox.`
+              ? `Remote shell error: ${shellError}. Commands did not fall back to a local sandbox.`
               : business?.orgoComputerId
-                ? agent.computer.note
-                : agent.computer.note,
+                ? agent.computer.note?.replace(/\bOrgo\b/gi, "Shared workspace") ??
+                  "Shared workspace computer."
+                : agent.computer.note?.replace(/\bOrgo\b/gi, "Local sandbox") ?? "Local sandbox folder.",
         shellError,
         terminal: agent.computer.terminal,
         files: agent.computer.files,

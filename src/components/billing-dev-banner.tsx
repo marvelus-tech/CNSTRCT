@@ -16,8 +16,7 @@ export async function BillingDevBanner() {
         role="status"
       >
         <p>
-          <span className="font-medium">Billing activates soon.</span> You can still complete triage, see path
-          recommendations, and construct your business. Paid plans will appear here once Stripe is configured.
+          <span className="font-medium">Billing activates soon.</span> You can construct and test freely during beta.
         </p>
       </div>
     );
@@ -29,7 +28,7 @@ export async function BillingDevBanner() {
       role="status"
     >
       <p>
-        <span className="font-medium">Billing test bypass</span> ({state.deployment}). Stripe is configured but this
+        <span className="font-medium">Billing test bypass</span> ({state.deployment}). Live checkout is configured but this
         environment skips the paywall. Set <code className="text-xs">BILLING_MODE=enforce</code> to exercise Checkout.
       </p>
     </div>

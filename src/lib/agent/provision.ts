@@ -29,9 +29,9 @@ import { blueprintFor, validateBlueprint, type BusinessBlueprint, type Blueprint
 import { ensureWorkspace } from "./sandbox";
 
 export const LOCAL_COMPUTER_NOTE =
-  "Orgo is not connected. This folder is a local sandbox, not an Orgo computer.";
+  "Shared workspace computer is not connected yet. This folder is a local sandbox on the server.";
 export const ORGO_COMPUTER_NOTE =
-  "Shared Orgo workspace computer (2 vCPU, 8 GB RAM, 40 GB disk). One Linux VM per business. App secrets are not on this VM.";
+  "Shared workspace computer (2 vCPU, 8 GB RAM, 40 GB disk). One Linux VM per business. App secrets are not on this VM.";
 
 function slugify(input: string) {
   const base = input

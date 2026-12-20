@@ -236,14 +236,14 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
 
         <div className="relative mt-10 min-h-[420px] md:min-h-[380px]">
           <OpportunitySpaceField />
-          <div className="relative z-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="relative z-10 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {(cards ?? []).map((card, index) => {
               const iconKey = CARD_ICONS[card.id] ?? "estate";
               const isLive = card.live;
               return (
                 <article
                   key={card.id}
-                  className={`opportunity-card rise flex min-h-[320px] flex-col border p-6 md:p-7 ${
+                  className={`opportunity-card rise flex h-full min-h-[340px] flex-col border p-6 md:p-7 ${
                     isLive ? "opportunity-card--live" : "opportunity-card--soon"
                   }`}
                   style={{ animationDelay: `${index * 80}ms` }}
@@ -264,9 +264,12 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                     </div>
                   </div>
                   <div className="mt-8 flex flex-1 flex-col">
-                    <h2 className="text-sm font-semibold uppercase leading-snug tracking-[0.12em] text-foreground">
-                      {card.name || card.title}
+                    <h2 className="text-base font-semibold leading-snug tracking-tight text-foreground">
+                      {card.title}
                     </h2>
+                    {card.name ? (
+                      <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-muted">{card.name}</p>
+                    ) : null}
                     <div
                       className={`mt-3 h-px w-full ${isLive ? "bg-foreground/15" : "bg-border"}`}
                       aria-hidden
@@ -302,7 +305,9 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                         </Button>
                       </div>
                     ) : (
-                      <p className="text-xs uppercase tracking-wide text-muted">Not selectable yet</p>
+                      <div className="flex min-h-[2.75rem] items-end">
+                        <p className="text-xs uppercase tracking-wide text-muted">Not selectable yet</p>
+                      </div>
                     )}
                     {isLive ? <ArrowLink className="shrink-0 text-accent" /> : <ArrowLink className="shrink-0 text-muted/40" />}
                   </div>

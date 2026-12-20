@@ -20,7 +20,7 @@ export function AccountTab({
       const response = await fetch("/api/auth/status");
       const json = (await response.json()) as { authMode?: string; user?: { email: string } | null };
       if (json.authMode === "supabase") {
-        setAuthModeLabel("Supabase magic link");
+        setAuthModeLabel("Email magic link");
         setEmail(json.user?.email ?? null);
       } else {
         setAuthModeLabel("Demo session cookie");

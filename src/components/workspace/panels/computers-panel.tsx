@@ -15,8 +15,8 @@ export function ComputersPanel({ desk }: { desk: DeskPayload }) {
           </p>
           <p className="text-muted">
             {computer.size === "none"
-              ? "No agent computer"
-              : `Agent computer ${computer.state.replaceAll("_", " ")}`}
+              ? "No computer for this role"
+              : `Computer ${computer.state.replaceAll("_", " ")}`}
           </p>
           {computer.shellError ? (
             <p className="mt-1 text-xs text-danger" role="alert">

@@ -43,7 +43,7 @@ export const BLOG_INDEX_DESCRIPTION =
 export const CALLBACK_TITLE = "BizOS sign-in | Finish your email magic link today";
 
 export const CALLBACK_DESCRIPTION =
-  "Finish a BizOS email magic link when Supabase keys are set. Without those keys, keep going with the demo session this browser already stored for you here.";
+  "Finish your BizOS email magic link on this page. If email sign-in is not configured on this host, continue with the demo session this browser already stored.";
 
 export const NOT_FOUND_TITLE = "BizOS missing page | The page you wanted is not here";
 

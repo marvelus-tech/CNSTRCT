@@ -9,10 +9,12 @@ export function WorkspaceDangerZone({
   businessId,
   businessName,
   onError,
+  onHaltDeskPolling,
 }: {
   businessId: string;
   businessName: string;
   onError: (message: string) => void;
+  onHaltDeskPolling?: () => void;
 }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -21,6 +23,7 @@ export function WorkspaceDangerZone({
   async function deleteBusiness() {
     setBusy(true);
     onError("");
+    onHaltDeskPolling?.();
     const response = await fetch("/api/desk/reset", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
