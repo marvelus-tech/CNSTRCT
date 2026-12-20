@@ -82,7 +82,7 @@ function CheckoutInner() {
           </ul>
           <div className="mt-6 flex flex-col gap-3">
             <Button disabled={loading || !status?.configured} onClick={() => void startCheckout()} className="w-full">
-              {loading ? "Opening Stripe…" : "Pay with Stripe"}
+              {loading ? "Opening checkout…" : "Continue to checkout"}
             </Button>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap" role="group" aria-label="Other plans">
               {LANDING_PLAN_ORDER.filter((id) => id !== planId).map((id) => (

@@ -1,9 +1,26 @@
 import type { Capital, Profile, Space } from "./types";
 import { TEMPLATES } from "./templates";
 
+const PLACE_LIKE_RE = /^[A-Za-z][A-Za-z\s.'-]{0,26}$/;
+const NON_PLACE_RE = /\b(test|answer|qa|debug|lorem|asdf|foo|bar)\b/i;
+
+function looksLikePlaceLabel(label: string) {
+  if (!label || label.length > 28 || !PLACE_LIKE_RE.test(label)) return false;
+  if (NON_PLACE_RE.test(label)) return false;
+  const words = label.split(/\s+/).filter(Boolean);
+  if (words.length > 3) return false;
+  return true;
+}
+
+/** Turn triage location into a short place label for names and hero copy. */
 export function cityOf(location: string) {
-  const city = location.split(",")[0]?.trim() ?? "";
-  return city || "your area";
+  const trimmed = location.trim();
+  if (!trimmed) return "your area";
+  const metro = trimmed.match(/\b([A-Za-z][A-Za-z\s.'-]{1,24}),\s*[A-Z]{2}\b/);
+  if (metro) return metro[1]!.trim();
+  const first = trimmed.split(",")[0]?.trim() ?? "";
+  if (looksLikePlaceLabel(first)) return first;
+  return "your area";
 }
 
 export const LIVE_TEMPLATE_IDS = [
@@ -77,9 +94,6 @@ function personalizeSuffix(profile: Profile, pitch: string, templateId: Template
     } else {
       summary += ` You are open to local services work. Customers will feel your skill with ${profile.skills || "practical work"}.`;
     }
-  }
-  if (profile.hasIdea && profile.ideaText.trim()) {
-    summary += ` You also mentioned "${profile.ideaText.trim()}". This path does not replace that idea. It is a way to earn while it stays on the shelf.`;
   }
   return summary;
 }

@@ -18,6 +18,14 @@ const SCOUT_DAY_ZERO_ROUTINE_NAMES: Record<string, string> = {
   "home-services": "Weekday tradie sweep",
 };
 
+/** Idempotent boot when a workspace is already ready but day-0 seed never ran (e.g. missed transition). */
+export async function ensureWorkspaceBooted(businessId: string) {
+  const business = await getBusiness(businessId);
+  if (!business || business.provisionStatus !== "ready") return;
+  if (await hasAuditKind(businessId, DESK_BOOT_AUDIT_KIND)) return;
+  await maybeBootDesk(businessId, { previousStatus: "provisioning", newStatus: "ready" });
+}
+
 export async function maybeBootDesk(
   businessId: string,
   input: { previousStatus?: ProvisionStatus; newStatus: ProvisionStatus },

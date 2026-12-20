@@ -3901,15 +3901,16 @@ h4 {
   border-radius: var(--workspace-chat-radius);
 }
 
-/* Soft amber desk hint in light workspace header */
+/* Calm workspace hint below header */
 .workspace-topic-hint {
   margin-top: 0.75rem;
   display: flex;
   gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: 0;
-  border: 1px solid color-mix(in srgb, #f59e0b 25%, var(--workspace-tab-hairline));
-  background: color-mix(in srgb, #f59e0b 12%, var(--background));
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--foreground) 10%, var(--border));
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(34, 35, 38, 0.04);
 }
 
 .workspace-topic-hint__icon {
@@ -3917,7 +3918,7 @@ h4 {
   flex-shrink: 0;
   width: 1rem;
   height: 1rem;
-  color: #d97706;
+  color: var(--muted);
 }
 
 .workspace-header-wayfind__link {
@@ -3954,11 +3955,74 @@ h4 {
 }
 
 .command-center-empty-hex__path {
-  fill: color-mix(in srgb, var(--accent) 8%, transparent);
-  stroke: color-mix(in srgb, var(--accent) 32%, transparent);
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
   stroke-width: 1.5;
-  stroke-dasharray: 6 7;
   stroke-linecap: round;
+}
+
+.triage-step-progress {
+  width: 100%;
+}
+
+.triage-step-progress__track {
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--foreground) 8%, var(--background));
+}
+
+.triage-step-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ffb347));
+  transition: width 320ms ease;
+}
+
+.triage-step-progress__label {
+  margin-top: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.triage-step {
+  animation: triage-step-in 280ms ease both;
+}
+
+.triage-footer {
+  align-items: center;
+}
+
+@keyframes triage-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .triage-step-progress__fill,
+  .triage-step {
+    animation: none;
+    transition: none;
+  }
+}
+
+.workspace-chat-header {
+  padding-right: 3rem;
+}
+
+.workspace-chat-capsule {
+  gap: 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4711,10 +4775,13 @@ h4 {
 }
 
 .workspace-dashboard-timeline__label {
-  font-size: 0.625rem;
-  line-height: 1.1;
+  font-size: 0.65rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
   color: var(--muted);
   text-align: center;
+  padding-top: 0.125rem;
+  min-height: 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -63,9 +63,9 @@ export function WorkspaceAgentTabs({
             />
           ) : null}
         </p>
-        <p className="text-xs text-muted">{ROLE_SUBTEXT}</p>
+        <p className="text-xs leading-relaxed text-muted">{ROLE_SUBTEXT}</p>
         {routedTo ? (
-          <p className="mt-1 text-[0.6875rem] text-muted">Routes work to {routedTo}</p>
+          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-muted">Routes work to {routedTo}</p>
         ) : null}
       </div>
       <ChevronDown

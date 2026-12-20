@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const VENDOR_RE = /\b(Orgo|Composio|Treg)\b/;
+const VENDOR_RE = /\b(Orgo|Composio|Treg|Stripe|Supabase)\b/;
 const SCANNED_ROOTS = [
   path.join(root, "src", "components"),
   path.join(root, "src", "app"),

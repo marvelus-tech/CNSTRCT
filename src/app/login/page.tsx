@@ -180,11 +180,11 @@ function LoginForm() {
           </Button>
         )}
 
-        {!magicAvailable ? null : (
+        {!magicAvailable ? (
           <p className="mt-6 text-center text-xs text-muted">
-            Demo sign-in is only available when Supabase is not configured on this host.
+            Demo sign-in on this host is for local development when email sign-in is not wired.
           </p>
-        )}
+        ) : null}
 
         {error ? <p className="mt-4 text-sm text-danger">{error}</p> : null}
       </main>
