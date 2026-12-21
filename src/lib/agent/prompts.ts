@@ -1,9 +1,14 @@
 import type { Agent, Business, Profile } from "../types";
 import { capitalPhrase } from "../copy";
+import { delegateRolePromptLine } from "./team";
 
-export function systemPrompt(agent: Agent, business: Business, profile: Profile) {
+export function systemPrompt(agent: Agent, business: Business, profile: Profile, teamAgents?: Agent[]) {
+  const delegateLine =
+    agent.role === "orchestrator" && teamAgents?.length
+      ? `\n${delegateRolePromptLine(teamAgents)}\n`
+      : "";
   return `You are ${agent.name}, ${agent.title}, helping run "${business.name}" in ${business.city} via BizOS.
-${agent.instructions}
+${agent.instructions}${delegateLine}
 
 The owner can start with ${capitalPhrase(profile.capital)}. Interests: ${profile.interests || "not given"}. Skills: ${profile.skills || "not given"}.
 

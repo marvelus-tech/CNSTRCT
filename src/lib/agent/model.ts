@@ -313,7 +313,7 @@ function toolResultContent(row: StoredMessage) {
 /** OpenAI/xAI chat message array for a turn (exported for regression tests). */
 export function buildLiveChatMessages(input: ModelInput): Record<string, unknown>[] {
   const messages: Record<string, unknown>[] = [
-    { role: "system", content: systemPrompt(input.agent, input.business, input.profile) },
+    { role: "system", content: systemPrompt(input.agent, input.business, input.profile, input.teamAgents) },
   ];
   const rows = input.turnRows;
   let index = 0;
@@ -431,7 +431,16 @@ type LiveRoute = {
   model: string;
 };
 
-const XAI_MODEL_FALLBACKS = ["grok-3", "grok-4-fast-reasoning"] as const;
+const XAI_MODEL_FALLBACKS = ["grok-4.6", "grok-4.3"] as const;
+
+/** xAI model ids to try after the configured primary (tests and diagnostics). */
+export function xaiModelFallbackChain(primaryModel: string): string[] {
+  const chain = [primaryModel];
+  for (const model of XAI_MODEL_FALLBACKS) {
+    if (model !== primaryModel) chain.push(model);
+  }
+  return chain;
+}
 
 export class ModelHttpError extends Error {
   constructor(

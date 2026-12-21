@@ -18,6 +18,8 @@ export interface ModelInput {
   trigger: Trigger;
   turnRows: StoredMessage[];
   leads: Lead[];
+  /** Specialists on the business (orchestrator turns only), for delegate tool prompts. */
+  teamAgents?: Agent[];
 }
 
 export interface ToolContext {
