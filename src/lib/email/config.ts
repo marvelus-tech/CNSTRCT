@@ -1,4 +1,4 @@
-/** Product transactional mail (Resend). Magic links stay on Supabase. */
+/** Product transactional mail (Resend), including BizOS-branded magic links when admin auth is configured. */
 
 export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim());
