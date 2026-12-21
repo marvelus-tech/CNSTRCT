@@ -64,7 +64,7 @@ export function LandingHero() {
 
   return (
     <section
-      className="landing-hero-viewport bg-card px-4 pb-10 pt-6 sm:px-5 sm:pb-14 sm:pt-8 md:px-10 md:pb-16 md:pt-12"
+      className="landing-hero-viewport bg-background px-4 pb-10 pt-6 sm:px-5 sm:pb-14 sm:pt-8 md:px-10 md:pb-16 md:pt-12"
       aria-label="BizOS introduction"
       data-hero-lockup={useMacLockup ? "mac" : "gradient"}
     >

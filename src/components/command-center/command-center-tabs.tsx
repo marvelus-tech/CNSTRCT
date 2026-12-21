@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { cn } from "@/lib/utils";
-
 export type CommandCenterTab = "businesses" | "account";
 
 const TAB_ORDER: CommandCenterTab[] = ["businesses", "account"];
@@ -61,7 +59,7 @@ export function CommandCenterTabs({
       ref={tablistRef}
       role="tablist"
       aria-label="Cmd center sections"
-      className="flex gap-0 border-b border-border"
+      className="command-center-segment w-fit max-w-full"
       onKeyDown={onKeyDown}
     >
       {TAB_ORDER.map((tab) => {
@@ -77,12 +75,7 @@ export function CommandCenterTabs({
             aria-controls={`${tabDomId(tab)}-panel`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab)}
-            className={cn(
-              "relative -mb-px min-h-[44px] border-b-2 px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none",
-              selected
-                ? "border-foreground text-foreground"
-                : "border-transparent text-muted hover:border-border hover:text-foreground",
-            )}
+            className="command-center-segment__tab min-h-[40px] motion-reduce:transition-none"
           >
             {visibleLabel}
           </button>
@@ -109,7 +102,7 @@ export function CommandCenterTabPanel({
       aria-labelledby={`${tabDomId(tab)}-tab`}
       hidden={hidden}
       tabIndex={hidden ? undefined : 0}
-      className={cn("outline-none", hidden && "hidden")}
+      className={hidden ? "hidden outline-none" : "outline-none"}
     >
       {children}
     </div>

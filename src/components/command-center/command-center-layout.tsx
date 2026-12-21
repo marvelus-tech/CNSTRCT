@@ -20,13 +20,16 @@ export function CommandCenterLayout({
 }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background lg:min-h-screen">
-      <header className="sticky top-0 z-20 bg-background/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-[var(--surface-border)] bg-card/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md">
         <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-10">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-            <Wordmark href="/command-center" />
-            <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">Cmd center</h1>
+          <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <div className="min-w-0">
+              <Wordmark href="/command-center" />
+              <p className="eyebrow mt-3">Operations</p>
+              <h1 className="text-xl font-semibold tracking-[-0.03em] text-foreground sm:text-2xl">Cmd center</h1>
+            </div>
           </div>
-          <div className="mt-3">
+          <div className="mt-4">
             <CommandCenterTabs activeTab={activeTab} onChange={onTabChange} />
           </div>
         </div>

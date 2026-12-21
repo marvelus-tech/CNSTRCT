@@ -159,7 +159,7 @@ export function TriageFlow({
       <main className="triage-main mx-auto flex w-full max-w-xl flex-col justify-start px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:min-h-[70vh] sm:justify-center sm:px-5 sm:pb-16 sm:pt-0">
         <TriageStepProgress step={step} total={QUESTIONS.length} />
         <div key={step} className="triage-step rise mt-6">
-          <h1 className="text-[1.65rem] font-semibold leading-snug tracking-tight sm:text-4xl sm:leading-tight">
+          <h1 className="text-[1.65rem] font-semibold leading-snug tracking-[-0.03em] sm:text-4xl sm:leading-tight">
             {question.prompt}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{question.hint}</p>
@@ -178,7 +178,7 @@ export function TriageFlow({
                     type="button"
                     onClick={() => setDraft({ ...draft, [question.id]: option.value })}
                     className={cn(
-                      "choice-tile rounded-none transition-transform motion-reduce:transition-none",
+                      "choice-tile motion-reduce:transition-none",
                       draft[question.id] === option.value && "choice-tile--selected",
                     )}
                   >
@@ -194,7 +194,7 @@ export function TriageFlow({
                     type="button"
                     onClick={() => setDraft({ ...draft, hasIdea: value })}
                     className={cn(
-                      "choice-tile rounded-none transition-transform motion-reduce:transition-none",
+                      "choice-tile motion-reduce:transition-none",
                       draft.hasIdea === value && "choice-tile--selected",
                     )}
                   >

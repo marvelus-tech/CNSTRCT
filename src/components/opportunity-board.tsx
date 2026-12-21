@@ -128,7 +128,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
 
   return (
     <div className="min-h-full bg-background">
-      <header className="flex items-center justify-between px-5 py-4 md:px-10">
+      <header className="flex items-center justify-between border-b border-[var(--surface-border)] bg-card/90 px-5 py-4 backdrop-blur-sm md:px-10">
         <Wordmark />
         <div className="flex items-center gap-4 text-sm text-muted">
           {fromCommandCenter ? (
@@ -143,8 +143,8 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
       </header>
       <main className="mx-auto max-w-6xl px-5 pb-16 pt-8">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Matched paths</p>
-          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
+          <p className="eyebrow">Matched paths</p>
+          <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-5xl">
             Paths that fit your space and budget
           </h1>
           <p className="mt-3 max-w-xl text-muted">
@@ -179,7 +179,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
             return (
               <article
                 key={card.id}
-                className="group relative flex min-h-[540px] flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-[#faf9f6] shadow-[0_8px_30px_rgba(28,25,21,0.07)] transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_16px_44px_rgba(28,25,21,0.11)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="surface-elevated surface-elevated--interactive group relative flex min-h-[540px] flex-col overflow-hidden rounded-2xl bg-[#faf9f6] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <img
                   src={photoSrc}
