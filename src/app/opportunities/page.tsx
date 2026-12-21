@@ -19,7 +19,7 @@ export default async function OpportunitiesPage() {
   const gate = await betaGateForUser(user);
   if (gate) {
     return (
-      <div className="min-h-full bg-background">
+      <div className="min-h-full bg-[#F8F7F4]">
         <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <Wordmark />
         </header>
@@ -30,7 +30,7 @@ export default async function OpportunitiesPage() {
     );
   }
   return (
-    <Suspense fallback={<div className="min-h-full bg-background" />}>
+    <Suspense fallback={<div className="min-h-full bg-[#F8F7F4]" />}>
       <OpportunityBoard initialSignedIn={Boolean(user)} />
     </Suspense>
   );
