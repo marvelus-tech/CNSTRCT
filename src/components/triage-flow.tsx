@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,20 @@ import { cn } from "@/lib/utils";
 
 type TriagePhase = "questions" | "matching";
 
+function TriageStepProgress({ step, total }: { step: number; total: number }) {
+  const pct = total <= 1 ? 100 : Math.round(((step + 1) / total) * 100);
+  return (
+    <div className="triage-step-progress" aria-label={`Question ${step + 1} of ${total}`}>
+      <div className="triage-step-progress__track">
+        <div className="triage-step-progress__fill" style={{ width: `${pct}%` }} />
+      </div>
+      <p className="triage-step-progress__label">
+        Step {step + 1} of {total}
+      </p>
+    </div>
+  );
+}
+
 export function TriageFlow({
   magicLinkEnabled = false,
   initialSignedIn,
@@ -39,6 +54,7 @@ export function TriageFlow({
   const [saving, setSaving] = useState(false);
   const [phase, setPhase] = useState<TriagePhase>("questions");
   const question = QUESTIONS[step]!;
+  const ready = valueOkForQuestion(question, draft);
 
   useEffect(() => {
     if (searchParams.get("intent") === "new") {
@@ -62,13 +78,6 @@ export function TriageFlow({
     if (optionalEmpty) return "Skip";
     if (step === QUESTIONS.length - 1) return "See your options";
     return "Continue";
-  }
-
-  function valueOk() {
-    if (question.kind === "idea") return draft.hasIdea === "yes" || draft.hasIdea === "no";
-    if (question.kind === "choice") return Boolean(draft[question.id]);
-    if ("optional" in question && question.optional) return true;
-    return (draft[question.id] ?? "").trim().length > 1;
   }
 
   async function finish(next: TriageDraft) {
@@ -97,7 +106,7 @@ export function TriageFlow({
   }
 
   async function next() {
-    if (!valueOk()) {
+    if (!ready) {
       setError("Add an answer to continue.");
       return;
     }
@@ -135,16 +144,21 @@ export function TriageFlow({
     );
   }
 
+  const showInlineSignIn = magicLinkEnabled && signedIn === false && step === QUESTIONS.length - 1;
+
   return (
     <div className="min-h-full bg-background">
       <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
         <Wordmark />
-        <p className="hud-readout shrink-0 text-muted">
-          {step + 1} of {QUESTIONS.length}
-        </p>
+        {signedIn === false ? (
+          <Link href="/login?next=/triage" className="text-sm font-medium text-muted hover:text-foreground">
+            Sign in
+          </Link>
+        ) : null}
       </header>
-      <main className="mx-auto flex w-full max-w-xl flex-col justify-start px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:min-h-[70vh] sm:justify-center sm:px-5 sm:pb-16 sm:pt-0">
-        <div className="rise">
+      <main className="triage-main mx-auto flex w-full max-w-xl flex-col justify-start px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:min-h-[70vh] sm:justify-center sm:px-5 sm:pb-16 sm:pt-0">
+        <TriageStepProgress step={step} total={QUESTIONS.length} />
+        <div key={step} className="triage-step rise mt-6">
           <h1 className="text-[1.65rem] font-semibold leading-snug tracking-tight sm:text-4xl sm:leading-tight">
             {question.prompt}
           </h1>
@@ -164,7 +178,7 @@ export function TriageFlow({
                     type="button"
                     onClick={() => setDraft({ ...draft, [question.id]: option.value })}
                     className={cn(
-                      "choice-tile rounded-none",
+                      "choice-tile rounded-none transition-transform motion-reduce:transition-none",
                       draft[question.id] === option.value && "choice-tile--selected",
                     )}
                   >
@@ -179,7 +193,10 @@ export function TriageFlow({
                     key={value}
                     type="button"
                     onClick={() => setDraft({ ...draft, hasIdea: value })}
-                    className={cn("choice-tile rounded-none", draft.hasIdea === value && "choice-tile--selected")}
+                    className={cn(
+                      "choice-tile rounded-none transition-transform motion-reduce:transition-none",
+                      draft.hasIdea === value && "choice-tile--selected",
+                    )}
                   >
                     {value === "yes" ? "Yes, I have one" : "Not yet"}
                   </button>
@@ -195,7 +212,10 @@ export function TriageFlow({
             ) : null}
           </div>
           {error ? <p className="mt-4 text-sm text-danger">{error}</p> : null}
-          <div className="mt-8 flex w-full items-center justify-between gap-3">
+          {!ready && !error ? (
+            <p className="mt-3 text-xs text-muted">Choose or type an answer to enable Continue.</p>
+          ) : null}
+          <div className="triage-footer mt-8 flex w-full items-center justify-between gap-3">
             <span className="inline-flex shrink-0 items-center p-[6px]">
               <DottedArrowBack
                 type="button"
@@ -206,20 +226,18 @@ export function TriageFlow({
             </span>
             <Button
               type="button"
-              className="min-w-0 shrink"
+              className="min-w-[8.5rem] shrink"
               onClick={() => void next()}
-              disabled={saving || !valueOk()}
+              disabled={saving || !ready}
+              aria-disabled={saving || !ready}
             >
               {buttonLabel()}
             </Button>
           </div>
         </div>
-        {magicLinkEnabled && signedIn === false ? (
-          <form
-            onSubmit={sendMagic}
-            className="mt-12 grid gap-3 border-t border-border pt-6 text-sm text-muted sm:mt-16"
-          >
-            <p>Sign in with a one-time link sent to your email.</p>
+        {showInlineSignIn ? (
+          <form onSubmit={sendMagic} className="mt-10 grid gap-3 border-t border-border pt-6 text-sm text-muted">
+            <p>Save progress: sign in with a one-time email link before you pick a path.</p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
               <Input
                 type="email"
@@ -239,4 +257,14 @@ export function TriageFlow({
       </main>
     </div>
   );
+}
+
+function valueOkForQuestion(
+  question: (typeof QUESTIONS)[number],
+  draft: TriageDraft,
+) {
+  if (question.kind === "idea") return draft.hasIdea === "yes" || draft.hasIdea === "no";
+  if (question.kind === "choice") return Boolean(draft[question.id]);
+  if ("optional" in question && question.optional) return true;
+  return (draft[question.id] ?? "").trim().length > 1;
 }

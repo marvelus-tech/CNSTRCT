@@ -396,8 +396,16 @@ function BusinessesPanel({
     return <CommandCenterEmptyState />;
   }
 
+  const soleBusiness = (businesses ?? []).length === 1;
+
   return (
-    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <ul
+      className={
+        soleBusiness
+          ? "mx-auto grid w-full max-w-md grid-cols-1 gap-4"
+          : "grid grid-cols-1 gap-4 md:grid-cols-2"
+      }
+    >
       {(businesses ?? []).map((business) => {
         const highlight = business.id === highlightId;
         return (
@@ -425,9 +433,6 @@ function BusinessesPanel({
               </div>
             </div>
             <p className="mt-1 text-sm text-muted">{business.city}</p>
-            {business.ventureSummary?.interestsSnippet ? (
-              <p className="mt-2 line-clamp-2 text-xs text-muted">{business.ventureSummary.interestsSnippet}</p>
-            ) : null}
             <ProvisionStatusBadges business={business} />
             <BusinessTryAgain
               businessId={business.id}
@@ -467,6 +472,13 @@ function BusinessesPanel({
           </li>
         );
       })}
+      {soleBusiness ? (
+        <li className="list-none">
+          <div className="mt-2 flex justify-center border-t border-border pt-6">
+            <StartNewBusinessButton />
+          </div>
+        </li>
+      ) : null}
     </ul>
   );
 }

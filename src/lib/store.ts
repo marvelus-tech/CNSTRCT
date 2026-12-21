@@ -300,6 +300,14 @@ function mapBusiness(row: Record<string, unknown>): Business {
   };
 }
 
+export async function setBusinessName(businessId: string, name: string) {
+  const trimmed = name.trim();
+  if (trimmed.length < 2 || trimmed.length > 80) {
+    throw new Error("Business name must be between 2 and 80 characters.");
+  }
+  await (await db()).prepare("UPDATE businesses SET name = ? WHERE id = ?").run(trimmed, businessId);
+}
+
 export async function setBusinessRoutinesPaused(businessId: string, paused: boolean) {
   await (await db())
     .prepare("UPDATE businesses SET routines_paused = ? WHERE id = ?")

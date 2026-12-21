@@ -40,6 +40,11 @@ test("opportunityPreviewForProfile filters live paths and keeps soon templates",
   assert.ok(clip && "riskLabel" in clip && clip.riskLabel);
   const gov = soon.find((c) => c.id === "gov-contract-broker");
   assert.equal(gov?.live, false);
+  assert.ok(gov?.capitalLabel && gov?.riskLabel);
+  for (const templateId of ["mobile-detailing", "estate-clearance"] as const) {
+    const row = soon.find((c) => c.id === templateId);
+    assert.ok(row?.capitalLabel && row?.riskLabel, `${templateId} should expose capital and risk chips`);
+  }
   assert.equal(preview.consultationRecommended, true);
   assert.equal(preview.consultationMode, "redirect");
   assert.ok(preview.triageSummaryForIntake.includes("cookie stand"));

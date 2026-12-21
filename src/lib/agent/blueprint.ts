@@ -146,7 +146,7 @@ function leadExample(
   patch: Partial<{ name: string; phone: string; address: string; service: string }> = {},
 ) {
   return {
-    name: patch.name ?? "Example Owner",
+    name: patch.name ?? "Jordan Lee",
     phone: patch.phone ?? "555-0100",
     address: patch.address ?? `100 Main Street, ${city}`,
     service: patch.service ?? "Workflow sample",

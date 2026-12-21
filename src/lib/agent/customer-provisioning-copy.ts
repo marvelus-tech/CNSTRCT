@@ -4,6 +4,9 @@ import type { ProvisioningJobStatus, ProvisioningProvider } from "../types";
 /** Primary CTA for starting / building a venture from owner UI. */
 export const CUSTOMER_CTA_BUILD_BIZ = "Start A Biz";
 
+/** Opportunity card CTA when a live path is selected. */
+export const CUSTOMER_CTA_OPPORTUNITY_BUILD = "Build it";
+
 export const CUSTOMER_PROVISION_HEADLINE_SETTING_UP = "Setting up your biz";
 export const CUSTOMER_PROVISION_HEADLINE_READY = "Your biz is ready";
 export const CUSTOMER_CONSTRUCT_ERROR = "Could not build this biz.";

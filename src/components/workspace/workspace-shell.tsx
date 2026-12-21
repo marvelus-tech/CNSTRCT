@@ -48,6 +48,11 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   const chatFabRef = useRef<HTMLButtonElement>(null);
   const chatCloseRef = useRef<HTMLButtonElement>(null);
   const deepLinkApplied = useRef(false);
+  const pollingActiveRef = useRef(true);
+
+  const haltDeskPolling = useCallback(() => {
+    pollingActiveRef.current = false;
+  }, []);
 
   const reload = useCallback(async () => {
     const [deskRes, billingRes] = await Promise.all([
@@ -66,10 +71,17 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
   }, [businessId]);
 
   useEffect(() => {
+    pollingActiveRef.current = true;
     void fetch(`/api/businesses/${encodeURIComponent(businessId)}/desk/wake`, { method: "POST" });
     void reload();
-    const timer = setInterval(() => void reload(), 4000);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => {
+      if (!pollingActiveRef.current) return;
+      void reload();
+    }, 4000);
+    return () => {
+      pollingActiveRef.current = false;
+      clearInterval(timer);
+    };
   }, [businessId, reload]);
 
   useEffect(() => {
@@ -238,6 +250,8 @@ export function WorkspaceShell({ businessId }: { businessId: string }) {
                     busy={busy}
                     onError={setError}
                     onBusy={setBusy}
+                    onHaltDeskPolling={haltDeskPolling}
+                    onBusinessRenamed={() => void reload()}
                   />
                 </WorkspaceSettingsPanel>
               </div>
