@@ -1,5 +1,8 @@
 import { allowMagicLinkIssue } from "./auth-rate-limit";
-import { sendMagicLink } from "./supabase";
+import { emailConfigured } from "./email/config";
+import { sendTransactional } from "./email/send";
+import { magicLinkEmailContent } from "./email/templates";
+import { generateAdminMagicLink, sendMagicLink, supabaseAdminConfigured } from "./supabase";
 
 export { isOtpExpiredAuthError } from "./auth-otp-errors";
 
@@ -67,6 +70,24 @@ export async function issueMagicLink(email: string, emailRedirectTo: string, rat
   if (!allowMagicLinkIssue(rateKey)) {
     return { ok: false as const, status: 429, error: "Too many attempts. Wait a minute and try again." };
   }
+
+  if (supabaseAdminConfigured() && emailConfigured()) {
+    const generated = await generateAdminMagicLink(normalized, emailRedirectTo);
+    if (generated.ok) {
+      const content = magicLinkEmailContent({ signInUrl: generated.signInUrl });
+      const emailed = await sendTransactional({
+        to: normalized,
+        subject: content.subject,
+        text: content.text,
+        html: content.html,
+        tags: [{ name: "category", value: "magic_link" }],
+      });
+      if (emailed.ok) {
+        return { ok: true as const };
+      }
+    }
+  }
+
   const result = await sendMagicLink(normalized, emailRedirectTo);
   if (!result.ok && result.reason === "unconfigured") {
     return {
