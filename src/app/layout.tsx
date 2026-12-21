@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { BillingDevBanner } from "@/components/billing-dev-banner";
@@ -28,13 +28,16 @@ export const metadata: Metadata = {
   applicationName: "BizOS",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "BizOS" },
-  themeColor: "#f8f7f4",
   openGraph: {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
     siteName: "BizOS",
     type: "website",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f8f7f4",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
