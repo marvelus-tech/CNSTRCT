@@ -64,7 +64,7 @@ function CallbackInner() {
       <Wordmark />
       <h1 className="mt-8 text-4xl font-semibold tracking-tight">Magic link</h1>
       <p className="mt-4 text-muted">
-        Supabase can email a sign-in link when NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are set. The email template should send people here with token_hash and type. Without those keys, use the demo session from Start.
+        BizOS can email a one-time sign-in link. Open the link on this device so we can finish sign-in. If email sign-in is not enabled on this host, use the demo session from the home page.
       </p>
       {bridging ? <p className="mt-6 text-sm text-muted">Signing you in…</p> : null}
       {tokenHash ? (

@@ -21,7 +21,7 @@ import {
 } from "./provision-labels";
 import { STEP_LABELS, mapProvisionProgress } from "./provision-progress";
 
-const VENDOR_RE = /\b(Orgo|Composio|Treg)\b/i;
+const VENDOR_RE = /\b(Orgo|Composio|Treg|Stripe|Supabase)\b/i;
 
 const OWNER_STRING_FIXTURES: string[] = [];
 

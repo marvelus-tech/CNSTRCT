@@ -35,7 +35,7 @@ test("desk sweep asks before send and can be refused", async () => {
   const card = liveCardCopy((await getProfile(user.id))!);
   assert.match(card.summary, /Austin/);
   assert.match(card.summary, /basically no cash/);
-  assert.match(card.summary, /cookie stand/);
+  assert.match(card.summary, /matching and follow-up/i);
 
   const desk = await openDesk(user.id, profile);
   assert.equal(desk.business.name, "Austin Home Match");

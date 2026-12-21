@@ -73,12 +73,16 @@ export const TEMPLATES: TemplateDefinition[] = [
     live: false,
     title: "Mobile detailing bookings",
     pitch: "Take driveway bookings and hand them to detailers who already have the gear. You keep the booking margin.",
+    riskLabel: "No-show bookings and weather",
+    capitalLabel: "Low: phone and scheduling",
   },
   {
     id: "estate-clearance",
     live: false,
     title: "Estate-clearance resale",
     pitch: "Collect house-clearance leads, draft pickup notes, and list items only after the owner approves.",
+    riskLabel: "Estate access and item condition",
+    capitalLabel: "Truck or haul-away partner",
   },
 ];
 

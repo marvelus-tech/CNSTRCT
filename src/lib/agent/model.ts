@@ -424,20 +424,133 @@ export function parseToolCalls(
   return { calls, parseError: null };
 }
 
-export async function callModel(input: ModelInput, schemas: unknown[]): Promise<ModelResult> {
-  const live = liveConfigured();
-  if (!live) return mockModel(input);
-  const messages = buildLiveChatMessages(input);
-  const response = await fetch(`${live.base}/chat/completions`, {
+type LiveRoute = {
+  vendor: "xai" | "openai";
+  base: string;
+  key: string;
+  model: string;
+};
+
+const XAI_MODEL_FALLBACKS = ["grok-3", "grok-4-fast-reasoning"] as const;
+
+export class ModelHttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ModelHttpError";
+  }
+}
+
+/** Normalize tool defs for OpenAI/xAI chat/completions function calling. */
+export function normalizeToolSchemas(schemas: unknown[]): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  for (const entry of schemas) {
+    if (!entry || typeof entry !== "object") continue;
+    const tool = entry as {
+      type?: string;
+      function?: { name?: string; description?: string; parameters?: Record<string, unknown> };
+    };
+    const fn = tool.function;
+    const name = fn?.name?.trim();
+    if (!name) continue;
+    const description = (fn?.description ?? `Tool ${name}`).trim();
+    const params = fn?.parameters;
+    const parameters: Record<string, unknown> =
+      params && typeof params === "object" && params.type === "object"
+        ? { ...params }
+        : { type: "object", properties: {} };
+    if (parameters.type !== "object") parameters.type = "object";
+    if (!parameters.properties || typeof parameters.properties !== "object") {
+      parameters.properties = {};
+    }
+    if (!("additionalProperties" in parameters)) {
+      parameters.additionalProperties = false;
+    }
+    out.push({
+      type: "function",
+      function: { name, description, parameters },
+    });
+  }
+  return out;
+}
+
+/** Chat completions JSON body; omits `tools` when there are none (some providers 400 on `tools: []`). */
+export function buildChatCompletionBody(
+  model: string,
+  messages: Record<string, unknown>[],
+  schemas: unknown[],
+): Record<string, unknown> {
+  const body: Record<string, unknown> = { model, messages, temperature: 0.3 };
+  const tools = normalizeToolSchemas(schemas);
+  if (tools.length > 0) body.tools = tools;
+  return body;
+}
+
+async function readModelErrorBody(response: Response): Promise<string> {
+  try {
+    const text = await response.text();
+    if (!text) return response.statusText || "Unknown error";
+    const json = JSON.parse(text) as { error?: { message?: string } | string; message?: string };
+    const nested =
+      typeof json.error === "object" && json.error?.message
+        ? json.error.message
+        : typeof json.error === "string"
+          ? json.error
+          : json.message;
+    return String(nested ?? text).slice(0, 500);
+  } catch {
+    return response.statusText || "Unknown error";
+  }
+}
+
+function liveRoutes(primary: NonNullable<ReturnType<typeof liveConfigured>>): LiveRoute[] {
+  const routes: LiveRoute[] = [{ vendor: primary.vendor, base: primary.base, key: primary.key, model: primary.model }];
+  if (primary.vendor === "xai") {
+    for (const model of XAI_MODEL_FALLBACKS) {
+      if (model !== primary.model) {
+        routes.push({ vendor: "xai", base: primary.base, key: primary.key, model });
+      }
+    }
+    if (process.env.OPENAI_API_KEY) {
+      routes.push({
+        vendor: "openai",
+        base: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
+        key: process.env.OPENAI_API_KEY,
+        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+      });
+    }
+  }
+  return routes;
+}
+
+async function requestChatCompletion(
+  route: LiveRoute,
+  messages: Record<string, unknown>[],
+  schemas: unknown[],
+): Promise<ModelResult> {
+  const response = await fetch(`${route.base}/chat/completions`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${live.key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: live.model, messages, tools: schemas, temperature: 0.3 }),
+    headers: { Authorization: `Bearer ${route.key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(buildChatCompletionBody(route.model, messages, schemas)),
     signal: AbortSignal.timeout(45_000),
   });
-  if (!response.ok) throw new Error(`Model request failed (${response.status}).`);
+  if (!response.ok) {
+    const detail = await readModelErrorBody(response);
+    console.error("[callModel] chat/completions failed", {
+      status: response.status,
+      vendor: route.vendor,
+      model: route.model,
+      detail,
+    });
+    throw new ModelHttpError(response.status, `Model request failed (${response.status}).`);
+  }
   const json = (await response.json()) as {
     usage?: { total_tokens?: number };
-    choices?: { message?: { content?: string; tool_calls?: { id: string; function?: { name?: string; arguments?: string } }[] } }[];
+    choices?: {
+      message?: { content?: string; tool_calls?: { id: string; function?: { name?: string; arguments?: string } }[] };
+    }[];
   };
   const message = json.choices?.[0]?.message;
   const parsed = parseToolCalls(message?.tool_calls);
@@ -453,4 +566,30 @@ export async function callModel(input: ModelInput, schemas: unknown[]): Promise<
     calls: parsed.calls,
     tokens: json.usage?.total_tokens || TOKENS_PER_MOCK_TURN,
   };
+}
+
+export async function callModel(input: ModelInput, schemas: unknown[]): Promise<ModelResult> {
+  const live = liveConfigured();
+  if (!live) return mockModel(input);
+  const messages = buildLiveChatMessages(input);
+  const routes = liveRoutes(live);
+  let lastError: ModelHttpError | null = null;
+  for (let index = 0; index < routes.length; index += 1) {
+    const route = routes[index]!;
+    const hasFallback = index < routes.length - 1;
+    try {
+      return await requestChatCompletion(route, messages, schemas);
+    } catch (error) {
+      if (
+        error instanceof ModelHttpError &&
+        hasFallback &&
+        (error.status === 400 || error.status === 404)
+      ) {
+        lastError = error;
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw lastError ?? new ModelHttpError(500, "Model request failed.");
 }

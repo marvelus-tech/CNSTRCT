@@ -3,9 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CUSTOMER_CTA_BUILD_BIZ } from "@/lib/agent/customer-provisioning-copy";
+import { CUSTOMER_CTA_OPPORTUNITY_BUILD } from "@/lib/agent/customer-provisioning-copy";
 import { Wordmark } from "@/components/wordmark";
-import { OpportunitySpaceField } from "@/components/opportunity-space-field";
 import { draftToProfileBody, isTriageDraftComplete, loadTriageDraft } from "@/lib/triage-draft";
 import Link from "next/link";
 import { ConsultationBanner } from "@/components/consultation-banner";
@@ -29,69 +28,8 @@ interface ExcludedPath {
   reason: string;
 }
 
-const CARD_ICONS: Record<string, string> = {
-  "content-clipping": "clip",
-  "marketplace-local-flip": "flip",
-  "marketplace-ship-flip": "ship",
-  "liquidation-reseller": "liquidation",
-  "amazon-influencer": "amazon",
-  "home-services": "homeServices",
-  "gov-contract-broker": "gov",
-  "mobile-detailing": "detailing",
-  "estate-clearance": "estate",
-};
-
-function CardIcon({ kind }: { kind: string }) {
-  const stroke = "currentColor";
-  if (kind === "homeServices") {
-    return (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden className="text-foreground/80">
-        <path d="M24 8L40 20V40H32V28H16V40H8V20L24 8Z" stroke={stroke} strokeWidth="1.25" />
-        <path d="M20 40V32H28V40" stroke={stroke} strokeWidth="1.25" />
-      </svg>
-    );
-  }
-  if (kind === "detailing") {
-    return (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden className="text-foreground/55">
-        <circle cx="24" cy="24" r="14" stroke={stroke} strokeWidth="1.25" />
-        <ellipse cx="24" cy="24" rx="14" ry="5" stroke={stroke} strokeWidth="1" />
-        <path d="M24 10V38" stroke={stroke} strokeWidth="1" />
-        <path d="M10 24H38" stroke={stroke} strokeWidth="1" />
-      </svg>
-    );
-  }
-  if (kind === "clip") {
-    return (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden className="text-foreground/80">
-        <rect x="14" y="10" width="20" height="28" rx="3" stroke={stroke} strokeWidth="1.25" />
-        <path d="M19 18H29M19 24H26" stroke={stroke} strokeWidth="1.25" />
-      </svg>
-    );
-  }
-  if (kind === "flip" || kind === "ship") {
-    return (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden className="text-foreground/80">
-        <path d="M10 30H38L34 18H14L10 30Z" stroke={stroke} strokeWidth="1.25" strokeLinejoin="round" />
-        <circle cx="17" cy="32" r="2" stroke={stroke} strokeWidth="1.25" />
-        <circle cx="31" cy="32" r="2" stroke={stroke} strokeWidth="1.25" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden className="text-foreground/55">
-      <rect x="12" y="10" width="24" height="28" rx="2" stroke={stroke} strokeWidth="1.25" />
-      <path d="M16 18H32M16 24H28M16 30H24" stroke={stroke} strokeWidth="1" />
-    </svg>
-  );
-}
-
-function ArrowLink({ className }: { className?: string }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" className={className} aria-hidden>
-      <path d="M5 15L15 5M15 5H8M15 5V12" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+function nichePhotoAlt(title: string): string {
+  return `Editorial photo for ${title}`;
 }
 
 export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolean } = {}) {
@@ -190,7 +128,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
 
   return (
     <div className="min-h-full bg-background">
-      <header className="relative z-10 flex items-center justify-between px-5 py-4 md:px-10">
+      <header className="flex items-center justify-between px-5 py-4 md:px-10">
         <Wordmark />
         <div className="flex items-center gap-4 text-sm text-muted">
           {fromCommandCenter ? (
@@ -203,8 +141,8 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
           </Link>
         </div>
       </header>
-      <main className="relative mx-auto max-w-6xl px-5 pb-16 pt-8">
-        <div className="relative z-10">
+      <main className="mx-auto max-w-6xl px-5 pb-16 pt-8">
+        <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Matched paths</p>
           <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
             Paths that fit your space and budget
@@ -214,7 +152,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
           </p>
         </div>
         {fitBlocked ? (
-          <p className="relative z-10 mt-6 text-sm text-danger" role="status">
+          <p className="mt-6 text-sm text-danger" role="status">
             That path did not fit your triage answers. Pick one of the live options below, or{" "}
             <Link href="/consultation?source=fit-blocked" className="underline">
               request a consultation
@@ -224,7 +162,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
         ) : null}
         {consultationMode === "banner" ? <ConsultationBanner /> : null}
         {error ? (
-          <p className="relative z-10 mt-6 text-sm text-danger">
+          <p className="mt-6 text-sm text-danger">
             {error}{" "}
             {error.includes("triage") ? (
               <Link href="/triage" className="underline">
@@ -234,85 +172,89 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
           </p>
         ) : null}
 
-        <div className="relative mt-10 min-h-[420px] md:min-h-[380px]">
-          <OpportunitySpaceField />
-          <div className="relative z-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {(cards ?? []).map((card, index) => {
-              const iconKey = CARD_ICONS[card.id] ?? "estate";
-              const isLive = card.live;
-              return (
-                <article
-                  key={card.id}
-                  className={`opportunity-card rise flex min-h-[320px] flex-col border p-6 md:p-7 ${
-                    isLive ? "opportunity-card--live" : "opportunity-card--soon"
+        <div className="mt-10 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {(cards ?? []).map((card, index) => {
+            const isLive = card.live;
+            const photoSrc = `/images/niches/${card.id}.webp`;
+            return (
+              <article
+                key={card.id}
+                className="group relative flex min-h-[470px] flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-[#faf9f6] shadow-[0_8px_30px_rgba(28,25,21,0.07)] transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_16px_44px_rgba(28,25,21,0.11)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                <img
+                  src={photoSrc}
+                  alt={nichePhotoAlt(card.title)}
+                  width={640}
+                  height={800}
+                  className={`absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
+                    isLive ? "" : "grayscale-[45%]"
                   }`}
-                  style={{ animationDelay: `${index * 80}ms` }}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <CardIcon kind={iconKey} />
-                    <div className="flex flex-col items-end gap-1">
-                      {card.bestFit ? (
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">Best fit</span>
-                      ) : null}
-                      <span
-                        className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${
-                          isLive ? "text-accent" : "text-muted"
-                        }`}
-                      >
-                        {isLive ? "Live" : "Soon"}
+                  loading={index < 3 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  aria-hidden
+                  style={{
+                    background:
+                      "linear-gradient(to bottom, transparent 25%, rgba(250, 249, 246, 0.94) 58%, rgba(250, 249, 246, 0.99) 100%)",
+                  }}
+                />
+                <div className="relative z-10 flex flex-wrap items-start justify-end gap-2 p-4 pb-0">
+                  {card.bestFit ? (
+                    <span className="rounded-full border border-foreground/10 bg-[#faf9f6]/88 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent backdrop-blur-md">
+                      Best fit
+                    </span>
+                  ) : null}
+                  <span
+                    className={`rounded-full border border-foreground/10 bg-[#faf9f6]/88 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] backdrop-blur-md ${
+                      isLive ? "text-accent" : "text-muted"
+                    }`}
+                  >
+                    {isLive ? "Live" : "Soon"}
+                  </span>
+                </div>
+                <div className="relative z-10 mt-auto flex flex-col p-5 pt-8 md:p-6 md:pt-10">
+                  <h2 className="text-lg font-semibold leading-snug tracking-tight text-foreground">{card.title}</h2>
+                  {card.name ? (
+                    <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-foreground/70">{card.name}</p>
+                  ) : null}
+                  <p className="mt-3 text-sm leading-6 text-foreground/80">{card.summary || card.pitch}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {card.capitalLabel ? (
+                      <span className="rounded-full border border-foreground/15 bg-[#faf9f6]/90 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-foreground/85 backdrop-blur-sm">
+                        Capital: {card.capitalLabel}
                       </span>
-                    </div>
-                  </div>
-                  <div className="mt-8 flex flex-1 flex-col">
-                    <h2 className="text-sm font-semibold uppercase leading-snug tracking-[0.12em] text-foreground">
-                      {card.name || card.title}
-                    </h2>
-                    <div
-                      className={`mt-3 h-px w-full ${isLive ? "bg-foreground/15" : "bg-border"}`}
-                      aria-hidden
-                    />
-                    <p className="mt-4 flex-1 text-sm leading-6 text-muted">{card.summary || card.pitch}</p>
-                    {card.riskLabel || card.capitalLabel ? (
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {card.capitalLabel ? (
-                          <span className="rounded border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted">
-                            Capital: {card.capitalLabel}
-                          </span>
-                        ) : null}
-                        {card.riskLabel ? (
-                          <span className="rounded border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted">
-                            Risk: {card.riskLabel}
-                          </span>
-                        ) : null}
-                      </div>
+                    ) : null}
+                    {card.riskLabel ? (
+                      <span className="rounded-full border border-foreground/15 bg-[#faf9f6]/90 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-foreground/85 backdrop-blur-sm">
+                        Risk: {card.riskLabel}
+                      </span>
                     ) : null}
                   </div>
-                  <div className="mt-6 flex items-end justify-between gap-3">
+                  <div className="mt-5">
                     {isLive ? (
                       <div className="flex flex-col gap-1.5">
                         {signedIn === false ? (
-                          <p className="text-xs text-muted">Sign in to start this path. We will bring you back here after.</p>
+                          <p className="text-xs text-foreground/75">
+                            Sign in to start this path. We will bring you back here after.
+                          </p>
                         ) : null}
                         <Button onClick={() => void openLive(card.id)} disabled={opening}>
-                          {opening
-                            ? "Starting up…"
-                            : signedIn === false
-                              ? "Sign in to start"
-                              : CUSTOMER_CTA_BUILD_BIZ}
+                          {opening ? "Starting up…" : signedIn === false ? "Sign in to start" : CUSTOMER_CTA_OPPORTUNITY_BUILD}
                         </Button>
                       </div>
                     ) : (
-                      <p className="text-xs uppercase tracking-wide text-muted">Not selectable yet</p>
+                      <p className="text-xs font-medium uppercase tracking-[0.14em] text-foreground/60">Coming soon</p>
                     )}
-                    {isLive ? <ArrowLink className="shrink-0 text-accent" /> : <ArrowLink className="shrink-0 text-muted/40" />}
                   </div>
-                </article>
-              );
-            })}
-          </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
         {excluded.length > 0 ? (
-          <details className="relative z-10 mt-12 border border-border p-5">
+          <details className="mt-12 border border-border p-5">
             <summary className="cursor-pointer text-sm font-medium text-foreground">
               Didn&apos;t fit your answers ({excluded.length})
             </summary>
@@ -326,7 +268,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
             </ul>
           </details>
         ) : null}
-        {cards === null ? <p className="relative z-10 mt-8 text-muted">Loading your paths.</p> : null}
+        {cards === null ? <p className="mt-8 text-muted">Loading your paths.</p> : null}
       </main>
     </div>
   );

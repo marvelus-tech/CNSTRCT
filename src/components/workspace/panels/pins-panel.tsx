@@ -63,7 +63,7 @@ export function PinsPanel({ desk, businessId }: PinsPanelProps) {
         <WorkspaceSoftCard padded>
           <WorkspaceEmptyState
             title="No pins yet"
-            body="When provisioning finishes, your crew drops starter notes here. Queue a routine on the Routines tab or wait for the next scheduled run."
+            body="When provisioning finishes, your crew drops starter notes here. Open Routines in the Bizzie chat panel to queue a run, or wait for the next scheduled sweep."
           />
         </WorkspaceSoftCard>
       ) : (
