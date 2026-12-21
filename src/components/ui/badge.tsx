@@ -6,9 +6,9 @@ export function Badge({ className, tone = "neutral", ...props }: ComponentProps<
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium tracking-wide",
-        tone === "live" && "bg-accent text-white",
-        tone === "soon" && "bg-black/5 text-muted",
-        tone === "neutral" && "bg-accent-soft text-accent",
+        tone === "live" && "border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--accent-live)_12%,white)] text-[var(--accent-live)]",
+        tone === "soon" && "border border-[var(--surface-border)] bg-well text-muted",
+        tone === "neutral" && "border border-[var(--surface-border)] bg-well text-foreground",
         className,
       )}
       {...props}

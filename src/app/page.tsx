@@ -50,7 +50,7 @@ export default async function HomePage() {
   };
 
   return (
-    <div className="min-h-full bg-card">
+    <div className="min-h-full bg-background">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="landing-first-screen flex flex-col max-md:min-h-svh">
         <header className="landing-site-header flex shrink-0 items-center justify-between px-4 py-4 sm:px-5 md:px-10">
@@ -69,7 +69,7 @@ export default async function HomePage() {
         <LandingPricing />
         <LandingFaq />
       </main>
-      <SiteFooter className="border-t-0 bg-card" />
+      <SiteFooter className="border-t border-[var(--surface-border)] bg-background" />
     </div>
   );
 }

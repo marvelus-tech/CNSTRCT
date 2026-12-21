@@ -1,18 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --foreground: #222326;
-  --card: #f5f5f7;
-  /* Site canvas matches hero (`bg-card` / lightest grey). */
-  --background: var(--card);
-  --muted: #6f7177;
-  --type-display-weight: 500;
+  /* Frontier light surface system */
+  --foreground: #0c0e12;
+  --card: #ffffff;
+  --background: #f8f7f4;
+  --well: #f2f0eb;
+  --muted: #525866;
+  --type-display-weight: 600;
   --type-body-weight: 400;
-  --type-muted: #6f7177;
-  --accent: #e85d04;
-  --accent-hot: #fff4e8;
-  --accent-glow: #f97316;
-  --accent-soft: #fde8d6;
+  --type-muted: #868c98;
+  --accent: #1d4ed8;
+  --accent-live: #0d9488;
+  --surface-border: rgba(15, 23, 42, 0.08);
+  --shadow-elevated:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --shadow-elevated-hover:
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 12px 32px -10px rgba(15, 23, 42, 0.1);
+  --accent-hot: #eff6ff;
+  --accent-glow: #2563eb;
+  --accent-soft: #dbeafe;
   --grok-bot-orange-base: var(--accent);
   --grok-bot-orange-sheen: var(--accent-glow);
   --grok-bot-orange-rim: #c24d03;
@@ -34,7 +43,7 @@
   --grok-bot-purple-rim: #542d85;
   --grok-bot-purple-highlight: #c4b5fd;
   --grok-mark-paper: #f6f4ef;
-  --border: #d2d3d8;
+  --border: rgba(15, 23, 42, 0.1);
   --danger: #9f1239;
   --proof-chart-bfs-stroke: hsl(226 58% 48%);
   --proof-chart-ai-swatch: linear-gradient(
@@ -225,7 +234,9 @@
   --color-accent-soft: var(--accent-soft);
   --color-border: var(--border);
   --color-danger: var(--danger);
+  --color-well: var(--well);
   --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 html {
@@ -238,8 +249,131 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-weight: var(--type-body-weight);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "cv11" 1;
   overflow-x: clip;
   max-width: 100%;
+}
+
+.surface-elevated {
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--shadow-elevated);
+}
+
+.surface-well {
+  border-radius: 0.75rem;
+  background: var(--well);
+  border: 1px solid color-mix(in srgb, var(--surface-border) 80%, transparent);
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--type-muted);
+}
+
+.live-pulse-dot {
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-live) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-pulse-dot {
+    animation: live-pulse-dot 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes live-pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-live) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-live) 0%, transparent);
+  }
+}
+
+.landing-cmd-preview {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    var(--shadow-elevated);
+}
+
+.command-center-segment {
+  display: inline-flex;
+  gap: 0.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--surface-border);
+  background: var(--well);
+  padding: 0.25rem;
+}
+
+.command-center-segment__tab {
+  position: relative;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.command-center-segment__tab[aria-selected="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.auth-shell-card {
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--shadow-elevated);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .surface-elevated--interactive {
+    transition:
+      box-shadow 220ms ease,
+      transform 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .surface-elevated--interactive:hover {
+    box-shadow: var(--shadow-elevated-hover);
+    transform: translateY(-1px);
+  }
+
+  .surface-elevated--interactive:active {
+    transform: translateY(0) scale(0.995);
+  }
+}
+
+@supports (scrollbar-color: auto) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
+  }
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* Tabular HUD readout — triage step counter (“3 of 7”) and back control */
@@ -1748,65 +1882,58 @@ h4 {
 
 /* Triage / choice tiles — warm backlit “instrument” selected state */
 .choice-tile {
-  min-height: 3rem;
-  border: 1px solid var(--border);
+  position: relative;
+  min-height: 3.25rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.75rem;
   background: var(--card);
   color: var(--foreground);
   text-align: left;
-  padding: 0 1rem;
+  padding: 0.875rem 2.75rem 0.875rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   transition:
-    border-color 0.25s ease,
-    box-shadow 0.35s ease,
-    background 0.35s ease;
+    border-color 0.2s ease,
+    box-shadow 0.22s ease,
+    background 0.2s ease,
+    transform 0.18s ease;
 }
 
 .choice-tile:hover:not(.choice-tile--selected) {
-  border-color: rgba(34, 35, 38, 0.18);
-  background: #fafafb;
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--surface-border));
+  background: color-mix(in srgb, var(--well) 55%, var(--card));
 }
 
 .choice-tile--selected {
-  position: relative;
-  border-color: rgba(232, 93, 4, 0.85);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--surface-border));
   color: var(--foreground);
-  background: radial-gradient(
-    ellipse 120% 140% at 50% 55%,
-    var(--accent-hot) 0%,
-    #ffcba4 28%,
-    var(--accent-soft) 58%,
-    #f5ebe3 100%
-  );
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-hot) 140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 0 0 1px rgba(232, 93, 4, 0.35),
-    0 0 28px rgba(249, 115, 22, 0.42),
-    0 0 56px rgba(232, 93, 4, 0.22),
-    0 10px 28px rgba(232, 93, 4, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--shadow-elevated);
+  transform: translateY(-1px);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+.choice-tile--selected::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  translate: 0 -50%;
+  border-radius: 9999px;
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 8.25 6.75 11 12 5' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 0.75rem no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-tile,
   .choice-tile--selected {
-    animation: choice-backlight 2.8s ease-in-out infinite;
-  }
-}
-
-@keyframes choice-backlight {
-  0%,
-  100% {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.65),
-      0 0 0 1px rgba(232, 93, 4, 0.35),
-      0 0 24px rgba(249, 115, 22, 0.38),
-      0 0 48px rgba(232, 93, 4, 0.18),
-      0 10px 28px rgba(232, 93, 4, 0.1);
-  }
-  50% {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.72),
-      0 0 0 1px rgba(232, 93, 4, 0.45),
-      0 0 36px rgba(249, 115, 22, 0.52),
-      0 0 72px rgba(232, 93, 4, 0.28),
-      0 12px 32px rgba(232, 93, 4, 0.14);
+    transform: none;
+    transition: none;
   }
 }
 
@@ -3293,11 +3420,11 @@ h4 {
 /* Circular “seat” for the active workspace mode (inspiration pill reference). */
 .workspace-icon-tab--active {
   color: var(--foreground);
-  background: color-mix(in srgb, var(--foreground) 11%, var(--background) 89%);
+  background: var(--card);
   box-shadow:
-    inset 0 1px 3px color-mix(in srgb, var(--foreground) 14%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, #fff 45%, transparent),
-    0 1px 1px color-mix(in srgb, #fff 55%, transparent);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px var(--surface-border),
+    var(--shadow-elevated);
 }
 
 .workspace-icon-tab--active:active {
@@ -3593,9 +3720,9 @@ h4 {
   --workspace-capsule-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
   --workspace-chat-radius: 0.875rem;
   --workspace-chat-radius-pill: 9999px;
-  --workspace-chat-bar-bg: var(--card);
-  --workspace-chat-bar-border: color-mix(in srgb, var(--foreground) 12%, var(--border));
-  --workspace-chat-bar-shadow: 0 1px 2px rgba(28, 25, 21, 0.06), 0 4px 16px rgba(28, 25, 21, 0.04);
+  --workspace-chat-bar-bg: var(--well);
+  --workspace-chat-bar-border: var(--surface-border);
+  --workspace-chat-bar-shadow: var(--shadow-elevated);
   --workspace-chat-user-bg: var(--foreground);
   --workspace-chat-assistant-bg: color-mix(in srgb, var(--card) 92%, var(--workspace-paper));
   --workspace-chat-meta: color-mix(in srgb, var(--foreground) 55%, transparent);
@@ -3984,10 +4111,11 @@ h4 {
 .triage-step-progress__label {
   margin-top: 0.5rem;
   font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--type-muted);
 }
 
 .triage-step {
@@ -4327,9 +4455,9 @@ h4 {
 
 .workspace-soft-card {
   border-radius: var(--workspace-soft-radius);
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border: 1px solid var(--surface-border);
   background: var(--card);
-  box-shadow: 0 1px 2px rgba(28, 25, 21, 0.04);
+  box-shadow: var(--shadow-elevated);
 }
 
 .workspace-soft-card--pad {

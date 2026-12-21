@@ -88,8 +88,9 @@ export function ChatComposer({
           <ArrowUp className="size-4" aria-hidden />
         </button>
       </form>
-      <p className="mt-2 text-left text-[0.6875rem] text-muted sm:text-center">
-        Messages go to {agentName} only. They delegate to your specialists and the shared business computer.
+      <p className="mt-2 text-left font-mono text-[0.6875rem] text-muted sm:text-center">
+        <span className="tabular-nums">Return</span> to send · <span className="tabular-nums">Shift + Return</span> for
+        newline · {agentName} delegates to specialists
       </p>
     </div>
   );
