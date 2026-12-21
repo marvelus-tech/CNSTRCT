@@ -179,7 +179,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
             return (
               <article
                 key={card.id}
-                className="group relative flex min-h-[470px] flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-[#faf9f6] shadow-[0_8px_30px_rgba(28,25,21,0.07)] transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_16px_44px_rgba(28,25,21,0.11)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="group relative flex min-h-[540px] flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-[#faf9f6] shadow-[0_8px_30px_rgba(28,25,21,0.07)] transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_16px_44px_rgba(28,25,21,0.11)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <img
                   src={photoSrc}
@@ -197,7 +197,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                   aria-hidden
                   style={{
                     background:
-                      "linear-gradient(to bottom, transparent 25%, rgba(250, 249, 246, 0.94) 58%, rgba(250, 249, 246, 0.99) 100%)",
+                      "linear-gradient(to bottom, transparent 26%, rgba(250, 249, 246, 0.52) 42%, rgba(250, 249, 246, 0.96) 44%, rgba(250, 249, 246, 1) 100%)",
                   }}
                 />
                 <div className="relative z-10 flex flex-wrap items-start justify-end gap-2 p-4 pb-0">
@@ -214,10 +214,10 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                     {isLive ? "Live" : "Soon"}
                   </span>
                 </div>
-                <div className="relative z-10 mt-auto flex flex-col p-5 pt-8 md:p-6 md:pt-10">
+                <div className="relative z-10 flex flex-1 flex-col p-5 pb-6 pt-[188px] md:px-6">
                   <h2 className="text-lg font-semibold leading-snug tracking-tight text-foreground">{card.title}</h2>
                   {card.name ? (
-                    <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-foreground/70">{card.name}</p>
+                    <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-foreground/80">{card.name}</p>
                   ) : null}
                   <p className="mt-3 text-sm leading-6 text-foreground/80">{card.summary || card.pitch}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -232,7 +232,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                       </span>
                     ) : null}
                   </div>
-                  <div className="mt-5">
+                  <div className="mt-auto pt-5">
                     {isLive ? (
                       <div className="flex flex-col gap-1.5">
                         {signedIn === false ? (
@@ -245,7 +245,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                         </Button>
                       </div>
                     ) : (
-                      <p className="text-xs font-medium uppercase tracking-[0.14em] text-foreground/60">Coming soon</p>
+                      <p className="text-xs font-medium uppercase tracking-[0.14em] text-foreground/75">Coming soon</p>
                     )}
                   </div>
                 </div>

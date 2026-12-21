@@ -109,6 +109,7 @@ async function runTurn(agentId: string, trigger: Trigger) {
     });
   }
 
+  let useMockAfterLiveFailure = false;
   for (let step = 0; step < MAX_STEPS; step += 1) {
     const fresh = await getAgent(agentId);
     if (!fresh) return;
@@ -129,12 +130,15 @@ async function runTurn(agentId: string, trigger: Trigger) {
         await appendRow(agentId, "notice", { tone: "error", text: TOKEN_CAP_NOTICE });
       }
       result = mockModel(modelInput);
+    } else if (useMockAfterLiveFailure) {
+      result = mockModel(modelInput);
     } else {
       try {
         result = await callModel(modelInput, toolSchemasFor(fresh.tools));
       } catch (error) {
         const message = error instanceof Error ? error.message : "Model failed";
         await appendRow(agentId, "notice", { tone: "info", text: `${message} Falling back to the scripted demo model.` });
+        useMockAfterLiveFailure = true;
         result = mockModel(modelInput);
       }
     }
