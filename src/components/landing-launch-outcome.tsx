@@ -1,3 +1,4 @@
+import { LandingCmdPreview } from "@/components/landing-cmd-preview";
 import { LandingSection } from "@/components/landing-section";
 
 const HEADLINE =
@@ -10,8 +11,10 @@ export function LandingLaunchOutcome() {
   return (
     <LandingSection variant="default" afterHero aria-label="Launch your biz">
       <div className="rise mx-auto max-w-3xl text-center">
-        <h2 className="landing-section-title text-pretty">{HEADLINE}</h2>
+        <p className="eyebrow">Cmd center</p>
+        <h2 className="landing-section-title mt-3 text-pretty tracking-[-0.03em]">{HEADLINE}</h2>
         <p className="landing-section-lead mx-auto mt-4 max-w-2xl text-pretty">{LEAD}</p>
+        <LandingCmdPreview />
       </div>
     </LandingSection>
   );

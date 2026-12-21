@@ -157,7 +157,7 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
 
   return (
     <div className="min-h-full bg-[#F8F7F4]">
-      <header className="flex items-center justify-between px-5 py-4 md:px-8">
+      <header className="flex items-center justify-between border-b border-black/[0.06] bg-white/70 px-5 py-4 backdrop-blur-sm md:px-8">
         <Wordmark />
         {fromCommandCenter ? (
           <Link href="/command-center" className="text-sm text-[#7A7770] underline underline-offset-2">
