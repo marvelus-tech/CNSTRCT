@@ -9,6 +9,7 @@ import { draftToProfileBody, isTriageDraftComplete, loadTriageDraft } from "@/li
 import Link from "next/link";
 import { ConsultationBanner } from "@/components/consultation-banner";
 import { useAuthStatus } from "@/lib/use-auth-status";
+import { cn } from "@/lib/utils";
 
 interface Card {
   id: string;
@@ -186,14 +187,16 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                   alt={nichePhotoAlt(card.title)}
                   width={640}
                   height={800}
-                  className={`absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
-                    isLive ? "" : "grayscale-[45%]"
-                  }`}
+                  className={cn(
+                    "absolute inset-0 z-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+                    !isLive && "opportunity-niche-photo--soon",
+                  )}
                   loading={index < 3 ? "eager" : "lazy"}
                   decoding="async"
                 />
+                {!isLive ? <div className="opportunity-niche-photo-mist" aria-hidden /> : null}
                 <div
-                  className="pointer-events-none absolute inset-0"
+                  className="pointer-events-none absolute inset-0 z-[2]"
                   aria-hidden
                   style={{
                     background:

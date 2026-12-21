@@ -156,14 +156,15 @@ export function TriageFlow({
           </Link>
         ) : null}
       </header>
-      <main className="triage-main mx-auto flex w-full max-w-xl flex-col justify-start px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 sm:min-h-[70vh] sm:justify-center sm:px-5 sm:pb-16 sm:pt-0">
-        <TriageStepProgress step={step} total={QUESTIONS.length} />
-        <div key={step} className="triage-step rise mt-6">
-          <h1 className="text-[1.65rem] font-semibold leading-snug tracking-[-0.03em] sm:text-4xl sm:leading-tight">
-            {question.prompt}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{question.hint}</p>
-          <div className="mt-8 grid gap-3">
+      <main className="triage-main mx-auto flex w-full max-w-xl flex-col justify-start px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 sm:min-h-[70vh] sm:justify-center sm:px-5 sm:pb-16 sm:pt-6">
+        <section className="auth-shell-card w-full rounded-2xl p-6 sm:p-8" aria-label="Triage questions">
+          <TriageStepProgress step={step} total={QUESTIONS.length} />
+          <div key={step} className="triage-step rise mt-6">
+            <h1 className="text-[1.65rem] font-semibold leading-snug tracking-[-0.03em] sm:text-4xl sm:leading-tight">
+              {question.prompt}
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{question.hint}</p>
+            <div className="mt-8 grid gap-3">
             {question.kind === "text" ? (
               <Textarea
                 value={draft[question.id] ?? ""}
@@ -210,50 +211,54 @@ export function TriageFlow({
                 ) : null}
               </>
             ) : null}
-          </div>
-          {error ? <p className="mt-4 text-sm text-danger">{error}</p> : null}
-          {!ready && !error ? (
-            <p className="mt-3 text-xs text-muted">Choose or type an answer to enable Continue.</p>
-          ) : null}
-          <div className="triage-footer mt-8 flex w-full items-center justify-between gap-3">
-            <span className="inline-flex shrink-0 items-center p-[6px]">
-              <DottedArrowBack
+            </div>
+            {error ? <p className="mt-4 text-sm text-danger">{error}</p> : null}
+            {!ready && !error ? (
+              <p className="mt-3 text-xs text-muted">Choose or type an answer to enable Continue.</p>
+            ) : null}
+            <div className="triage-footer mt-8 flex w-full items-center justify-between gap-3 border-t border-[var(--surface-border)] pt-6">
+              <span className="inline-flex shrink-0 items-center p-[6px]">
+                <DottedArrowBack
+                  type="button"
+                  className="!px-2 sm:!px-6"
+                  disabled={step === 0}
+                  onClick={() => setStep((current) => current - 1)}
+                />
+              </span>
+              <Button
                 type="button"
-                className="!px-2 sm:!px-6"
-                disabled={step === 0}
-                onClick={() => setStep((current) => current - 1)}
-              />
-            </span>
-            <Button
-              type="button"
-              className="min-w-[8.5rem] shrink"
-              onClick={() => void next()}
-              disabled={saving || !ready}
-              aria-disabled={saving || !ready}
-            >
-              {buttonLabel()}
-            </Button>
-          </div>
-        </div>
-        {showInlineSignIn ? (
-          <form onSubmit={sendMagic} className="mt-10 grid gap-3 border-t border-border pt-6 text-sm text-muted">
-            <p>Save progress: sign in with a one-time email link before you pick a path.</p>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
-              <Input
-                type="email"
-                value={magic}
-                placeholder="you@example.com"
-                className="w-full min-w-0"
-                onChange={(event) => setMagic(event.target.value)}
-                required
-              />
-              <Button type="submit" variant="outline" className="w-full shrink-0 sm:w-auto">
-                Email me
+                className="min-w-[8.5rem] shrink"
+                onClick={() => void next()}
+                disabled={saving || !ready}
+                aria-disabled={saving || !ready}
+              >
+                {buttonLabel()}
               </Button>
             </div>
-            {magicNote ? <p role="status">{magicNote}</p> : null}
-          </form>
-        ) : null}
+          </div>
+          {showInlineSignIn ? (
+            <form
+              onSubmit={sendMagic}
+              className="mt-8 grid gap-3 border-t border-[var(--surface-border)] pt-6 text-sm text-muted"
+            >
+              <p>Save progress: sign in with a one-time email link before you pick a path.</p>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                <Input
+                  type="email"
+                  value={magic}
+                  placeholder="you@example.com"
+                  className="w-full min-w-0"
+                  onChange={(event) => setMagic(event.target.value)}
+                  required
+                />
+                <Button type="submit" variant="outline" className="w-full shrink-0 sm:w-auto">
+                  Email me
+                </Button>
+              </div>
+              {magicNote ? <p role="status">{magicNote}</p> : null}
+            </form>
+          ) : null}
+        </section>
       </main>
     </div>
   );
