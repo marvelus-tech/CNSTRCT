@@ -10,6 +10,7 @@ import { Wordmark } from "@/components/wordmark";
 import { CUSTOMER_CTA_OPPORTUNITY_BUILD } from "@/lib/agent/customer-provisioning-copy";
 import { draftToProfileBody, isTriageDraftComplete, loadTriageDraft } from "@/lib/triage-draft";
 import { useAuthStatus } from "@/lib/use-auth-status";
+import { cn } from "@/lib/utils";
 
 interface Card {
   id: string;
@@ -226,7 +227,12 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
             return (
               <li key={card.id}>
                 <article
-                  className="group relative flex flex-col overflow-hidden rounded-xl border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(20,20,19,0.04)] transition-all duration-200 ease-out hover:z-10 hover:-translate-y-1 hover:border-black/[0.10] hover:shadow-[0_22px_44px_-12px_rgba(20,20,19,0.16),0_4px_12px_-2px_rgba(20,20,19,0.06)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:flex-row"
+                  className={cn(
+                    "relative flex flex-col overflow-hidden rounded-xl border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(20,20,19,0.04)] md:flex-row",
+                    isLive
+                      ? "group transition-all duration-200 ease-out hover:z-10 hover:-translate-y-1 hover:border-black/[0.10] hover:shadow-[0_22px_44px_-12px_rgba(20,20,19,0.16),0_4px_12px_-2px_rgba(20,20,19,0.06)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      : "cursor-default",
+                  )}
                 >
                   <div className="relative w-full shrink-0 overflow-hidden md:w-[250px] lg:w-[270px]">
                     <img
@@ -234,9 +240,12 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                       alt={nichePhotoAlt(card.title)}
                       width={640}
                       height={480}
-                      className={`h-48 w-full object-cover object-center transition-transform duration-200 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:absolute md:inset-0 md:h-full ${
-                        isLive ? "" : "saturate-[0.35] opacity-85"
-                      }`}
+                      className={cn(
+                        "h-48 w-full object-cover object-center md:absolute md:inset-0 md:h-full",
+                        isLive &&
+                          "transition-transform duration-200 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+                        !isLive && "saturate-[0.35] opacity-85",
+                      )}
                       loading={index < 3 ? "eager" : "lazy"}
                       decoding="async"
                     />
@@ -263,7 +272,14 @@ export function OpportunityBoard({ initialSignedIn }: { initialSignedIn?: boolea
                           ) : null}
                         </div>
                       </div>
-                      <p className="mt-3 line-clamp-3 text-[13.5px] leading-[1.55] text-[#52504A]">{description}</p>
+                      <p
+                        className={cn(
+                          "mt-3 text-[13.5px] leading-[1.55] text-[#52504A]",
+                          isLive ? undefined : "line-clamp-3",
+                        )}
+                      >
+                        {description}
+                      </p>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
