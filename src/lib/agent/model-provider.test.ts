@@ -63,3 +63,11 @@ test("getModelProviderSummary defaults model id when env vars omit model name", 
   const summary = getModelProviderSummary();
   assert.equal(summary.modelId, "grok-4.7");
 });
+
+test("xaiModelFallbackChain prefers grok-4.6 and grok-4.3 after the configured primary", async () => {
+  const { xaiModelFallbackChain } = await import("./model");
+  assert.deepEqual(xaiModelFallbackChain("grok-4.7"), ["grok-4.7", "grok-4.6", "grok-4.3"]);
+  assert.deepEqual(xaiModelFallbackChain("grok-4.6"), ["grok-4.6", "grok-4.3"]);
+  assert.deepEqual(xaiModelFallbackChain("grok-4.3"), ["grok-4.3", "grok-4.6"]);
+  assert.notEqual(xaiModelFallbackChain("grok-4.7").join(","), "grok-4.7,grok-3,grok-4-fast-reasoning");
+});

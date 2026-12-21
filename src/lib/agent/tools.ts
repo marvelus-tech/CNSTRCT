@@ -1,10 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { COMPUTER_LIMIT_SECONDS, SECONDS_PER_COMPUTER_CALL } from "./limits";
-import { addUsage, getAgent, listLeads, recordAudit, updateLeadPipeline } from "../store";
+import { addUsage, getAgent, listAgents, listLeads, recordAudit, updateLeadPipeline } from "../store";
+import { delegateToolDescription, resolveDelegateRole } from "./team";
 import type { LeadStage } from "../types";
 import { deliverComposioSend } from "./adapters";
 import type { ToolContext } from "./contracts";
+import type { Agent } from "../types";
 import {
   checkGmailConnection,
   checkPlatformConnection,
@@ -75,7 +77,22 @@ const SCHEMAS = [
       },
     },
   },
-  { type: "function", function: { name: "delegate", description: "Hand a task to the scout or the matcher. You cannot send or use their computer yourself.", parameters: { type: "object", properties: { role: { type: "string" }, task: { type: "string" } }, required: ["role", "task"] } } },
+  {
+    type: "function",
+    function: {
+      name: "delegate",
+      description:
+        'Hand a task to scout or matcher. Set role to exactly "scout" or "matcher". You cannot send or use their computer yourself.',
+      parameters: {
+        type: "object",
+        properties: {
+          role: { type: "string", description: 'Specialist role key: "scout" or "matcher".' },
+          task: { type: "string" },
+        },
+        required: ["role", "task"],
+      },
+    },
+  },
   { type: "function", function: { name: "send_outreach", description: "Send a partnership email from the owner's connected Gmail after approval.", parameters: { type: "object", properties: { to: { type: "string" }, channel: { type: "string" }, subject: { type: "string" }, body: { type: "string" } }, required: ["to", "subject", "body"] } } },
   { type: "function", function: { name: "send_match", description: "Introduce a homeowner lead to a tradie from the owner's Gmail after approval.", parameters: { type: "object", properties: { to: { type: "string" }, leadName: { type: "string" }, tradieName: { type: "string" }, body: { type: "string" } }, required: ["to", "leadName", "body"] } } },
   {
@@ -105,9 +122,35 @@ export function toolSchemas() {
   return [...SCHEMAS, ...platformToolSchemas()];
 }
 
-export function toolSchemasFor(tools: string[]) {
+export function toolSchemasFor(tools: string[], teamAgents?: Agent[]) {
   const allow = new Set(tools);
-  return toolSchemas().filter((schema) => allow.has(schema.function.name));
+  const schemas = toolSchemas().filter((schema) => allow.has(schema.function.name));
+  if (!allow.has("delegate") || !teamAgents?.length) return schemas;
+  const description = delegateToolDescription(teamAgents);
+  const roleHint = teamAgents
+    .filter((agent) => agent.role === "scout" || agent.role === "matcher")
+    .map((agent) => `"${agent.role}"`)
+    .join(" or ");
+  return schemas.map((schema) => {
+    if (schema.function.name !== "delegate") return schema;
+    return {
+      ...schema,
+      function: {
+        ...schema.function,
+        description,
+        parameters: {
+          ...schema.function.parameters,
+          properties: {
+            ...(schema.function.parameters as { properties?: Record<string, unknown> }).properties,
+            role: {
+              type: "string",
+              description: `Specialist role key: ${roleHint}.`,
+            },
+          },
+        },
+      },
+    };
+  });
 }
 
 async function charge(agentId: string) {
@@ -299,18 +342,20 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
         };
       }
       case "delegate": {
-        const role = String(args.role ?? "");
         const task = String(args.task ?? "").trim();
-        if (role !== "scout" && role !== "matcher") {
-          return { output: "Delegate only to scout or matcher.", summary: "Bad role", status: "error", computer: false };
-        }
         if (!task) return { output: "Delegation needs a task.", summary: "Empty task", status: "error", computer: false };
+        const team = await listAgents(ctx.business.id);
+        const resolved = resolveDelegateRole(team, String(args.role ?? ""));
+        if (!resolved.ok) {
+          return { output: resolved.error, summary: "Bad role", status: "error", computer: false };
+        }
+        const target = team.find((agent) => agent.role === resolved.role);
         return {
-          output: `Handoff ready for ${role}.`,
-          summary: `Delegated to ${role}`,
+          output: `Handoff ready for ${target?.name ?? resolved.role} (${resolved.role}).`,
+          summary: `Delegated to ${target?.name ?? resolved.role}`,
           status: "done",
           computer: false,
-          handoff: { role, task },
+          handoff: { role: resolved.role, task },
         };
       }
       case "send_outreach":

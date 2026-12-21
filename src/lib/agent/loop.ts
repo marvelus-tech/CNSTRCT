@@ -116,6 +116,7 @@ async function runTurn(agentId: string, trigger: Trigger) {
     const meter = await tokenMeterForUser(fresh.userId);
     const prior = await recentRowsBefore(agentId, startSeq, CONTEXT_ROW_LIMIT);
     const visible = [...prior, ...(await rowsSince(agentId, startSeq))];
+    const teamAgents = fresh.role === "orchestrator" ? await listAgents(business.id) : undefined;
     const modelInput = {
       agent: fresh,
       business,
@@ -123,6 +124,7 @@ async function runTurn(agentId: string, trigger: Trigger) {
       trigger,
       turnRows: visible,
       leads: await listLeads(business.id),
+      teamAgents,
     };
     let result;
     if (!meter.liveAllowed || meter.atCap) {
@@ -134,7 +136,7 @@ async function runTurn(agentId: string, trigger: Trigger) {
       result = mockModel(modelInput);
     } else {
       try {
-        result = await callModel(modelInput, toolSchemasFor(fresh.tools));
+        result = await callModel(modelInput, toolSchemasFor(fresh.tools, teamAgents));
       } catch (error) {
         const message = error instanceof Error ? error.message : "Model failed";
         await appendRow(agentId, "notice", { tone: "info", text: `${message} Falling back to the scripted demo model.` });
