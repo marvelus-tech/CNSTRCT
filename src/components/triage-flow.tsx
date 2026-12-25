@@ -19,6 +19,8 @@ import {
 import { useAuthStatus } from "@/lib/use-auth-status";
 import { TriageMatchingSplash } from "@/components/triage-matching-splash";
 import { cn } from "@/lib/utils";
+import { geoPrefillForTriage } from "@/lib/geo";
+import { marketForCountry } from "@/lib/market";
 
 type TriagePhase = "questions" | "matching";
 
@@ -53,6 +55,7 @@ export function TriageFlow({
   const [magicNote, setMagicNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [phase, setPhase] = useState<TriagePhase>("questions");
+  const [geoNote, setGeoNote] = useState("");
   const question = QUESTIONS[step]!;
   const ready = valueOkForQuestion(question, draft);
 
@@ -71,6 +74,34 @@ export function TriageFlow({
   useEffect(() => {
     if (Object.keys(draft).length > 0) saveTriageDraft(draft);
   }, [draft]);
+
+  useEffect(() => {
+    if (question.kind !== "location" || draft.country) return;
+    let cancelled = false;
+    void fetch("/api/geo")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((geo) => {
+        if (cancelled || !geo) return;
+        const prefill = geoPrefillForTriage(geo);
+        if (!prefill || draft.country) return;
+        setDraft((current) => ({
+          ...current,
+          country: current.country || prefill.country,
+          location: current.location || prefill.city,
+          currency: current.currency || prefill.currency,
+          timezone: current.timezone || prefill.timezone,
+        }));
+        setGeoNote(
+          prefill.city
+            ? "We guessed your city from your connection. Change country or city anytime to launch in another market."
+            : "We guessed your country from your connection. Pick a city and change country anytime to launch elsewhere.",
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [question.kind, draft.country]);
 
   function buttonLabel() {
     if (saving) return "Saving";
@@ -172,6 +203,44 @@ export function TriageFlow({
                 onChange={(event) => setDraft({ ...draft, [question.id]: event.target.value })}
               />
             ) : null}
+            {question.kind === "location" ? (
+              <>
+                {geoNote ? <p className="text-xs leading-relaxed text-muted">{geoNote}</p> : null}
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium text-foreground">Country</span>
+                  <select
+                    className="h-11 w-full rounded-xl border border-[var(--surface-border)] bg-white px-3 text-sm text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                    value={draft.country ?? ""}
+                    onChange={(event) => {
+                      const country = event.target.value;
+                      const market = marketForCountry(country);
+                      setDraft({
+                        ...draft,
+                        country,
+                        currency: market.currency,
+                        timezone: market.defaultTimezone,
+                      });
+                      setGeoNote("");
+                    }}
+                  >
+                    <option value="">Select country</option>
+                    {question.countryOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium text-foreground">City or region</span>
+                  <Input
+                    value={draft.location ?? ""}
+                    placeholder={question.cityPlaceholder}
+                    onChange={(event) => setDraft({ ...draft, location: event.target.value })}
+                  />
+                </label>
+              </>
+            ) : null}
             {question.kind === "choice"
               ? question.options.map((option) => (
                   <button
@@ -270,6 +339,9 @@ function valueOkForQuestion(
 ) {
   if (question.kind === "idea") return draft.hasIdea === "yes" || draft.hasIdea === "no";
   if (question.kind === "choice") return Boolean(draft[question.id]);
+  if (question.kind === "location") {
+    return Boolean(draft.country) && (draft.location ?? "").trim().length > 1;
+  }
   if ("optional" in question && question.optional) return true;
   return (draft[question.id] ?? "").trim().length > 1;
 }

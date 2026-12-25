@@ -35,7 +35,7 @@ const CATALOG: Record<string, WorkspacePinCatalogEntry[]> = {
     { rel: "notes/script-outlines.md", title: "Script outlines", description: "Hooks and disclosure lines to film.", ownerRole: "matcher" },
   ],
   "home-services": [
-    { rel: "notes/tradies.md", title: "Tradie partners", description: "Partnership drafts for your city.", ownerRole: "scout" },
+    { rel: "notes/tradies.md", title: "Trade partners", description: "Partnership drafts for your city.", ownerRole: "scout" },
     { rel: "notes/intro-drafts.md", title: "Intro drafts", description: "Homeowner intro emails for approval.", ownerRole: "matcher" },
   ],
 };

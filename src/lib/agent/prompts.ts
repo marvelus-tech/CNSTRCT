@@ -1,5 +1,6 @@
 import type { Agent, Business, Profile } from "../types";
 import { capitalPhrase } from "../copy";
+import { buildMarketContext, marketContextBlurb } from "../market";
 import { delegateRolePromptLine } from "./team";
 
 export function systemPrompt(agent: Agent, business: Business, profile: Profile, teamAgents?: Agent[]) {
@@ -7,8 +8,11 @@ export function systemPrompt(agent: Agent, business: Business, profile: Profile,
     agent.role === "orchestrator" && teamAgents?.length
       ? `\n${delegateRolePromptLine(teamAgents)}\n`
       : "";
+  const market = buildMarketContext({ profile, city: business.city, businessName: business.name });
   return `You are ${agent.name}, ${agent.title}, helping run "${business.name}" in ${business.city} via BizOS.
 ${agent.instructions}${delegateLine}
+
+Market context: ${marketContextBlurb(market)}
 
 The owner can start with ${capitalPhrase(profile.capital)}. Interests: ${profile.interests || "not given"}. Skills: ${profile.skills || "not given"}.
 

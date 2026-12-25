@@ -27,6 +27,7 @@ import {
   type TriageDraft,
 } from "@/lib/triage-draft";
 import { cityOf } from "@/lib/copy";
+import { marketForCountry } from "@/lib/market";
 import { useAuthStatus } from "@/lib/use-auth-status";
 
 type Step = "form" | "success";
@@ -43,7 +44,12 @@ function defaultBusinessGoal(draft: TriageDraft | null): string {
 function summaryLines(draft: TriageDraft | null): string[] {
   if (!draft) return [];
   const lines: string[] = [];
-  if (draft.location) lines.push(`Location: ${draft.location}`);
+  if (draft.country) {
+    const market = marketForCountry(draft.country);
+    lines.push(`Market: ${draft.location || "city TBD"}, ${market.countryName}`);
+  } else if (draft.location) {
+    lines.push(`Location: ${draft.location}`);
+  }
   if (draft.space) lines.push(`Space: ${draft.space}`);
   if (draft.capital) lines.push(`Budget: ${draft.capital}`);
   if (draft.hasIdea === "yes" && draft.ideaText?.trim()) {

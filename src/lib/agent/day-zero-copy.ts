@@ -88,7 +88,7 @@ function verticalOpener(input: DayZeroOpenerInput, scout: string, matcher: strin
       ]);
     case "home-services":
       return lines([
-        "Open Pins and read the tradie and intro draft stubs.",
+        "Open Pins and read the trade partner and intro draft stubs.",
         "Connect Gmail under Connections when you are ready to approve outreach.",
         `${scout} drafts partnership notes; ${matcher} packages homeowner intros for your approval.`,
       ]);

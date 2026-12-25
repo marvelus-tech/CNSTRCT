@@ -15,7 +15,7 @@ const SCOUT_DAY_ZERO_ROUTINE_NAMES: Record<string, string> = {
   "content-clipping": "Source cycle",
   "liquidation-reseller": "Pallet watch",
   "amazon-influencer": "Creator watch",
-  "home-services": "Weekday tradie sweep",
+  "home-services": "Weekday partner sweep",
 };
 
 /** Idempotent boot when a workspace is already ready but day-0 seed never ran (e.g. missed transition). */

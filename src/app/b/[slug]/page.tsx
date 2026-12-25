@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DeskSite } from "@/components/desk-site";
 import { siteCopy, type TemplateId } from "@/lib/copy";
 import { NOT_FOUND_TITLE, businessDescription, businessTitle } from "@/lib/seo";
+import { marketFromProfile } from "@/lib/market";
 import { getBusinessBySlug, getProfile } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!business) {
     return { title: { absolute: NOT_FOUND_TITLE }, robots: { index: false, follow: false } };
   }
+  const profile = await getProfile(business.userId);
+  const market = profile ? marketFromProfile(profile) : { tradePlural: "contractors" as const };
   const title = businessTitle(business.name, business.city);
-  const description = businessDescription(business.name, business.city);
+  const description = businessDescription(business.name, business.city, market.tradePlural);
   return {
     title: { absolute: title },
     description,

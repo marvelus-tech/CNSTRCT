@@ -82,8 +82,8 @@ export function businessTitle(name: string, city: string) {
   return fitTitle(`${name} | Local home services in ${city}`);
 }
 
-export function businessDescription(name: string, city: string) {
+export function businessDescription(name: string, city: string, tradePlural = "contractors") {
   return fitDescription(
-    `${name} matches homeowners in ${city} with local tradies. Request a repair, meet a vetted pro, and the business keeps a small margin on the booked job.`,
+    `${name} matches homeowners in ${city} with local ${tradePlural}. Request a repair, meet a vetted pro, and the business keeps a small margin on the booked job.`,
   );
 }

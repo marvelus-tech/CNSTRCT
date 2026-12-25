@@ -14,6 +14,7 @@ const body = {
   capital: "none",
   trades: "maybe",
   location: "Austin, TX",
+  country: "US",
   constraints: "weeknights",
 };
 

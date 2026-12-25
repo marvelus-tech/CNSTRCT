@@ -86,10 +86,11 @@ export function stalledCount(desk: DeskPayload): number {
 }
 
 export function rollupFromDesk(desk: DeskPayload): DashboardRollup {
+  const fallbackCurrency = desk.business?.currency ?? "USD";
   const summary = desk.pipelineSummary ?? {
     revenueBookedCents: 0,
     openPipelineCents: 0,
-    currency: "USD",
+    currency: fallbackCurrency,
   };
   let openLeadCount = 0;
   let wonCount = 0;

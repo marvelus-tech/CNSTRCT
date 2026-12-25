@@ -22,6 +22,10 @@ export interface Profile {
   capital: Capital;
   trades: Trades;
   location: string;
+  /** ISO-2 market code. Always set on saved profiles; optional on legacy snapshots. */
+  country?: string;
+  currency?: string;
+  timezone?: string;
   constraints: string;
 }
 
@@ -56,6 +60,8 @@ export interface Business {
   orgoThemeAppliedAt?: number | null;
   routinesPaused?: boolean;
   scheduleTimezone?: string;
+  country?: string;
+  currency?: string;
 }
 
 export interface ProvisioningJob {

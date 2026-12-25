@@ -20,6 +20,7 @@ const baseBody = {
   capital: "none" as Capital,
   trades: "maybe" as Trades,
   location: "Austin, TX",
+  country: "US",
   constraints: "weeknights",
 };
 
@@ -45,7 +46,7 @@ test("home-services excluded when trades is no", () => {
   const fit = evaluateTemplateFit(profile({ trades: "no" }));
   const row = fit.find((entry) => entry.templateId === "home-services");
   assert.equal(row?.status, "excluded");
-  assert.match(String(row?.reason), /tradies/i);
+  assert.match(String(row?.reason), /contractors/i);
 });
 
 test("liquidation and ship-flip excluded when capital is none with garage space", () => {
@@ -86,6 +87,6 @@ test("constructAllowedForTemplate mirrors exclusions", () => {
   const p = profile({ trades: "no" });
   const denied = constructAllowedForTemplate(p, "home-services");
   assert.equal(denied.ok, false);
-  if (!denied.ok) assert.match(denied.reason, /tradies/i);
+  if (!denied.ok) assert.match(denied.reason, /contractors/i);
   assert.equal(constructAllowedForTemplate(p, "content-clipping").ok, true);
 });
