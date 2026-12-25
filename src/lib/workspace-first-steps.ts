@@ -56,7 +56,7 @@ function forTemplate(templateId: string, names: SpecialistNames): FirstStepsChec
     case "home-services":
       return checklist("First 15 minutes (home services leads)", [
         "Connect Gmail under Connections when you are ready to approve outreach.",
-        `Open Pins and skim ${scout}'s tradie partner notes for your city.`,
+        `Open Pins and skim ${scout}'s trade partner notes for your city.`,
         "Open Routines and tap Queue on a run, or wait for the next automatic pass (about every 24 hours).",
         `Approve partnership and intro cards from ${scout} and ${matcher}.`,
       ]);

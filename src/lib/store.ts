@@ -1,4 +1,5 @@
 import { getDb } from "./db";
+import { hydrateProfile } from "./profile";
 import { newId } from "./ids";
 import { parseScheduleSpec } from "./routine-schedule";
 import type {
@@ -137,10 +138,11 @@ export async function userForSession(sessionId: string): Promise<User | null> {
 }
 
 export async function saveProfile(profile: Profile) {
+  const stored = hydrateProfile(profile);
   await (await db())
     .prepare(
-      `INSERT INTO profiles (user_id, interests, skills, has_idea, idea_text, space, capital, trades, location, constraints, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO profiles (user_id, interests, skills, has_idea, idea_text, space, capital, trades, location, country, currency, timezone, constraints, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(user_id) DO UPDATE SET
          interests = excluded.interests,
          skills = excluded.skills,
@@ -150,20 +152,26 @@ export async function saveProfile(profile: Profile) {
          capital = excluded.capital,
          trades = excluded.trades,
          location = excluded.location,
+         country = excluded.country,
+         currency = excluded.currency,
+         timezone = excluded.timezone,
          constraints = excluded.constraints,
          updated_at = excluded.updated_at`,
     )
     .run(
-      profile.userId,
-      profile.interests,
-      profile.skills,
-      profile.hasIdea ? 1 : 0,
-      profile.ideaText,
-      profile.space,
-      profile.capital,
-      profile.trades,
-      profile.location,
-      profile.constraints,
+      stored.userId,
+      stored.interests,
+      stored.skills,
+      stored.hasIdea ? 1 : 0,
+      stored.ideaText,
+      stored.space,
+      stored.capital,
+      stored.trades,
+      stored.location,
+      stored.country,
+      stored.currency,
+      stored.timezone,
+      stored.constraints,
       Date.now(),
     );
 }
@@ -171,7 +179,7 @@ export async function saveProfile(profile: Profile) {
 export async function getProfile(userId: string): Promise<Profile | null> {
   const row = asRecord(await (await db()).prepare("SELECT * FROM profiles WHERE user_id = ?").get(userId));
   if (!row) return null;
-  return {
+  return hydrateProfile({
     userId: String(row.user_id),
     interests: String(row.interests),
     skills: String(row.skills),
@@ -181,8 +189,11 @@ export async function getProfile(userId: string): Promise<Profile | null> {
     capital: String(row.capital) as Capital,
     trades: String(row.trades) as Trades,
     location: String(row.location),
+    country: row.country == null ? "" : String(row.country),
+    currency: row.currency == null ? "" : String(row.currency),
+    timezone: row.timezone == null ? "" : String(row.timezone),
     constraints: String(row.constraints),
-  };
+  });
 }
 
 export async function insertBusinessWithProvisioningJobs(
@@ -204,8 +215,8 @@ export async function insertBusinessWithProvisioningJobs(
         id, user_id, template_id, name, slug, city, created_at, profile_json,
         orgo_workspace_id, orgo_computer_id, composio_user_id, treg_customer_tag,
         provision_status, provision_error, create_idempotency_key, orgo_theme_key, orgo_theme_applied_at,
-        schedule_timezone
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        schedule_timezone, country, currency
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       params: [
         business.id,
         business.userId,
@@ -225,6 +236,8 @@ export async function insertBusinessWithProvisioningJobs(
         business.orgoThemeKey ?? null,
         business.orgoThemeAppliedAt ?? null,
         business.scheduleTimezone ?? "UTC",
+        business.country ?? "",
+        business.currency ?? "USD",
       ],
     },
     ...providers.map((provider) => ({
@@ -246,8 +259,8 @@ export async function insertBusiness(input: Omit<Business, "id" | "createdAt" | 
         id, user_id, template_id, name, slug, city, created_at, profile_json,
         orgo_workspace_id, orgo_computer_id, composio_user_id, treg_customer_tag,
         provision_status, provision_error, create_idempotency_key, orgo_theme_key, orgo_theme_applied_at,
-        schedule_timezone
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        schedule_timezone, country, currency
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       business.id,
@@ -268,6 +281,8 @@ export async function insertBusiness(input: Omit<Business, "id" | "createdAt" | 
       business.orgoThemeKey ?? null,
       business.orgoThemeAppliedAt ?? null,
       business.scheduleTimezone ?? "UTC",
+      business.country ?? "",
+      business.currency ?? "USD",
     );
   return business;
 }
@@ -297,6 +312,8 @@ function mapBusiness(row: Record<string, unknown>): Business {
     orgoThemeAppliedAt: row.orgo_theme_applied_at == null ? null : Number(row.orgo_theme_applied_at),
     routinesPaused: Number(row.routines_paused ?? 0) === 1,
     scheduleTimezone: row.schedule_timezone == null ? "UTC" : String(row.schedule_timezone),
+    country: row.country == null ? "" : String(row.country),
+    currency: row.currency == null ? "USD" : String(row.currency),
   };
 }
 
@@ -940,10 +957,15 @@ export async function insertLead(
     Partial<Pick<Lead, "stage" | "dealValueCents" | "currency" | "stageUpdatedAt" | "wonAt">>,
 ): Promise<Lead> {
   const now = Date.now();
+  let defaultCurrency = "USD";
+  if (input.currency == null) {
+    const business = await getBusiness(input.businessId);
+    if (business?.currency) defaultCurrency = business.currency;
+  }
   const lead: Lead = {
     stage: input.stage ?? "new",
     dealValueCents: input.dealValueCents ?? null,
-    currency: input.currency ?? "USD",
+    currency: input.currency ?? defaultCurrency,
     stageUpdatedAt: input.stageUpdatedAt ?? now,
     wonAt: input.wonAt ?? null,
     ...input,
@@ -1132,6 +1154,8 @@ export async function listRevenueLedger(businessId: string, limit = 20): Promise
 }
 
 export async function getPipelineSummary(businessId: string): Promise<PipelineSummary> {
+  const business = await getBusiness(businessId);
+  const businessCurrency = business?.currency ?? "USD";
   const revenueRow = asRecord(
     await (await db())
       .prepare("SELECT COALESCE(SUM(amount_cents), 0) AS total, MIN(currency) AS currency FROM revenue_ledger WHERE business_id = ?")
@@ -1139,7 +1163,7 @@ export async function getPipelineSummary(businessId: string): Promise<PipelineSu
   );
   const leads = await listLeads(businessId);
   let openPipelineCents = 0;
-  let currency = revenueRow?.currency != null ? String(revenueRow.currency) : "USD";
+  let currency = revenueRow?.currency != null ? String(revenueRow.currency) : businessCurrency;
   for (const lead of leads) {
     if (!OPEN_PIPELINE_STAGES.has(lead.stage)) continue;
     if (lead.dealValueCents != null && lead.dealValueCents > 0) {

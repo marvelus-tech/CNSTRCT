@@ -19,6 +19,7 @@ function profile(overrides: Record<string, unknown> = {}): Profile {
     capital: "none",
     trades: "maybe",
     location: "Austin, TX",
+    country: "US",
     constraints: "",
     ...overrides,
   });

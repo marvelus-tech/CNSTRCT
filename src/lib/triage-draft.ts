@@ -34,7 +34,10 @@ export function draftToProfileBody(draft: TriageDraft) {
     space: draft.space,
     capital: draft.capital,
     trades: draft.trades,
+    country: draft.country ?? "",
     location: draft.location,
+    currency: draft.currency ?? "",
+    timezone: draft.timezone ?? "",
     constraints: draft.constraints ?? "",
   };
 }
@@ -47,6 +50,7 @@ export function isTriageDraftComplete(draft: TriageDraft): boolean {
     Boolean(draft.space) &&
     Boolean(draft.capital) &&
     Boolean(draft.trades) &&
+    Boolean(draft.country) &&
     (draft.location ?? "").trim().length > 1
   );
 }

@@ -13,10 +13,9 @@ import * as playbooks from "./playbooks";
  * Long instruction and routine prompt text lives in playbooks.ts (server-only).
  */
 
-export interface BlueprintContext {
-  city: string;
-  businessName: string;
-}
+import type { MarketContext } from "../market";
+
+export type BlueprintContext = MarketContext;
 
 export interface RoutineBlueprint {
   name: string;
@@ -366,13 +365,13 @@ export const BLUEPRINTS: Record<string, BusinessBlueprint> = {
       {
         role: "scout",
         name: "Mara",
-        title: "Tradie scout",
-        specialty: "Finds local tradies and drafts partnership email",
+        title: "Trade partner scout",
+        specialty: "Finds local trade partners and drafts partnership email",
         instructions: playbooks.homeServicesScoutInstructions,
         tools: toolsForRole("scout"),
         routines: [
           {
-            name: "Weekday tradie sweep",
+            name: "Weekday partner sweep",
             scheduleLabel: LABEL_WEEKDAY_8,
             intervalMs: DAY,
             scheduleSpec: SPEC_WEEKDAY_8,

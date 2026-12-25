@@ -1,5 +1,6 @@
 import type { Capital, Profile, Space } from "./types";
 import { TEMPLATES } from "./templates";
+import { marketFromProfile } from "./market";
 
 const PLACE_LIKE_RE = /^[A-Za-z][A-Za-z\s.'-]{0,26}$/;
 const NON_PLACE_RE = /\b(test|answer|qa|debug|lorem|asdf|foo|bar)\b/i;
@@ -114,11 +115,12 @@ function cardForTemplate(profile: Profile, templateId: TemplateId, title: string
 }
 
 export function liveCardCopy(profile: Profile) {
+  const market = marketFromProfile(profile);
   return cardForTemplate(
     profile,
     "home-services",
     "Home services leads",
-    `${businessName(profile, "home-services")} connects homeowners with local tradies and keeps a margin when a job is booked.`,
+    `${businessName(profile, "home-services")} connects homeowners with local ${market.tradePlural} and keeps a margin when a job is booked.`,
   );
 }
 
@@ -204,18 +206,19 @@ export function siteCopy(profile: Profile, businessNameText: string, city: strin
     };
   }
 
+  const market = marketFromProfile(profile);
   return {
     eyebrow: `Home services in ${city}`,
     hero: `${businessNameText} helps homeowners in ${city} book a plumber, electrician, or painter without the runaround.`,
-    sub: `The homeowner describes the job. A local tradie who wants the work gets the introduction. You keep a small margin. Started with ${capitalPhrase(profile.capital)} and ${spacePhrase(profile.space)}.`,
+    sub: `The homeowner describes the job. A local ${market.tradeSingular} who wants the work gets the introduction. You keep a small margin. Started with ${capitalPhrase(profile.capital)} and ${spacePhrase(profile.space)}.`,
     steps: [
       { title: "Tell us the job", body: "Name, phone, address, and what needs doing. The request is saved in your workspace." },
-      { title: "Match a tradie", body: "We introduce the job to a local pro who covers this area." },
+      { title: `Match a ${market.localProLabel}`, body: `We introduce the job to a ${market.localProLabel} who covers this area.` },
       { title: "Keep the margin", body: "You earn when the job is booked. You do not buy parts or own a van." },
     ],
     about,
     contact,
-    leadCta: "Request a tradie",
+    leadCta: `Request a ${market.tradeSingular}`,
     leadPlaceholder: "Leaking kitchen faucet",
     heroCta: "Describe the job",
   };

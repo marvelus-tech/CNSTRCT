@@ -14,8 +14,12 @@ test("ventureProfileRows maps triage snapshot fields", () => {
     capital: "100-500",
     trades: "no",
     location: "Melbourne",
+    country: "AU",
+    currency: "AUD",
+    timezone: "Australia/Melbourne",
     constraints: "",
   });
   assert.deepEqual(rows[0], ["Interests", "cleaning"]);
+  assert.match(String(rows.find(([k]) => k === "Market")?.[1]), /Australia/);
   assert.equal(rows.find(([k]) => k === "Idea")?.[1], "Not yet");
 });

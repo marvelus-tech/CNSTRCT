@@ -1,4 +1,6 @@
 import { businessName, cityOf, type TemplateId } from "../copy";
+import { buildMarketContext } from "../market";
+import { hydrateProfile } from "../profile";
 import { computeNextRunAt, normalizeTimeZone, ROUTINE_SCHEDULE_HONEST_LABEL } from "../routine-schedule";
 import { mapSeq } from "../seq";
 import { newId } from "../ids";
@@ -55,17 +57,19 @@ function textOf(value: string | ((ctx: BlueprintContext) => string), ctx: Bluepr
 
 export async function provisionBlueprint(
   userId: string,
-  profile: Profile,
+  profileInput: Profile,
   blueprint: BusinessBlueprint,
   name?: string,
   createIdempotencyKey?: string | null,
   scheduleTimezone?: string | null,
 ): Promise<{ business: Business; agents: Agent[] }> {
+  const profile = hydrateProfile(profileInput);
   const check = validateBlueprint(blueprint);
   if (!check.ok) throw new Error(check.reason);
   const city = cityOf(profile.location);
   const businessNameText = name ?? `${city} Business`;
-  const ctx: BlueprintContext = { city, businessName: businessNameText };
+  const ctx: BlueprintContext = buildMarketContext({ profile, city, businessName: businessNameText });
+  const resolvedTimezone = normalizeTimeZone(scheduleTimezone ?? profile.timezone);
   const businessId = newId("biz");
   const composioId = composioUserId(businessId);
   const tregTag = tregCustomerTag(businessId);
@@ -87,7 +91,9 @@ export async function provisionBlueprint(
       createIdempotencyKey: createIdempotencyKey ?? null,
       orgoThemeKey: orgoThemeForTemplate(blueprint.templateId).themeKey,
       orgoThemeAppliedAt: null,
-      scheduleTimezone: normalizeTimeZone(scheduleTimezone),
+      scheduleTimezone: resolvedTimezone,
+      country: profile.country,
+      currency: profile.currency,
     } satisfies Omit<BusinessRow, "createdAt">,
     PROVISIONING_PROVIDERS,
   );
@@ -109,7 +115,7 @@ export async function provisionBlueprint(
     await upsertComputer(agent.id, "local", "not_connected", LOCAL_COMPUTER_NOTE);
     for (const routine of role.routines) {
       const spec = routine.scheduleSpec ?? { kind: "interval", intervalMs: routine.intervalMs };
-      const nextRunAt = computeNextRunAt(spec, business.scheduleTimezone ?? "UTC", Date.now());
+      const nextRunAt = computeNextRunAt(spec, business.scheduleTimezone ?? profile.timezone ?? "UTC", Date.now());
       await insertRoutine({
         agentId: agent.id,
         name: routine.name,
@@ -132,6 +138,7 @@ export async function provisionBlueprint(
     address: lead.address,
     service: lead.service,
     source: "example",
+    currency: profile.currency,
   });
   await upsertConnection({
     businessId: business.id,
@@ -154,11 +161,12 @@ export async function provisionBlueprint(
 
 export async function openDesk(
   userId: string,
-  profile: Profile,
+  profileInput: Profile,
   templateId: TemplateId | string = "home-services",
   createIdempotencyKey?: string | null,
   scheduleTimezone?: string | null,
 ): Promise<{ business: Business; agents: Agent[] }> {
+  const profile = hydrateProfile(profileInput);
   if (createIdempotencyKey) {
     const existing = await getBusinessByCreateIdempotencyKey(userId, createIdempotencyKey);
     if (existing) {
@@ -168,7 +176,39 @@ export async function openDesk(
   const blueprint = blueprintFor(templateId);
   if (!blueprint) throw new Error("No blueprint for that template.");
   const name = businessName(profile, templateId as TemplateId);
-  return await provisionBlueprint(userId, profile, blueprint, name, createIdempotencyKey, scheduleTimezone);
+  const tz = scheduleTimezone ?? profile.timezone ?? null;
+  return await provisionBlueprint(userId, profile, blueprint, name, createIdempotencyKey, tz);
+}
+
+function marketContextForBusiness(business: Business): BlueprintContext {
+  if (business.profileJson) {
+    try {
+      const parsed = JSON.parse(business.profileJson) as Profile;
+      return buildMarketContext({
+        profile: hydrateProfile({ ...parsed, userId: business.userId }),
+        city: business.city,
+        businessName: business.name,
+      });
+    } catch {
+      // fall through
+    }
+  }
+  const stub: Profile = {
+    userId: business.userId,
+    interests: "",
+    skills: "",
+    hasIdea: false,
+    ideaText: "",
+    space: "none",
+    capital: "none",
+    trades: "maybe",
+    location: business.city,
+    country: business.country || "INT",
+    currency: business.currency || "USD",
+    timezone: business.scheduleTimezone || "UTC",
+    constraints: "",
+  };
+  return buildMarketContext({ profile: stub, city: business.city, businessName: business.name });
 }
 
 /**
@@ -183,7 +223,7 @@ export async function ensureTeamShape(businessId: string): Promise<Agent[]> {
   const blueprint = blueprintFor(business.templateId);
   if (!agents.some((agent) => agent.role === "orchestrator")) {
     const role = blueprint?.roles.find((item) => item.role === "orchestrator");
-    const ctx: BlueprintContext = { city: business.city, businessName: business.name };
+    const ctx = marketContextForBusiness(business);
     let created;
     try {
       created = await insertAgent({
@@ -230,7 +270,7 @@ export async function ensureTeamShape(businessId: string): Promise<Agent[]> {
     });
     agents = await listAgents(businessId);
   }
-  const ctx: BlueprintContext = { city: business.city, businessName: business.name };
+  const ctx = marketContextForBusiness(business);
   if (blueprint) {
     for (const agent of agents) {
       const role = blueprint.roles.find((item) => item.role === agent.role);

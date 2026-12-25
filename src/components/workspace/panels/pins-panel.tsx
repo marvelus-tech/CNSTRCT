@@ -12,6 +12,7 @@ import {
 } from "@/components/workspace/layout";
 import { Pin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { marketFromProfile } from "@/lib/market";
 
 const PIN_TAB_HINT: Record<string, string> = {
   "content-clipping": "Ken keeps your queue and briefs here; you approve every publish in chat.",
@@ -19,7 +20,7 @@ const PIN_TAB_HINT: Record<string, string> = {
   "marketplace-ship-flip": "Miles models freight on the worksheet; Ivy drafts listings for approval.",
   "liquidation-reseller": "Pax tracks lots; Lena drafts channel copy before you go live.",
   "amazon-influencer": "Trev watches products; Sage drafts scripts with disclosure lines.",
-  "home-services": "Mara drafts tradie notes; Jules prepares homeowner intros.",
+  "home-services": "Mara drafts trade partner notes; Jules prepares homeowner intros.",
 };
 
 function markPinsVisited(businessId: string, pins: DeskPayload["pins"]) {
@@ -36,10 +37,14 @@ type PinsPanelProps = {
 export function PinsPanel({ desk, businessId }: PinsPanelProps) {
   const isFlip = desk.business?.templateId === "marketplace-local-flip";
   const flipPack = desk.flipPack;
-  const templateHint =
-    desk.business?.templateId && PIN_TAB_HINT[desk.business.templateId]
-      ? PIN_TAB_HINT[desk.business.templateId]
-      : undefined;
+  const templateHint = (() => {
+    const id = desk.business?.templateId;
+    if (id === "home-services" && desk.profile) {
+      const market = marketFromProfile(desk.profile);
+      return `Mara drafts ${market.tradeSingular} notes; Jules prepares homeowner intros.`;
+    }
+    return id && PIN_TAB_HINT[id] ? PIN_TAB_HINT[id] : undefined;
+  })();
 
   useEffect(() => {
     markPinsVisited(businessId, desk.pins);

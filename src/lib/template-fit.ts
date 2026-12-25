@@ -1,4 +1,5 @@
 import { LIVE_TEMPLATE_IDS } from "@/lib/copy";
+import { tradeExclusionLine } from "@/lib/market";
 import type { Capital, Profile, Space } from "@/lib/types";
 
 export type LiveTemplateId = (typeof LIVE_TEMPLATE_IDS)[number];
@@ -31,7 +32,7 @@ function capitalHasFloat(capital: Capital): boolean {
 function hardExcludeReason(profile: Profile, templateId: LiveTemplateId, opts: EvaluateFitOptions): string | undefined {
   switch (templateId) {
     case "home-services":
-      if (profile.trades === "no") return "You said you do not want to work with tradies.";
+      if (profile.trades === "no") return tradeExclusionLine(profile);
       return undefined;
     case "liquidation-reseller":
       if (SPACE_TIGHT.includes(profile.space)) {

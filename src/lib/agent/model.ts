@@ -1,5 +1,6 @@
 import type { ModelInput, ModelResult } from "./contracts";
 import type { StoredMessage } from "../types";
+import { marketFromProfile } from "../market";
 import { partnersForTemplate } from "./directory";
 import { TOKENS_PER_MOCK_TURN } from "./limits";
 import { systemPrompt } from "./prompts";
@@ -26,7 +27,8 @@ function scoutPlan(input: ModelInput): ModelResult {
   const city = input.business.city;
   const detailing = input.business.templateId === "mobile-detailing";
   const partners = partnersForTemplate(input.business.templateId);
-  const searchKind = detailing ? "detailers" : "tradies";
+  const market = marketFromProfile(input.profile);
+  const searchKind = detailing ? "detailers" : market.tradePlural;
   const notesPath = detailing ? "notes/detailers.md" : "notes/tradies.md";
   const search = toolResult(input, "shell").find((row) => row.body.status === "done");
   const wrote = toolResult(input, "write_file").find((row) => row.body.status === "done");
@@ -41,7 +43,7 @@ function scoutPlan(input: ModelInput): ModelResult {
     };
   }
   if (!wrote) {
-    const heading = detailing ? `Mobile detailers near ${city}` : `Tradies near ${city}`;
+    const heading = detailing ? `Mobile detailers near ${city}` : `${market.tradePlural[0]!.toUpperCase()}${market.tradePlural.slice(1)} near ${city}`;
     const notes = [
       `# ${heading}`,
       "",
@@ -232,6 +234,7 @@ function orchestratorPlan(input: ModelInput): ModelResult {
 
 export function mockModel(input: ModelInput): ModelResult {
   if (input.agent.role === "orchestrator") return orchestratorPlan(input);
+  const market = marketFromProfile(input.profile);
   const text = input.trigger.type === "user" ? input.trigger.text : input.trigger.type === "task" ? input.trigger.instruction : "";
   const routine = input.trigger.type === "routine" || input.trigger.type === "resume" || input.trigger.type === "task";
   const detailing = input.business.templateId === "mobile-detailing";
@@ -258,7 +261,7 @@ export function mockModel(input: ModelInput): ModelResult {
   }
   const roleHint = detailing
     ? "I can look for mobile detailers or draft a partnership note"
-    : "I can look for tradies or draft a note";
+    : `I can look for ${market.tradePlural} or draft a note`;
   return {
     text: `I am ${input.agent.name} on ${input.business.name}. ${roleHint}, and I will ask before anything is sent or paid.`,
     calls: [],

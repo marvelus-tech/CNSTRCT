@@ -55,7 +55,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     id: "home-services",
     live: true,
     title: "Home services leads",
-    pitch: "Connect homeowners who need work with local tradies, and keep a margin. No van, no inventory.",
+    pitch: "Connect homeowners who need work with local trade partners, and keep a margin. No van, no inventory.",
     riskLabel: "Lead quality and partner fit",
     capitalLabel: "Low: phone and laptop",
   },

@@ -22,6 +22,9 @@ const profileBody = {
   capital: "none" as const,
   trades: "maybe" as const,
   location: "Austin, TX",
+  country: "US",
+  currency: "USD",
+  timezone: "America/Chicago",
   constraints: "weeknights",
 };
 

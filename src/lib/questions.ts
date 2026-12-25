@@ -1,3 +1,5 @@
+import { COUNTRY_SELECT_OPTIONS } from "./market";
+
 export const QUESTIONS = [
   {
     id: "interests",
@@ -56,10 +58,11 @@ export const QUESTIONS = [
   },
   {
     id: "location",
-    prompt: "Where are you?",
-    hint: "City or region. Your site and local tradie list use this.",
-    kind: "text" as const,
-    placeholder: "Austin, TX",
+    prompt: "Where will you launch?",
+    hint: "Country and city set your currency, time zone, and local wording for your site.",
+    kind: "location" as const,
+    cityPlaceholder: "Austin",
+    countryOptions: COUNTRY_SELECT_OPTIONS,
   },
   {
     id: "constraints",
