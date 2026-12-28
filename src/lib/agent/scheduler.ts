@@ -1,6 +1,7 @@
 import { dueRoutines, getAgent, getBusiness, getRoutine, insertTask, listAgents, markRoutineRan, recordAudit } from "../store";
 import { computeNextRunAt, effectiveScheduleSpec, normalizeTimeZone } from "../routine-schedule";
 import { enqueue } from "./loop";
+import { isDatabaseQuotaError, logCronError } from "./cron-errors";
 
 /**
  * Routine runner adapted from grokbot-clone server/src/routines.ts (MIT).
@@ -74,19 +75,33 @@ export async function runDueRoutines(now = Date.now()) {
   const due = await dueRoutines(now);
   let queued = 0;
   let skipped = 0;
-  for (const routine of due) {
-    const agent = await getAgent(routine.agentId);
-    if (!agent) {
-      skipped += 1;
-      continue;
+  const failures: { routineId: string }[] = [];
+  let databaseQuotaExceeded = false;
+
+  for (let index = 0; index < due.length; index += 1) {
+    const routine = due[index];
+    try {
+      const agent = await getAgent(routine.agentId);
+      if (!agent) {
+        skipped += 1;
+        continue;
+      }
+      const business = await getBusiness(agent.businessId);
+      if (business?.routinesPaused) {
+        skipped += 1;
+        continue;
+      }
+      await queueRoutine(routine.id, { trigger: "cron" });
+      queued += 1;
+    } catch (error) {
+      failures.push({ routineId: routine.id });
+      logCronError(`Routine ${routine.id} failed`, error);
+      if (isDatabaseQuotaError(error)) {
+        databaseQuotaExceeded = true;
+        for (const remaining of due.slice(index + 1)) failures.push({ routineId: remaining.id });
+        break;
+      }
     }
-    const business = await getBusiness(agent.businessId);
-    if (business?.routinesPaused) {
-      skipped += 1;
-      continue;
-    }
-    await queueRoutine(routine.id, { trigger: "cron" });
-    queued += 1;
   }
-  return { checked: due.length, queued, skipped };
+  return { checked: due.length, queued, skipped, failed: failures.length, failures, ...(databaseQuotaExceeded ? { databaseQuotaExceeded: true } : {}) };
 }

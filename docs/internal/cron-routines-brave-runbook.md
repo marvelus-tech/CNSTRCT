@@ -30,3 +30,10 @@ CRON_SECRET=… ./scripts/smoke-routines-cron.sh
 Add to `vercel.json` crons (example): provisioning `*/5 * * * *`, routines `*/15 * * * *`. Remove duplicate external jobs after deploy.
 
 See [DEPLOY.md](../DEPLOY.md) for full worker cadence strategy.
+## Failures
+
+Each routine and each idle-computer check is isolated. If one item fails, the remaining items still run and `/api/cron/routines` returns HTTP **200** with `partial: true` and the failed IDs. A failure that prevents a whole pass returns HTTP **503** with `ok: false`.
+
+If Neon rejects queries because the account or project exceeded its quota, the routines and provisioning endpoints return **503** with `error: "database_quota_exceeded"`. Check usage in Neon. Restore access by waiting for the monthly quota reset or asking the owner to approve a plan upgrade. Application code and database migrations are applied automatically when the database opens; do not run migrations manually to work around this error.
+
+Neon Free suspends idle compute after five minutes. When restoring the external jobs, align provisioning and routines to the same times where possible. Reducing both jobs to once an hour, aligned at the top of the hour, lets the database sleep between runs. Routine and provisioning recovery will be delayed accordingly. External schedule changes are made separately by the owner.

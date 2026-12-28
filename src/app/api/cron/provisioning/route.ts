@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { cronErrorCode, logCronError } from "@/lib/agent/cron-errors";
 import { runProvisioningWorkerPass } from "@/lib/agent/provisioning";
 
 export const runtime = "nodejs";
@@ -18,6 +19,15 @@ export async function GET(request: Request) {
   if (!authorized(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
-  const result = await runProvisioningWorkerPass();
-  return NextResponse.json({ ok: true, ...result });
+  try {
+    const result = await runProvisioningWorkerPass();
+    return NextResponse.json({ ok: true, ...result });
+  } catch (cause) {
+    const error = cronErrorCode(cause);
+    logCronError("Provisioning worker failed", cause);
+    return NextResponse.json(
+      { ok: false, error },
+      { status: 503, headers: { "Retry-After": error === "database_quota_exceeded" ? "3600" : "900" } },
+    );
+  }
 }
