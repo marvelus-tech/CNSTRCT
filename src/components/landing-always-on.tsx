@@ -61,9 +61,6 @@ export function LandingAlwaysOn() {
               i === 2 && "md:col-span-2 lg:col-span-1",
             )}
           >
-            <span className="always-on-poster__index" aria-hidden="true">
-              {card.index}
-            </span>
             <h3 className="always-on-poster__headline">{card.headline}</h3>
             <p className="always-on-poster__support">{card.support}</p>
             <Image

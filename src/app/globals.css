@@ -5243,21 +5243,10 @@ h4 {
   background-size: 160px 160px;
 }
 
-.always-on-poster__index {
-  position: relative;
-  z-index: 2;
-  display: block;
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: color-mix(in srgb, var(--poster-ink) 62%, transparent);
-}
-
 .always-on-poster__headline {
   position: relative;
   z-index: 2;
-  margin-top: 0.9rem;
+  margin-top: 0;
   max-width: 11ch;
   font-family: inherit;
   font-size: clamp(2.1rem, 3.1vw, 2.75rem);
