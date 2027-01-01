@@ -15,16 +15,19 @@ export function LandingOperationalFlow() {
       aria-labelledby="operational-flow-title"
     >
       <div className="text-left">
-        <div className="rise max-w-xl">
-          <p className="landing-eyebrow">{eyebrow}</p>
-          <h2 id="operational-flow-title" className="landing-section-title mt-2 text-balance">
-            {title}
-          </h2>
-          <p className="landing-section-lead mt-3 text-pretty">{lead}</p>
-        </div>
+        {/* Stacked below lg. From lg, copy sits left and the wheel sits right, both centred. */}
+        <div className="operational-flow-split">
+          <div className="rise max-w-xl operational-flow-split__copy">
+            <p className="landing-eyebrow">{eyebrow}</p>
+            <h2 id="operational-flow-title" className="landing-section-title mt-2 text-balance">
+              {title}
+            </h2>
+            <p className="landing-section-lead mt-3 text-pretty">{lead}</p>
+          </div>
 
-        <div className="rise mt-10 md:mt-12">
-          <OperationalFlowWheelLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
+          <div className="rise mt-10 md:mt-12 operational-flow-split__wheel">
+            <OperationalFlowWheelLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
+          </div>
         </div>
 
         <div className="mt-10 border-t border-border/60 pt-8 md:mt-12">

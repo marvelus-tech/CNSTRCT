@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { LandingSection } from "@/components/landing-section";
-import { Button } from "@/components/ui/button";
-import { LANDING_PLAN_ORDER, landingDigitalWorkersCopy, OVERAGE_COPY, PLANS } from "@/lib/billing/plans";
+import { GrokBotFace, type GrokBotTone } from "@/components/grok-bot-face";
+import { LANDING_PLAN_ORDER, landingDigitalWorkersCopy, OVERAGE_COPY, PLANS, type PlanId } from "@/lib/billing/plans";
+import { cn } from "@/lib/utils";
+
+/** Visual only: panel tint and bot tone per plan. Prices, features, and checkout links are unchanged. */
+const PLAN_LOOK: Record<PlanId, { tone: GrokBotTone; seed: 0 | 1 | 2 }> = {
+  starter: { tone: "gray-dark", seed: 0 },
+  pro: { tone: "green", seed: 1 },
+  scale: { tone: "gold", seed: 2 },
+};
 
 export function LandingPricing() {
   return (
@@ -10,25 +18,48 @@ export function LandingPricing() {
       <p className="landing-section-lead mt-2 max-w-2xl">
         Questionnaire free. You pay when BizOS spins up your bots and workspace.
       </p>
-      <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="pricing-cards mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {LANDING_PLAN_ORDER.map((id) => {
           const plan = PLANS[id];
+          const look = PLAN_LOOK[plan.id];
+          const featured = plan.id === "pro";
           return (
-            <li key={plan.id} className="flex flex-col border border-border bg-background p-6">
-              <p className="landing-eyebrow text-accent">{plan.label}</p>
-              <p className="mt-2 text-4xl font-semibold tabular-nums tracking-tight">
-                ${plan.priceUsd}
-                <span className="text-base font-normal text-muted">/mo</span>
-              </p>
-              <ul className="landing-section-lead mt-4 space-y-2">
-                <li>{plan.maxBusinesses === 1 ? "1 business" : `Up to ${plan.maxBusinesses} businesses`}</li>
-                <li>{landingDigitalWorkersCopy(plan)}</li>
-                <li>{(plan.tokenCredits / 1000).toLocaleString()}k included work credits / month</li>
-              </ul>
-              <div className="mt-6">
-                <Button className="w-full sm:w-auto" asChild>
-                  <Link href={`/checkout?plan=${plan.id}`}>Choose {plan.label}</Link>
-                </Button>
+            <li key={plan.id} className={cn("pricing-card", `pricing-card--${plan.id}`)}>
+              <div className="pricing-card__panel" aria-hidden="true">
+                <span className="pricing-card__dots">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="pricing-card__bot">
+                  <GrokBotFace size={104} seed={look.seed} lookBias="left" tone={look.tone} />
+                </span>
+              </div>
+              <div className="pricing-card__inner">
+                <p className="pricing-card__name">{plan.label}</p>
+                <p className="pricing-card__price">
+                  <span className="pricing-card__amount">${plan.priceUsd}</span>
+                  <span className="pricing-card__suffix">/mo</span>
+                </p>
+                <ul className="pricing-card__features">
+                  <li className="pricing-card__benefit">
+                    {plan.maxBusinesses === 1 ? "1 business" : `Up to ${plan.maxBusinesses} businesses`}
+                  </li>
+                  <li>{landingDigitalWorkersCopy(plan)}</li>
+                  <li className="pricing-card__accent">
+                    {(plan.tokenCredits / 1000).toLocaleString()}k included work credits / month
+                  </li>
+                </ul>
+                <Link
+                  href={`/checkout?plan=${plan.id}`}
+                  className={cn("pricing-card__cta", featured ? "pricing-card__cta--filled" : "pricing-card__cta--outline")}
+                >
+                  Choose {plan.label}
+                  <span aria-hidden="true" className="pricing-card__arrow">
+                    →
+                  </span>
+                </Link>
               </div>
             </li>
           );

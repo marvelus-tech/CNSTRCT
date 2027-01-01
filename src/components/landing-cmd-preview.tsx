@@ -1,3 +1,18 @@
+import type { ReactNode } from "react";
+import { WorkspaceBotAvatar } from "@/components/workspace/workspace-bot-avatar";
+
+/** Bot-side row: Bizzie's shaded face sits left, level with the top of the bubble. */
+function BotMessageRow({ children }: { children: ReactNode }) {
+  return (
+    <div className="landing-cmd-preview__bot-row flex items-start gap-2 sm:gap-2.5">
+      <span className="landing-cmd-preview__avatar mt-1 shrink-0">
+        <WorkspaceBotAvatar role="orchestrator" mini />
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
 /** Static Cmd center composition for marketing — no live data. */
 export function LandingCmdPreview() {
   return (
@@ -39,30 +54,34 @@ export function LandingCmdPreview() {
             <div className="ml-auto max-w-[85%] rounded-xl bg-foreground px-3.5 py-2.5 text-sm text-white">
               Draft outreach for the dresser listing and queue my OK before send.
             </div>
-            <div className="max-w-[92%] rounded-xl border border-[var(--surface-border)] bg-card px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
-              <p className="font-medium">Plan</p>
-              <p className="mt-1 text-muted">
-                Ken will pull comps, Rae will draft the message, then I will park it in Approvals for you.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2 font-mono text-[10px] text-muted">
-                <span className="rounded-full bg-well px-2 py-0.5">delegate · Ken</span>
-                <span className="rounded-full bg-well px-2 py-0.5">draft · Rae</span>
+            <BotMessageRow>
+              <div className="max-w-[92%] rounded-xl border border-[var(--surface-border)] bg-card px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+                <p className="font-medium">Plan</p>
+                <p className="mt-1 text-muted">
+                  Ken will pull comps, Rae will draft the message, then I will park it in Approvals for you.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2 font-mono text-[10px] text-muted">
+                  <span className="rounded-full bg-well px-2 py-0.5">delegate · Ken</span>
+                  <span className="rounded-full bg-well px-2 py-0.5">draft · Rae</span>
+                </div>
               </div>
-            </div>
-            <div className="surface-elevated max-w-md p-3.5">
-              <p className="text-sm font-medium">Approve outreach draft</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                Hi Alex, still interested in the oak dresser? I can hold it until Friday.
-              </p>
-              <div className="mt-3 flex gap-2">
-                <span className="inline-flex flex-1 items-center justify-center rounded-lg bg-foreground py-2 text-xs font-medium text-white">
-                  Approve
-                </span>
-                <span className="inline-flex flex-1 items-center justify-center rounded-lg border border-[var(--surface-border)] py-2 text-xs font-medium text-muted">
-                  Decline
-                </span>
+            </BotMessageRow>
+            <BotMessageRow>
+              <div className="surface-elevated max-w-md p-3.5">
+                <p className="text-sm font-medium">Approve outreach draft</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Hi Alex, still interested in the oak dresser? I can hold it until Friday.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <span className="inline-flex flex-1 items-center justify-center rounded-lg bg-foreground py-2 text-xs font-medium text-white">
+                    Approve
+                  </span>
+                  <span className="inline-flex flex-1 items-center justify-center rounded-lg border border-[var(--surface-border)] py-2 text-xs font-medium text-muted">
+                    Decline
+                  </span>
+                </div>
               </div>
-            </div>
+            </BotMessageRow>
           </div>
           <div className="surface-well mt-4 flex items-center gap-2 px-3 py-2">
             <span className="flex-1 text-sm text-muted">Command Bizzie…</span>
