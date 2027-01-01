@@ -77,9 +77,9 @@ test("ringIndexForAcquisitionLabel finds indices and respects startHint", () => 
   assert.equal(ringIndexForAcquisitionLabel("Site goes live", LANDING_BOT_ACTIVITY_RING), 0);
 });
 
-test("landing operational flow copy uses shortened lead", () => {
+test("landing operational flow lead is the niche flows line", () => {
   assert.equal(
     LANDING_OPERATIONAL_FLOW_COPY.lead,
-    "BizOS stands up your public face. Founding bots run the playbook. You approve what goes out.",
+    "Every niche gets its own flows. This is the default acquisition loop your founding team orchestrates on day one. You can swap steps later as the business matures.",
   );
 });

@@ -6,7 +6,7 @@ import {
 } from "@/lib/landing-operational-flow";
 
 export function LandingOperationalFlow() {
-  const { eyebrow, title, lead, footnote } = LANDING_OPERATIONAL_FLOW_COPY;
+  const { eyebrow, title, lead } = LANDING_OPERATIONAL_FLOW_COPY;
 
   return (
     <LandingSection
@@ -28,10 +28,6 @@ export function LandingOperationalFlow() {
           <div className="rise mt-10 md:mt-12 operational-flow-split__wheel">
             <OperationalFlowWheelLockup steps={LANDING_OPERATIONAL_FLOW_STEPS} />
           </div>
-        </div>
-
-        <div className="mt-10 border-t border-border/60 pt-8 md:mt-12">
-          <p className="landing-fine-print max-w-3xl text-pretty">{footnote}</p>
         </div>
       </div>
     </LandingSection>

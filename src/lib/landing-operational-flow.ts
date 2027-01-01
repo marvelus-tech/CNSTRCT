@@ -22,8 +22,7 @@ export const OPERATIONAL_FLOW_GRADIENTS: Record<
 export const LANDING_OPERATIONAL_FLOW_COPY = {
   eyebrow: "Out of the box",
   title: "A full operating loop, already running.",
-  lead: "BizOS stands up your public face. Founding bots run the playbook. You approve what goes out.",
-  footnote:
+  lead:
     "Every niche gets its own flows. This is the default acquisition loop your founding team orchestrates on day one. You can swap steps later as the business matures.",
 } as const;
 
