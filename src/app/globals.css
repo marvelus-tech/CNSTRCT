@@ -38,6 +38,10 @@
   --grok-bot-gray-mid-sheen: #b8c0ca;
   --grok-bot-gray-mid-rim: #6f7782;
   --grok-bot-gray-mid-highlight: #d4dae2;
+  --grok-bot-gold-base: #b8862f;
+  --grok-bot-gold-sheen: #e2b85a;
+  --grok-bot-gold-rim: #8a611c;
+  --grok-bot-gold-highlight: #fbe7b0;
   --grok-bot-purple-base: #6b3fa0;
   --grok-bot-purple-sheen: #8b5cf6;
   --grok-bot-purple-rim: #542d85;
@@ -5177,5 +5181,424 @@ h4 {
   .contact-stage {
     min-height: 32rem;
     aspect-ratio: 16 / 11;
+  }
+}
+
+/* Always on: retro poster cards */
+.always-on-posters {
+  list-style: none;
+  padding: 0;
+}
+
+.always-on-poster {
+  --poster-ink: #1d1b18;
+  --poster-ink-soft: #3d3933;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  min-height: 19rem;
+  border-radius: 14px;
+  padding: clamp(1.1rem, 2.2vw, 1.6rem);
+  color: var(--poster-ink);
+  box-shadow:
+    inset 0 0 0 1px rgba(40, 34, 26, 0.06),
+    0 1px 2px rgba(40, 34, 26, 0.04);
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 320ms ease;
+}
+
+.always-on-poster--periwinkle {
+  background:
+    radial-gradient(120% 90% at 85% 100%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 80% at 10% 0%, #dfe3f6 0%, rgba(223, 227, 246, 0) 70%),
+    linear-gradient(160deg, #c9d0ee 0%, #b7c2e8 48%, #d6d3ea 100%);
+}
+
+.always-on-poster--blush {
+  background:
+    radial-gradient(110% 90% at 80% 95%, rgba(255, 250, 246, 0.7) 0%, rgba(255, 250, 246, 0) 55%),
+    radial-gradient(80% 70% at 0% 0%, #fbeeea 0%, rgba(251, 238, 234, 0) 70%),
+    linear-gradient(165deg, #f6e3df 0%, #f1d3d3 55%, #f7e6dc 100%);
+}
+
+.always-on-poster--sage {
+  background:
+    radial-gradient(120% 90% at 90% 100%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(80% 70% at 5% 5%, #f1f2ea 0%, rgba(241, 242, 234, 0) 70%),
+    linear-gradient(160deg, #e3e6dc 0%, #d3d9cf 50%, #e6e2d6 100%);
+}
+
+/* Film grain: one inline SVG turbulence tile, no image request. */
+.always-on-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.34;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.always-on-poster__index {
+  position: relative;
+  z-index: 2;
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--poster-ink) 62%, transparent);
+}
+
+.always-on-poster__headline {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.9rem;
+  max-width: 11ch;
+  font-family: inherit;
+  font-size: clamp(2.1rem, 3.1vw, 2.75rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--poster-ink);
+}
+
+.always-on-poster__support {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.9rem;
+  max-width: 24ch;
+  font-family: inherit;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  color: var(--poster-ink-soft);
+}
+
+.always-on-poster__computer {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 18px 22px rgba(40, 34, 26, 0.18));
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Large, cropped off the bottom and right edges. */
+.always-on-poster__computer--close {
+  width: 62%;
+  right: -12%;
+  bottom: -16%;
+}
+
+/* Small, resting on the bottom edge toward the right. */
+.always-on-poster__computer--small {
+  width: 34%;
+  right: 12%;
+  bottom: -4%;
+}
+
+/* Mid scale, cropped off the right edge. */
+.always-on-poster__computer--mid {
+  width: 50%;
+  right: -14%;
+  bottom: -6%;
+}
+
+.always-on-poster__mark {
+  position: absolute;
+  z-index: 2;
+  left: clamp(1.1rem, 2.2vw, 1.6rem);
+  bottom: clamp(0.9rem, 2vw, 1.4rem);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--poster-ink);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .always-on-poster:nth-child(3) {
+    width: calc(50% - 0.625rem);
+    justify-self: center;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .always-on-poster:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1px rgba(40, 34, 26, 0.06),
+      0 18px 36px -20px rgba(40, 34, 26, 0.35);
+  }
+  .always-on-poster:hover .always-on-poster__computer {
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .always-on-poster,
+  .always-on-poster__computer {
+    transition: none;
+  }
+}
+
+/* Out of the box: copy left, wheel right on large screens. Below lg the stacked layout is unchanged. */
+@media (min-width: 1024px) {
+  .operational-flow-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    column-gap: 2.5rem;
+  }
+
+  .operational-flow-split__wheel {
+    margin-top: 0;
+    min-width: 0;
+  }
+
+  .operational-flow-split__copy {
+    max-width: 26rem;
+  }
+}
+
+/* Live workspace demo: Bizzie avatar beside bot-side messages. */
+.landing-cmd-preview__avatar {
+  display: inline-flex;
+  line-height: 0;
+}
+
+/* Pricing: tinted panel with bot art, inner white card overlapping it. */
+.pricing-cards {
+  list-style: none;
+  padding: 0;
+}
+
+.pricing-card {
+  --plan-tint: #ecebe7;
+  --plan-tint-deep: #e1e0db;
+  --plan-dot: #8d9099;
+  --plan-accent: #1f7a4d;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 0 10px 10px;
+  background: linear-gradient(160deg, var(--plan-tint) 0%, var(--plan-tint-deep) 100%);
+  box-shadow: inset 0 0 0 1px rgba(30, 30, 34, 0.05);
+}
+
+.pricing-card--starter {
+  --plan-tint: #eeedeb;
+  --plan-tint-deep: #e3e2df;
+  --plan-dot: #6b6f78;
+}
+
+.pricing-card--pro {
+  --plan-tint: #e3f3ea;
+  --plan-tint-deep: #d3ecdf;
+  --plan-dot: #2f8a5b;
+}
+
+.pricing-card--scale {
+  --plan-tint: #f8efd9;
+  --plan-tint-deep: #f1e3c2;
+  --plan-dot: #b08a3c;
+}
+
+.pricing-card__panel {
+  position: relative;
+  height: 9.5rem;
+  overflow: hidden;
+}
+
+/* Halftone dots fading in from the right, plus a sparse field of small dots. */
+.pricing-card__panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--plan-dot) 1.1px, transparent 1.6px);
+  background-size: 9px 9px;
+  opacity: 0.38;
+  -webkit-mask-image: radial-gradient(120% 150% at 100% 110%, #000 0%, #000 30%, transparent 68%);
+  mask-image: radial-gradient(120% 150% at 100% 110%, #000 0%, #000 30%, transparent 68%);
+}
+
+.pricing-card__panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--plan-dot) 0.8px, transparent 1.2px);
+  background-size: 18px 18px;
+  opacity: 0.18;
+}
+
+.pricing-card__dots {
+  position: absolute;
+  z-index: 1;
+  top: 1.35rem;
+  left: 1.35rem;
+  display: grid;
+  grid-template-columns: repeat(2, 0.8rem);
+  gap: 0.3rem;
+}
+
+.pricing-card__dots span {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--plan-dot);
+  opacity: 0.85;
+}
+
+.pricing-card__bot {
+  position: absolute;
+  z-index: 1;
+  right: 1.5rem;
+  bottom: -1.1rem;
+  display: inline-flex;
+  line-height: 0;
+  filter: drop-shadow(0 10px 16px rgba(30, 30, 34, 0.14));
+}
+
+.pricing-card__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: -2.25rem;
+  border-radius: 16px;
+  padding: 1.5rem 1.4rem 1.4rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(30, 30, 34, 0.05),
+    0 10px 24px -18px rgba(30, 30, 34, 0.25);
+}
+
+.pricing-card__name {
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+
+.pricing-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.pricing-card__amount {
+  font-size: 3.25rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.pricing-card--pro .pricing-card__amount {
+  color: #157a4a;
+}
+
+.pricing-card__suffix {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.pricing-card__features {
+  margin-top: 1.25rem;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.pricing-card__benefit {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.pricing-card__accent {
+  color: #1f7a4d;
+  font-weight: 500;
+}
+
+.pricing-card__cta {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  width: 100%;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.pricing-card__cta:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.pricing-card__cta--outline {
+  border: 1px solid rgba(30, 30, 34, 0.14);
+  background: #fff;
+  color: var(--foreground);
+}
+
+.pricing-card__cta--outline:hover {
+  border-color: rgba(30, 30, 34, 0.3);
+  background: #fafaf8;
+}
+
+.pricing-card__cta--filled {
+  border: 1px solid #157a4a;
+  background: #157a4a;
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(21, 122, 74, 0.6);
+}
+
+.pricing-card__cta--filled:hover {
+  background: #11663d;
+}
+
+.pricing-card__arrow {
+  transition: transform 180ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pricing-card__cta:hover .pricing-card__arrow {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-card__cta,
+  .pricing-card__arrow {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pricing-card:nth-child(3) {
+    grid-column: span 2;
   }
 }

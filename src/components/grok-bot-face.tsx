@@ -16,9 +16,9 @@ import {
   type GrokMarkEyeSide,
 } from "@/lib/grok-mark-spec";
 
-export type GrokBotTone = "orange" | "green" | "purple" | "gray-dark" | "gray-mid";
+export type GrokBotTone = "orange" | "green" | "purple" | "gray-dark" | "gray-mid" | "gold";
 
-export const GROK_BOT_TONES = ["orange", "green", "purple", "gray-dark", "gray-mid"] as const satisfies readonly GrokBotTone[];
+export const GROK_BOT_TONES = ["orange", "green", "purple", "gray-dark", "gray-mid", "gold"] as const satisfies readonly GrokBotTone[];
 
 export {
   GROK_MARK_DISC,
@@ -64,6 +64,13 @@ function toneGradientStops(tone: GrokBotTone): {
         base: "var(--grok-bot-green-base)",
         rim: "var(--grok-bot-green-rim)",
         highlight: "var(--grok-bot-green-highlight)",
+      };
+    case "gold":
+      return {
+        sheen: "var(--grok-bot-gold-sheen)",
+        base: "var(--grok-bot-gold-base)",
+        rim: "var(--grok-bot-gold-rim)",
+        highlight: "var(--grok-bot-gold-highlight)",
       };
     case "purple":
       return {
